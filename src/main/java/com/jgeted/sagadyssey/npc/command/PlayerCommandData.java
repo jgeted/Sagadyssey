@@ -104,6 +104,7 @@ public final class PlayerCommandData {
     public String activeSquadId() { ensureDefaults(); return activeSquadId; }
     public String activeSquadName() { return squadNames.getOrDefault(activeSquadId(), "主力队"); }
     public int activeSquadColor() { return color(activeSquadId()); }
+    public void renameActiveSquad(String name) { squadNames.put(activeSquadId(), name); }
     public SquadStrategy activeStrategy() { return strategy(activeSquadId()); }
 
     public List<String> squadIds() {

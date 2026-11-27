@@ -23,7 +23,8 @@ public record NpcEmploymentContract(
         int missedPayments,
         NpcContractStatus status,
         String statusReason,
-        long statusChangedAt) {
+        long statusChangedAt,
+        boolean morningOnly) {
 
     public static final long DEFAULT_PAY_PERIOD = 24_000L;
     public static final int DEFAULT_DURATION_DAYS = 7;
@@ -41,14 +42,28 @@ public record NpcEmploymentContract(
         statusReason = statusReason == null ? "" : statusReason;
     }
 
+    public NpcEmploymentContract(UUID npcId, UUID employerCharacterId, UUID settlementId, int wageEmeralds,
+                                 long payPeriodTicks, long startedAt, long endsAt, long nextPaymentAt,
+                                 int unpaidEmeralds, int missedPayments, NpcContractStatus status,
+                                 String statusReason, long statusChangedAt) {
+        this(npcId, employerCharacterId, settlementId, wageEmeralds, payPeriodTicks, startedAt, endsAt,
+                nextPaymentAt, unpaidEmeralds, missedPayments, status, statusReason, statusChangedAt, false);
+    }
+
     public static NpcEmploymentContract begin(UUID npcId, UUID employerCharacterId,
                                               UUID settlementId, int days, int wage,
                                               long gameTime) {
+        return begin(npcId, employerCharacterId, settlementId, days, wage, gameTime, false);
+    }
+
+    public static NpcEmploymentContract begin(UUID npcId, UUID employerCharacterId,
+                                              UUID settlementId, int days, int wage,
+                                              long gameTime, boolean morningOnly) {
         long duration = Math.max(1, Math.min(30, days)) * 24_000L;
         return new NpcEmploymentContract(npcId, employerCharacterId, settlementId, wage,
                 DEFAULT_PAY_PERIOD, gameTime, gameTime + duration,
                 gameTime + DEFAULT_PAY_PERIOD, 0, 0, NpcContractStatus.ACTIVE,
-                "合同签订，首笔工资将在一个游戏日后支付", gameTime);
+                "合同签订，首笔工资将在一个游戏日后支付", gameTime, morningOnly);
     }
 
     public boolean scheduledPaymentDue(long gameTime) {
@@ -116,7 +131,7 @@ public record NpcEmploymentContract(
                                        String reason, long nextPay, long newEndsAt, long changedAt) {
         return new NpcEmploymentContract(npcId, employerCharacterId, settlementId,
                 wageEmeralds, payPeriodTicks, startedAt, newEndsAt, nextPay,
-                unpaid, missed, newStatus, reason, changedAt);
+                unpaid, missed, newStatus, reason, changedAt, morningOnly);
     }
 
     public CompoundTag save() {
@@ -134,6 +149,7 @@ public record NpcEmploymentContract(
         tag.putString("Status", status.name());
         tag.putString("Reason", statusReason);
         tag.putLong("StatusChanged", statusChangedAt);
+        if (morningOnly) tag.putBoolean("MorningOnly", true);
         return tag;
     }
 
@@ -144,6 +160,6 @@ public record NpcEmploymentContract(
                 tag.getLongOr("Started", 0L), tag.getLongOr("Ends", 0L), tag.getLongOr("NextPayment", 0L),
                 tag.getIntOr("Unpaid", 0), tag.getIntOr("Missed", 0),
                 NpcContractStatus.parse(tag.getStringOr("Status", "")), tag.getStringOr("Reason", ""),
-                tag.getLongOr("StatusChanged", 0L));
+                tag.getLongOr("StatusChanged", 0L), tag.getBooleanOr("MorningOnly", false));
     }
 }

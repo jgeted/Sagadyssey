@@ -76,6 +76,10 @@ public final class FieldworkData extends NbtSavedData implements FieldworkCommit
         }
     }
 
+    public synchronized boolean hasDelivery(FieldworkCargo.Delivery delivery) {
+        return delivery.equals(deliveries.get(delivery.transferId()));
+    }
+
     public synchronized Map<String, Integer> pendingCargo(UUID npcId) {
         return FieldworkCargo.pending(receiptsFor(npcId), deliveries.values().stream()
                 .filter(value -> value.npcId().equals(npcId)).toList(), outputConsumptions(npcId));

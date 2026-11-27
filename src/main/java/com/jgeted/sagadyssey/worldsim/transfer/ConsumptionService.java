@@ -1,5 +1,6 @@
 package com.jgeted.sagadyssey.worldsim.transfer;
 
+import com.jgeted.sagadyssey.social.religion.life.IntestateEstateService;
 import com.jgeted.sagadyssey.worldsim.rights.AssetClaim;
 import com.jgeted.sagadyssey.worldsim.rights.AssetRight;
 import com.jgeted.sagadyssey.worldsim.rights.ContainerContext;
@@ -31,6 +32,8 @@ public final class ConsumptionService {
                           String authorityToken, long now) {
         if (containerId == null || container == null || actor == null || fingerprint == null
                 || quantity <= 0) return Result.failure(Status.INVALID, "消费请求不完整");
+        if (container instanceof net.minecraft.world.level.block.entity.BlockEntity block && IntestateEstateService.locked(block))
+            return Result.failure(Status.DENIED, "死者私仓已封存，等待教区核验");
         ContainerContext context = rights.context(containerId);
         if (context == null) return Result.failure(Status.INVALID, "消费容器没有权利上下文");
         String token = authorityToken == null ? "" : authorityToken;

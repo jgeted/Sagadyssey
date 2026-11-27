@@ -94,7 +94,7 @@ final class WarStaffPanel {
         }
         for (Role role : Role.values()) {
             if (!WarOfficeQualification.compatible(role, offer.request().role())) continue;
-            Optional<UUID> unit = role == Role.CAPTAIN ? Optional.of(offer.request().unitId()) : Optional.empty();
+            Optional<UUID> unit = role == Role.CAPTAIN ? Optional.of(r.get().fieldUnit(offer.request())) : Optional.empty();
             var qualification = r.get().eligibility(s.player, army.id(), role, unit).orElseThrow();
             if (qualification.available()) page.button(role.title(), () -> modes(s, who, offer, army, role, unit));
             else page.line(role.title() + " · " + (role == Role.CAPTAIN ? "需达到军队和兵团规模" : "需要 " + qualification.required() + " 名战斗人员"));

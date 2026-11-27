@@ -137,7 +137,7 @@ public final class SettlementSafetyGameTests {
         l.addFreshEntity(z);return z;
     }
     private static void civilian(GameTestHelper h) {
-        var b=fixture(h,512);var l=h.getLevel();Zombie[] z={null};NpcBase[] victim={null};long[] begin={0};double[] start={0};boolean[] acquired={false};
+        var b=fixture(h,512);var l=h.getLevel();Zombie[] z={null};NpcBase[] victim={null};long[] begin={0};double[] start={0};boolean[] acquired={false}, refugeObserved={false};
         h.onEachTick(()-> {
             if(!ready(h,b))return;
             if(z[0]==null) {
@@ -153,11 +153,12 @@ public final class SettlementSafetyGameTests {
             if(z[0].getTarget() instanceof NpcBase target&&SettlementSafetyData.enabled(target))acquired[0]=true;
             if((l.getGameTime()-begin[0])%200==0)Sagadyssey.LOGGER.info("SAFETY_REFUGE_PROGRESS ticks={} alive={} health={} position={} threat={} refuge={} activity={} acquired={}",l.getGameTime()-begin[0],victim[0].isAlive(),victim[0].getHealth(),victim[0].blockPosition(),SettlementSafetyRuntime.threat(victim[0])!=null,SettlementSafetyRuntime.refuge(victim[0]),victim[0].getWorkActivityDetail(),acquired[0]);
             h.assertTrue(victim[0].getTarget()!=z[0],"ordinary courier does not chase zombie");
-            boolean safetyPlan=com.jgeted.sagadyssey.npc.brain.execution.NpcBrainRuntime.data(l.getServer()).active(victim[0].getUUID())
-                    .filter(p->p.providerId().equals(SettlementSafetyTask.ID)).isPresent()
-                    ||com.jgeted.sagadyssey.npc.brain.execution.NpcBrainRuntime.data(l.getServer()).history(victim[0].getUUID()).stream().anyMatch(p->p.providerId().equals(SettlementSafetyTask.ID));
+            var activity = victim[0].getWorkActivity();
+            if (activity.equals("撤向安全住所") || activity.equals("留在避险处") || activity.equals("有限避险")) {
+                refugeObserved[0] = true;
+            }
             var door=l.getBlockState(NaturalVillageLayout.at(b,new BlockPos(12,1,21)));
-            if(acquired[0]&&safetyPlan&&l.getGameTime()-begin[0]>=500&&victim[0].isAlive()
+            if(acquired[0]&&refugeObserved[0]&&l.getGameTime()-begin[0]>=500&&victim[0].isAlive()
                     &&SettlementSafetyRuntime.sheltered(victim[0],victim[0].blockPosition())
                     &&door.is(Blocks.OAK_DOOR)&&!door.getValue(net.minecraft.world.level.block.DoorBlock.OPEN)
                     &&victim[0].distanceToSqr(NaturalVillageLayout.at(b,new BlockPos(4,1,14)).getCenter())<start[0]-2) {

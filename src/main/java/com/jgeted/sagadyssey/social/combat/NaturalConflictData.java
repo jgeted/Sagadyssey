@@ -42,6 +42,30 @@ public final class NaturalConflictData extends NbtSavedData {
  public static NpcBase actor(MinecraftServer s,NaturalVillageBuilding b){var l=SupplyFlowService.level(s,b.dimension());return l!=null&&l.getEntity(NaturalVillageLifeData.body(b,2)) instanceof NpcBase n?n:null;}
  private CompoundTag forPerson(UUID person){CompoundTag previous=null;for(var t:disputes.values())for(String side:List.of("A","B"))if(NaturalVillageLifeData.person(site(t,side),2).equals(person)){if(t.getStringOr("State", "").equals("ACTIVE")||t.getBooleanOr("Returning", false))return t;previous=t;}return previous;}
  public static boolean engaged(MinecraftServer s,UUID person){var d=existing(s);var t=d==null?null:d.forPerson(person);return t!=null&&(t.getStringOr("State", "").equals("ACTIVE")||t.getBooleanOr("Returning", false)||t.getStringOr("State", "").equals("CEASEFIRE")&&LimitedConflictGovernance.awaitingPeace(s,t.read("Id", UUIDUtil.CODEC).orElseThrow()));}
+
+ public record Homecoming(UUID conflict, UUID household, long arrivedAt) {}
+
+ /** Reads the original participant's physical arrival, after the conflict releases their duties. */
+ public static Optional<Homecoming> homecoming(MinecraftServer server, UUID person) {
+  var data = existing(server);
+  if (data == null || engaged(server, person)) return Optional.empty();
+  var household = HouseholdData.get(server).forMember(person);
+  if (household == null) return Optional.empty();
+  Homecoming latest = null;
+  for (var conflict : data.disputes.values()) {
+   if (!conflict.getStringOr("State", "").equals("CEASEFIRE")) continue;
+   for (String side : List.of("A", "B")) {
+    if (!conflict.getBooleanOr("Returned" + side, false)
+        || !NaturalVillageLifeData.person(site(conflict, side), 2).equals(person)
+        || conflict.read("ReturnHousehold" + side, UUIDUtil.CODEC).filter(household.id()::equals).isEmpty()) continue;
+    long arrived = conflict.getLongOr("ReturnedAt" + side, -1);
+    if (arrived >= conflict.getLongOr("CeasefireAt", 0L) && (latest == null || arrived > latest.arrivedAt())) {
+     latest = new Homecoming(conflict.read("Id", UUIDUtil.CODEC).orElseThrow(), household.id(), arrived);
+    }
+   }
+  }
+  return Optional.ofNullable(latest);
+ }
  public static boolean physicalParticipant(MinecraftServer s,UUID person,long at){var d=existing(s);var t=d==null?null:d.forPerson(person);if(t==null||at<t.getLongOr("Started", 0L)||!engaged(s,person))return false;for(String side:List.of("A","B"))if(NaturalVillageLifeData.person(site(t,side),2).equals(person)){var n=actor(s,site(t,side));return n!=null&&n.isAlive()&&!n.isRemoved();}return false;}
  private static boolean pair(CompoundTag t,NpcBase a,NpcBase b){var ah=HouseholdData.get(MinecraftApi.server(a)).forMember(a.getCharacterId());var bh=HouseholdData.get(MinecraftApi.server(a)).forMember(b.getCharacterId());if(ah==null||bh==null)return false;UUID x=site(t,"A").settlementId(),y=site(t,"B").settlementId();return Objects.equals(ah.settlementId(),x)&&Objects.equals(bh.settlementId(),y)||Objects.equals(ah.settlementId(),y)&&Objects.equals(bh.settlementId(),x);}
  public static boolean ceasefire(NpcBase a,LivingEntity other){if(!(other instanceof NpcBase b)||MinecraftApi.server(a)==null)return false;var d=existing(MinecraftApi.server(a));return d!=null&&d.disputes.values().stream().noneMatch(t->t.getStringOr("State", "").equals("ACTIVE")&&pair(t,a,b))&&d.disputes.values().stream().anyMatch(t->!t.getStringOr("State", "").equals("ACTIVE")&&pair(t,a,b));}
@@ -78,7 +102,25 @@ public final class NaturalConflictData extends NbtSavedData {
  private static void clearTargets(MinecraftServer s,CompoundTag t){for(String side:List.of("A","B")){var b=site(t,side);var l=SupplyFlowService.level(s,b.dimension());if(l==null)continue;for(int i=0;i<3;i++)if(l.getEntity(NaturalVillageLifeData.body(b,i)) instanceof NpcBase n){if(n.getTarget() instanceof NpcBase other&&pair(t,n,other))n.setTarget(null);if(n.getHostileTargetCandidate() instanceof NpcBase candidate&&pair(t,n,candidate))n.setHostileTargetCandidate(null);if(n.getLastHurtByMob() instanceof NpcBase attacker&&pair(t,n,attacker))n.setLastHurtByMob(null);if(i==2&&n.getTarget()==null)n.getNavigation().stop();}}}
  public static boolean tickActor(NpcBase n){var s=MinecraftApi.server(n);var d=existing(s);var t=d==null?null:d.forPerson(n.getCharacterId());if(t==null||!engaged(s,n.getCharacterId()))return false;boolean sideA=n.getCharacterId().equals(NaturalVillageLifeData.person(site(t,"A"),2));var homeSite=site(t,sideA?"A":"B");var enemy=actor(s,site(t,sideA?"B":"A"));
   if(t.getStringOr("State", "").equals("ACTIVE")){if(enemy!=null&&enemy.isAlive()&&n.distanceToSqr(enemy)<=144){n.setTarget(enemy);return true;}if(n.tickCount%20==0){var target=enemy!=null?enemy.blockPosition():NaturalVillageLayout.at(site(t,sideA?"B":"A"),NaturalVillageLayout.SPAWNS.get(2));FieldworkRoutes.move(n,target);}return true;}
-  n.setTarget(null);var home=HouseholdData.get(s).forMember(n.getCharacterId());var target=home!=null&&home.sharedStorage()!=null?home.sharedStorage():homeSite.buildingOrigin();if(n.blockPosition().distSqr(target)<49){n.getNavigation().stop();t.putBoolean("Returned"+(sideA?"A":"B"),true);d.setDirty();return true;}if(n.tickCount%20==0)FieldworkRoutes.move(n,target);return true;
+  n.setTarget(null);
+  var home = HouseholdData.get(s).forMember(n.getCharacterId());
+  var target = home != null && home.sharedStorage() != null ? home.sharedStorage() : homeSite.buildingOrigin();
+  if (n.blockPosition().distSqr(target) < 49) {
+   n.getNavigation().stop();
+   String side = sideA ? "A" : "B";
+   if (!t.getBooleanOr("Returned" + side, false)) {
+    t.putBoolean("Returned" + side, true);
+    if (home != null && home.sharedStorage() != null && home.id().equals(NaturalVillageLifeData.home(homeSite))
+        && home.dimension().equals(n.level().dimension().identifier().toString()) && n.level().hasChunkAt(target)) {
+     t.putLong("ReturnedAt" + side, n.level().getGameTime());
+     t.store("ReturnHousehold" + side, UUIDUtil.CODEC, home.id());
+    }
+    d.setDirty();
+   }
+   return true;
+  }
+  if (n.tickCount % 20 == 0) FieldworkRoutes.move(n, target);
+  return true;
  }
  private void tick(MinecraftServer s){long now=s.overworld().getGameTime();if(now%200==0){var ex=SettlementExchangeData.existing(s);if(ex!=null)for(var deal:ex.deals())if(deal.getIntOr("FoodOwed", 0)==4){var b=NaturalVillageLifeData.decode(deal.getCompoundOrEmpty("Buyer"));respond(s,deal.read("Id", UUIDUtil.CODEC).orElseThrow(),PoliticalStateData.get(s).titleHolder(b.settlementId()));}}
   for(var t:disputes.values()){

@@ -136,17 +136,26 @@ public final class WarMusterRuntime implements AutoCloseable {
         var p=new Proposal(ticket,request,npc.getUUID(),parent.id(),parent.revision(),dimension,parent.limits().workplaceSettlementId(),endsAt,now()+PROPOSAL_LIFETIME_TICKS);proposals.put(ticket,p);return p;
     }
     public Result confirm(ServerPlayer player,UUID ticket){
+        return confirm(player, ticket, false);
+    }
+    Result confirmFrontlineFixture(ServerPlayer player, UUID ticket) {
+        if (!FrontlineWarSandbox.isFixture(server)) return Result.no("该入口仅供隔离测试存档");
+        return confirm(player, ticket, true);
+    }
+    private Result confirm(ServerPlayer player,UUID ticket,boolean fixture){
         check();var actor=actor(player);var old=book.offer(ticket);
         if(old.isPresent())return old.get().request().actorId().equals(actor)?Result.ok("提议已记录，不会重复抽签或动员："+old.get().stage(),ticket):Result.no("提议不属于当前人物");
         var p=proposals.get(ticket);if(p==null||p.expiresAt()<=now()||!p.request().actorId().equals(actor))return Result.no("提议已失效，请重新查看条款");
         var npc=ItemLocation.personal(p.request().characterId(),p.body()).body(server,sources.characters()).orElseThrow(()->new IllegalArgumentException("原NPC身体不可用"));requireNear(player,npc);requireCandidate(npc,p.request().loadout(),p.request().armyId());
+        if(fixture && !npc.getTags().contains("frontline_war_fixture"))return Result.no("只接受测试场生成的练习队员");
         requireCivilAuthority(npc,actor);if(WorkCommitmentRuntime.blocksCivil(npc))return Result.no("原人物已被其他主劳动或整备占用");
         var parent=sources.services().relationship(p.parent());if(parent==null||parent.revision()!=p.parentRevision()||!parent.activeAt(now())||!book.owns(actor,p.request().armyId()))return Result.no("原服务或军队归属已改变，请重新议定");
         var previous=book.latest(p.request().characterId());if(previous.filter(o->o.reserves(now())).isPresent())return Result.no("此人已有提议或尚未结清的责任");
         var admission=book.offerAdmission(p.request(),now());
         if(!admission.isEmpty())return Result.no(admission);
-        double draw=npc.getRandom().nextDouble();var profile=InitialWarDefinitions.LOADOUTS.find(p.request().loadout()).orElseThrow();
-        var decision=NpcAgencyDecision.evaluateServiceOffer(npc,actor,80+10*Math.log1p(p.request().wage().amountPerPeriod()),profile.mount()==WarLoadout.Mount.FOOT?35:45,draw);
+        double draw=fixture?0:npc.getRandom().nextDouble();var profile=InitialWarDefinitions.LOADOUTS.find(p.request().loadout()).orElseThrow();
+        var decision=fixture?new NpcAgencyDecision.ServiceOfferDecision(true,1,"练习军役")
+                :NpcAgencyDecision.evaluateServiceOffer(npc,actor,80+10*Math.log1p(p.request().wage().amountPerPeriod()),profile.mount()==WarLoadout.Mount.FOOT?35:45,draw);
         var offer=new Offer(p.request(),p.body(),p.parent(),p.parentRevision(),p.dimension(),p.workplace(),p.endsAt(),decision.probability(),draw,Stage.PROPOSED,1,now(),"等待军役决定落盘");
         var r=book.put(offer,now());if(r.status()==Status.APPLIED||r.status()==Status.PENDING){ready.add(ticket);proposals.remove(ticket);}
         return result(r,"军役决定正在保存；不会因重复确认而改变",ticket);

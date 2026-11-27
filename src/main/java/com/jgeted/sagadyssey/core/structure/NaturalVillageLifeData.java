@@ -13,6 +13,7 @@ import com.jgeted.sagadyssey.social.character.CharacterRegistryData;
 import com.jgeted.sagadyssey.social.household.*;
 import com.jgeted.sagadyssey.social.life.*;
 import com.jgeted.sagadyssey.social.needs.*;
+import com.jgeted.sagadyssey.social.settlement.SettlementRegistryData;
 import com.jgeted.sagadyssey.worldsim.rights.*;
 import com.jgeted.sagadyssey.worldsim.transfer.*;
 import net.minecraft.core.*;
@@ -34,23 +35,46 @@ public final class NaturalVillageLifeData extends NbtSavedData {
     private int cursor;
     private final Map<String,CompoundTag> payments=new HashMap<>();
     private final Set<UUID> individualResidents=new HashSet<>();
+    private final Map<UUID,AtlasSettlementLayout> atlasHomes=new HashMap<>();
     private final Map<UUID,Set<Long>> cultivatedColumns=new HashMap<>();
     private final Map<String,Map<Long,UUID>> managedStores=new HashMap<>();
     public static UUID managedStore(net.minecraft.server.MinecraftServer server,String dimension,BlockPos pos){var d=existing(server);return d==null?null:d.managedStores.getOrDefault(dimension,Map.of()).get(pos.asLong());}
     private void indexResidents(NaturalVillageBuilding b){
-        for(int i=0;i<3;i++)individualResidents.add(person(b,i));
+        var atlas=AtlasSettlementLayout.forBuilding(b);
+        int count=atlas==null?3:atlas.beds().size();
+        if(atlas!=null && atlas.residential())atlasHomes.put(home(b),atlas);
+        for(int i=0;i<count;i++)individualResidents.add(person(b,i));
         var columns=new HashSet<Long>();
         // Exact block columns, not chunk ownership. Surrounding hydrated soil is not an extra seeded plot.
-        for(var p:NaturalVillageLayout.crops()){var world=NaturalVillageLayout.at(b,p);columns.add(BlockPos.asLong(world.getX(),0,world.getZ()));}
-        cultivatedColumns.put(person(b,0),Set.copyOf(columns));
+        for(var p:NaturalVillageLayout.crops(b)){var world=NaturalVillageLayout.at(b,p);columns.add(BlockPos.asLong(world.getX(),0,world.getZ()));}
+        if(count>0 && !columns.isEmpty())cultivatedColumns.put(person(b,0),Set.copyOf(columns));
         var positions=NaturalVillageLayout.stores(b);
-        for(int i=0;i<positions.size();i++){var p=NaturalVillageLayout.at(b,positions.get(i));managedStores.computeIfAbsent(b.dimension(),k->new HashMap<>()).put(p.asLong(),ContainerIds.block(NaturalVillageLayout.storageRole(i),b.dimension(),p));}
+        for(int i=0;i<positions.size();i++){var p=NaturalVillageLayout.at(b,positions.get(i));managedStores.computeIfAbsent(b.dimension(),k->new HashMap<>()).put(p.asLong(),ContainerIds.block(NaturalVillageLayout.storageRole(b,i),b.dimension(),p));}
     }
     public static boolean cultivationAllowed(NpcBase npc,BlockPos position){
         if(npc.getProfession()!=NpcProfession.FARMER)return true;var data=existing(MinecraftApi.server(npc));if(data==null)return true;
         if(com.jgeted.sagadyssey.social.growth.SettlementDevelopmentData.residentVillage(MinecraftApi.server(npc),npc.getCharacterId())!=null)
             return com.jgeted.sagadyssey.social.growth.SettlementDevelopmentData.cultivation(npc,position);
         var columns=data.cultivatedColumns.get(npc.getCharacterId());return columns==null||columns.contains(BlockPos.asLong(position.getX(),0,position.getZ()))||com.jgeted.sagadyssey.social.growth.SettlementGrowthData.extraField(npc,position);
+    }
+    public static boolean atlasResourceWorkAllowed(NpcBase npc, BlockPos position) {
+        if(npc.getProfession()!=NpcProfession.WORKER||npc.isOwned())return true;
+        var server=MinecraftApi.server(npc);
+        var data=server==null?null:existing(server);
+        if(data==null||!data.individualResidents.contains(npc.getCharacterId()))return true;
+        var village=NaturalFarmRules.forResident(npc);
+        if(village==null||AtlasSettlementLayout.forBuilding(village)==null)return true;
+        // Housing and a profession alone convey no right to dismantle the
+        // layout. Fishing uses its own shoreline, equipment and output checks.
+        return npc.hasWorkZone()&&npc.isWorkAllowedAt(position);
+    }
+    public static boolean atlasCropDecoration(NpcBase npc, BlockPos position,
+                                              net.minecraft.world.level.block.state.BlockState state) {
+        if (!AtlasSettlementLife.lightVegetation(state)) return false;
+        var building=NaturalFarmRules.forResident(npc);
+        var layout=building==null ? null : AtlasSettlementLayout.forBuilding(building);
+        return layout!=null && layout.farming() && person(building,0).equals(npc.getCharacterId())
+                && layout.crops().stream().anyMatch(point->AtlasSettlementLayout.at(building,point).equals(position));
     }
     public static NaturalVillageLifeData get(MinecraftServer server){return server.overworld().getDataStorage().computeIfAbsent(FACTORY.type(NAME));}
     public static NaturalVillageLifeData existing(MinecraftServer server){return server.overworld().getDataStorage().get(FACTORY.type(NAME));}
@@ -63,6 +87,21 @@ public final class NaturalVillageLifeData extends NbtSavedData {
         var d=existing(server);if(d==null)return false;
         return d.individualResidents.contains(person);
     }
+    public static int operatingPantryTarget(MinecraftServer server,UUID household,int fallback) {
+        var data=existing(server);
+        var layout=data==null?null:data.atlasHomes.get(household);
+        if(layout==null)return fallback;
+        var family=HouseholdData.get(server).byId(household);
+        if(family==null)return 0;
+        var characters=CharacterRegistryData.get(server);
+        int people=0;
+        for(var member:family.members()) {
+            var person=characters.byId(member.characterId());
+            // Unloaded or as yet unregistered does not prove a death.
+            if(person==null || person.alive())people++;
+        }
+        return layout.pantryTarget(people);
+    }
     public static boolean ordinaryRawDiet(com.jgeted.sagadyssey.npc.entity.NpcBase npc){return individualRations(MinecraftApi.server(npc),npc.getCharacterId());}
     public void schedule(NaturalVillageBuilding b){
         if(!NaturalVillageLayout.supportedTemplate(b.templateId())||NaturalVillageBuilding.SUPPORTED.toString().equals(b.templateId())||villages.containsKey(b.buildingKey()))return;
@@ -70,17 +109,31 @@ public final class NaturalVillageLifeData extends NbtSavedData {
         var v=new CompoundTag();v.putString("Dimension",b.dimension());v.putString("Structure",b.structureId());
         v.putLong("Start",b.startChunkOrigin().asLong());v.putLong("Center",b.settlementCenter().asLong());
         v.putString("Template",b.templateId());v.putLong("Origin",b.buildingOrigin().asLong());v.putString("Rotation",b.rotation().name());
-        v.putInt("DefinitionVersion",NaturalVillageLayout.chartered(b)?2:1);v.putString("EconomyKind",NaturalVillageLayout.woodcamp(b)?"forestry_imports_food":"carrot_farming");
+        var atlas=AtlasSettlementLayout.forBuilding(b);
+        v.putInt("DefinitionVersion",NaturalVillageLayout.chartered(b)?2:1);
+        v.putString("EconomyKind",atlas!=null?atlas.use():NaturalVillageLayout.woodcamp(b)?"forestry_imports_food":"carrot_farming");
         v.putString("Reason","等待实际设施和区块");villages.put(b.buildingKey(),v);setDirty();
     }
     public static NaturalVillageBuilding decode(CompoundTag v){return new NaturalVillageBuilding(v.getStringOr("Dimension", ""),v.getStringOr("Structure", ""),
             BlockPos.of(v.getLongOr("Start", 0L)),BlockPos.of(v.getLongOr("Center", 0L)),v.getStringOr("Template", ""),BlockPos.of(v.getLongOr("Origin", 0L)),Rotation.valueOf(v.getStringOr("Rotation", "")));}
     @SubscribeEvent public static void tick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post event){
+        if(event.getServer().overworld().getGameTime()%20==0)
+            for(var level:event.getServer().getAllLevels())AtlasHomeDoors.closeUnused(level);
         if(event.getServer().overworld().getGameTime()%100!=0)return;
         var d=existing(event.getServer());if(d==null||d.villages.isEmpty())return;
         var entries=new ArrayList<>(d.villages.values());
         for(int n=0;n<Math.min(4,entries.size());n++){
-            var v=entries.get(Math.floorMod(d.cursor++,entries.size()));if(v.getBooleanOr("Ready", false))continue;
+            var v=entries.get(Math.floorMod(d.cursor++,entries.size()));
+            if(v.getBooleanOr("Ready",false)){
+                if(!v.getBooleanOr("PlotsRegistered",false)){
+                    var b=decode(v);var layout=AtlasSettlementLayout.forBuilding(b);
+                    if(layout!=null){
+                        var level=SupplyFlowService.level(event.getServer(),b.dimension());
+                        if(level!=null)AtlasSettlementLife.registerPlots(level,b,layout,v,d::setDirty);
+                    }
+                }
+                continue;
+            }
             d.initialize(event.getServer(),v);
         }
     }
@@ -88,13 +141,31 @@ public final class NaturalVillageLifeData extends NbtSavedData {
     private void initialize(MinecraftServer s,CompoundTag v){
         var b=decode(v);ServerLevel l=null;for(var level:s.getAllLevels())if(level.dimension().identifier().toString().equals(b.dimension()))l=level;
         if(l==null){waitFor(v,"维度不可用");return;}
-        var necessary=new ArrayList<>(List.of(NaturalVillageLayout.RAW,NaturalVillageLayout.PANTRY,NaturalVillageLayout.WOOD,NaturalVillageLayout.PUBLIC));
-        necessary.addAll(NaturalVillageLayout.initialBeds(b));necessary.addAll(NaturalVillageLayout.SPAWNS);necessary.addAll(NaturalVillageLayout.crops());
+        var atlas=AtlasSettlementLayout.forBuilding(b);
+        if(atlas!=null){
+            String reason=AtlasSettlementLife.initialize(l,b,atlas,v,this::setDirty);
+            if(reason!=null){waitFor(v,reason);return;}
+            v.putBoolean("Ready",true);v.putLong("Initialized",l.getGameTime());setDirty();indexResidents(b);
+            waitFor(v,atlas.residential()?"展区布局生活设施已就绪":"展区布局已登记为无常住作业点");
+            return;
+        }
+        var necessary=new ArrayList<>(NaturalVillageLayout.stores(b).subList(0,4));
+        necessary.addAll(NaturalVillageLayout.initialBeds(b));necessary.addAll(NaturalVillageLayout.spawns(b));necessary.addAll(NaturalVillageLayout.crops(b));
         for(var p:necessary)if(!l.hasChunkAt(NaturalVillageLayout.at(b,p))){waitFor(v,"生活设施所在区块尚未加载");return;}
-        for(var p:List.of(NaturalVillageLayout.RAW,NaturalVillageLayout.PANTRY,NaturalVillageLayout.WOOD,NaturalVillageLayout.PUBLIC))
+        for(var p:NaturalVillageLayout.stores(b).subList(0,4))
             if(!(l.getBlockEntity(NaturalVillageLayout.at(b,p)) instanceof net.minecraft.world.Container)){waitFor(v,"缺少实际储物设施");return;}
         for(var p:NaturalVillageLayout.initialBeds(b))if(!l.getBlockState(NaturalVillageLayout.at(b,p)).is(net.minecraft.tags.BlockTags.BEDS)){waitFor(v,"缺少实际床位");return;}
-        for(var p:NaturalVillageLayout.crops())if(!l.getBlockState(NaturalVillageLayout.at(b,p.below())).is(Blocks.FARMLAND)){waitFor(v,"缺少合法耕地");return;}
+        for(var p:NaturalVillageLayout.crops(b))if(!l.getBlockState(NaturalVillageLayout.at(b,p.below())).is(Blocks.FARMLAND)){waitFor(v,"缺少合法耕地");return;}
+        if (DartmoorLayout.matches(b)) {
+            String reason = DartmoorLayout.admission(l,b,!v.getBooleanOr("Spawned0",false));
+            if (reason != null) { waitFor(v,reason); return; }
+            for (var bed : NaturalVillageLayout.initialBeds(b)) {
+                var at=NaturalVillageLayout.at(b,bed);
+                if (!v.getBooleanOr("Spawned0",false) && NpcLifeData.get(s).bedAssigned(at,b.dimension())) {
+                    waitFor(v,"A：登记的启动床位已被占用"); return;
+                }
+            }
+        }
         NpcBase[] npcs=new NpcBase[3];var characters=CharacterRegistryData.get(s);
         for(int i=0;i<3;i++){
             var e=l.getEntity(body(b,i));
@@ -103,7 +174,7 @@ public final class NaturalVillageLifeData extends NbtSavedData {
             else {
                 var n=new NpcBase(NpcEntityTypes.NPC_BASE.get(),l);n.setUUID(body(b,i));n.setCharacterId(person(b,i));
                 n.setNpcName(new String[]{"村庄农民","村庄运输者","村庄林工"}[i]);n.setProfession(new NpcProfession[]{NaturalVillageLayout.woodcamp(b)?NpcProfession.WORKER:NpcProfession.FARMER,NpcProfession.COURIER,NpcProfession.WORKER}[i]);
-                var p=NaturalVillageLayout.at(b,NaturalVillageLayout.SPAWNS.get(i));n.snapTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
+                var p=NaturalVillageLayout.at(b,NaturalVillageLayout.spawns(b).get(i));n.snapTo(p.getX()+.5,p.getY(),p.getZ()+.5,0,0);
                 n.setPersistenceRequired();n.setHomeSettlementId(b.settlementId());n.setCommand(NpcCommand.STAY);
                 n.getPersonalInventory().clearContent();n.getTransportInventory().clearContent();
                 n.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,ItemStack.EMPTY);n.setItemSlot(net.minecraft.world.entity.EquipmentSlot.OFFHAND,ItemStack.EMPTY);
@@ -114,6 +185,7 @@ public final class NaturalVillageLifeData extends NbtSavedData {
                     if(i==2)n.getPersonalInventory().setItem(1,new ItemStack(Items.IRON_PICKAXE));
                 }
                 if(!l.addFreshEntity(n)){waitFor(v,"居民实体身份冲突");return;}npcs[i]=n;
+                com.jgeted.sagadyssey.social.language.SocialLanguageData.get(s).initializeLocalResident(n.getCharacterId());
             }
             v.putBoolean("Spawned"+i,true);setDirty();
         }
@@ -125,7 +197,7 @@ public final class NaturalVillageLifeData extends NbtSavedData {
         // The explicit exact-item policy below is the complete direct-carrot diet, with no fictitious bread/fuel needs.
         houses.setProvisionPlan(new HouseholdProvisionPlan(id,0,0,0));
         var lives=NpcLifeData.get(s);
-        for(int i=0;i<3;i++)lives.registerInstitutional(npcs[i],b.dimension(),b.settlementId(),NaturalVillageLayout.at(b,NaturalVillageLayout.SPAWNS.get(i)),
+        for(int i=0;i<3;i++)lives.registerInstitutional(npcs[i],b.dimension(),b.settlementId(),NaturalVillageLayout.at(b,NaturalVillageLayout.spawns(b).get(i)),
                 "村庄住宅",NaturalVillageLayout.initialBed(b,i),null,NpcWorkShift.DAY,now,true);
         if(NaturalVillageLayout.woodcamp(b))npcs[0].setWorkZone(NaturalVillageLayout.at(b,new BlockPos(14,1,14)),NaturalVillageLayout.at(b,new BlockPos(16,3,18)));
         else npcs[0].setWorkZone(NaturalVillageLayout.at(b,new BlockPos(14,1,4)),NaturalVillageLayout.at(b,new BlockPos(20,1,8)));
@@ -135,8 +207,14 @@ public final class NaturalVillageLifeData extends NbtSavedData {
             npcs[0].setWorkZone(NaturalVillageLayout.at(b,new BlockPos(14,1,4)),NaturalVillageLayout.at(b,new BlockPos(21,1,8)));
             npcs[2].setWorkZone(NaturalVillageLayout.at(b,new BlockPos(18,1,15)),NaturalVillageLayout.at(b,new BlockPos(24,3,19)));
         }
+        if (DartmoorLayout.matches(b)) {
+            workZone(npcs[0],b,DartmoorLayout.FARM.getFirst(),DartmoorLayout.FARM.getLast());
+            workZone(npcs[2],b,DartmoorLayout.WORK_MIN,DartmoorLayout.WORK_MAX);
+        }
         if(!lives.assignPrivateStorage(s,person(b,0),b.dimension(),NaturalVillageLayout.at(b,NaturalVillageLayout.RAW),now)
                 ||!lives.assignPrivateStorage(s,person(b,2),b.dimension(),NaturalVillageLayout.at(b,NaturalVillageLayout.WOOD),now)){waitFor(v,"私人仓储权属冲突");return;}
+        if (DartmoorLayout.matches(b) && !lives.assignPrivateStorage(s,person(b,1),b.dimension(),
+                NaturalVillageLayout.at(b,DartmoorLayout.INTAKE),now)) { waitFor(v,"A：运输员私人仓权属冲突"); return; }
         var principal=SubjectRef.household(id);var rights=RightsStateData.get(s);var flows=SupplyFlowData.get(s);
         for(int i:List.of(0,2)){
             var p=NaturalVillageLayout.at(b,i==0?NaturalVillageLayout.RAW:NaturalVillageLayout.WOOD);var owner=SubjectRef.character(person(b,i));
@@ -161,14 +239,30 @@ public final class NaturalVillageLifeData extends NbtSavedData {
         }
         v.putBoolean("Ready",true);v.putString("Reason","自然生成生活前置条件已建立");v.putLong("Initialized",now);setDirty();
         indexResidents(b);
+        if (DartmoorLayout.matches(b)) for (var structure : DartmoorLayout.PLOTS) {
+            var position=NaturalVillageLayout.at(b,structure.position());
+            if(l.hasChunkAt(position) && !l.getBlockState(position).isAir())
+                SettlementRegistryData.get(s).registerConstructedBuilding(s,b.dimension(),position,
+                        "sagadyssey:dartmoor_"+structure.key(),structure.use(),"small",b.settlementId(),now);
+        }
         for(var n:npcs){n.setCommand(NpcCommand.WORK);NpcBrainRuntime.setMode(n,NpcBehaviorMode.PLANNED);}
     }
+    static void workZone(NpcBase npc,NaturalVillageBuilding building,BlockPos first,BlockPos last) {
+        var a=NaturalVillageLayout.at(building,first);
+        var z=NaturalVillageLayout.at(building,last);
+        npc.setWorkZone(new BlockPos(Math.min(a.getX(),z.getX()),a.getY(),Math.min(a.getZ(),z.getZ())),
+                new BlockPos(Math.max(a.getX(),z.getX()),z.getY(),Math.max(a.getZ(),z.getZ())));
+    }
+
     private static void registerFoundingStation(ServerLevel level,NaturalVillageBuilding building,BlockPos relative,
                                                 net.minecraft.world.level.block.Block block,SubjectRef owner,
                                                 RightsStateData rights,SupplyFlowData flows){
-        var pos=NaturalVillageLayout.at(building,relative);
+        registerFoundingStationAt(level,building.dimension(),NaturalVillageLayout.at(building,relative),block,owner,rights,flows);
+    }
+    static void registerFoundingStationAt(ServerLevel level,String dimension,BlockPos pos,
+                                          net.minecraft.world.level.block.Block block,SubjectRef owner,
+                                          RightsStateData rights,SupplyFlowData flows){
         if(!level.hasChunkAt(pos)||!level.getBlockState(pos).is(block))return;
-        var dimension=building.dimension();
         var id=com.jgeted.sagadyssey.social.production.ProductionContainerIds.resolve(level.getServer(),dimension,pos);
         var title=rights.context(id);
         if(title!=null&&(!title.defaultBeneficialOwner().equals(owner)||!title.custodian().equals(owner)

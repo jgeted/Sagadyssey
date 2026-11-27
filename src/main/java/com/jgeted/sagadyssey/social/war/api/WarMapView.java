@@ -18,13 +18,19 @@ public record WarMapView(UUID session, long revision, long observedAt, long expi
         public Observation { Objects.requireNonNull(position); Objects.requireNonNull(state); if (observedAt < 0) throw new IllegalArgumentException("invalid observation"); }
     }
     public record Unit(UUID id, UUID army, WarKey loadout, long revision, int members, int reports,
-                       int organization, int pending, Optional<Observation> observation, String name) {
+                       int organization, int pending, Optional<Observation> observation, String name,
+                       Optional<WarKey> currentOrder) {
         public Unit(UUID id, UUID army, WarKey loadout, long revision, int members, int reports,
                     int organization, int pending, Optional<Observation> observation) {
-            this(id, army, loadout, revision, members, reports, organization, pending, observation, "");
+            this(id, army, loadout, revision, members, reports, organization, pending, observation, "", Optional.empty());
+        }
+        public Unit(UUID id, UUID army, WarKey loadout, long revision, int members, int reports,
+                    int organization, int pending, Optional<Observation> observation, String name) {
+            this(id, army, loadout, revision, members, reports, organization, pending, observation, name, Optional.empty());
         }
         public Unit {
             Objects.requireNonNull(id); Objects.requireNonNull(army); Objects.requireNonNull(loadout); Objects.requireNonNull(observation);
+            Objects.requireNonNull(currentOrder);
             if (Objects.requireNonNull(name).length() > 60 || revision < 1 || members < 0 || members > 128 || reports < 0 || reports > members
                     || organization < -1 || organization > 10000 || pending < 0 || pending > 1024) throw new IllegalArgumentException("invalid map unit");
         }

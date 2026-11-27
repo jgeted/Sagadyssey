@@ -400,6 +400,12 @@ public final class NpcLifeData extends NbtSavedData {
     public boolean beginContract(UUID npcId, UUID playerCharacterId, UUID settlementId,
                                  @Nullable BlockPos workplace, int durationDays,
                                  int wageEmeralds, long gameTime) {
+        return beginContract(npcId, playerCharacterId, settlementId, workplace, durationDays, wageEmeralds, gameTime, false);
+    }
+
+    public boolean beginContract(UUID npcId, UUID playerCharacterId, UUID settlementId,
+                                 @Nullable BlockPos workplace, int durationDays,
+                                 int wageEmeralds, long gameTime, boolean morningOnly) {
         NpcLifeRecord record = records.get(npcId);
         NpcEmploymentContract existing = contracts.get(npcId);
         if (record == null || (record.authority() != NpcWorkAuthority.SERVICE
@@ -407,14 +413,21 @@ public final class NpcLifeData extends NbtSavedData {
                 || !playerCharacterId.equals(record.authorityId())
                 || existing != null && existing.status().ongoing()) return false;
         NpcEmploymentContract contract = NpcEmploymentContract.begin(npcId, playerCharacterId,
-                settlementId, durationDays, wageEmeralds, gameTime);
+                settlementId, durationDays, wageEmeralds, gameTime, morningOnly);
         contracts.put(npcId, contract);
+        schedules.remove(npcId);
         records.put(npcId, record.withAssignment(NpcWorkAuthority.CONTRACT, playerCharacterId,
                 settlementId, workplace, "签订外派合同",
                 "玩家仍是指挥方；期限=" + durationDays + "日，日薪="
                         + wageEmeralds + "绿宝石；工资必须进入私人储物", gameTime));
         setDirty();
         return true;
+    }
+
+    public NpcWorkShift effectiveShift(NpcLifeRecord life) {
+        var contract = contracts.get(life.npcId());
+        return life.authority() == NpcWorkAuthority.CONTRACT && contract != null
+                && contract.status().ongoing() && contract.morningOnly() ? NpcWorkShift.MORNING : life.shift();
     }
 
     public boolean renewContract(UUID npcId, UUID playerCharacterId, int durationDays, long gameTime) {

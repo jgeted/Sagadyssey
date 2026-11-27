@@ -1,0 +1,10 @@
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def opener = project.file('launch/book-preview/open-preview.jar')
+    project.tasks.named('runClient').configure {
+        args '--quickPlaySingleplayer', 'codex-projection-wide-qa-20261118',
+                '--width', '1200', '--height', '800', '--username', 'Dev'
+        jvmArgs '-Dsagadyssey.building.testWorld=true',
+                "-javaagent:${opener.absolutePath}=codex-projection-wide-qa-20261118"
+    }
+}

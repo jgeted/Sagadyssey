@@ -1,6 +1,8 @@
 package com.jgeted.sagadyssey.social.needs;
 
 import com.jgeted.sagadyssey.core.MinecraftApi;
+import com.jgeted.sagadyssey.core.structure.AtlasSettlementLayout;
+import com.jgeted.sagadyssey.core.structure.NaturalFarmRules;
 
 import com.jgeted.sagadyssey.npc.ai.MovementProgress;
 import com.jgeted.sagadyssey.npc.brain.execution.*;
@@ -15,6 +17,7 @@ import com.jgeted.sagadyssey.social.work.NpcWorkContext;
 import com.jgeted.sagadyssey.worldsim.rights.*;
 import com.jgeted.sagadyssey.worldsim.transfer.*;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import java.util.*;
 
@@ -24,6 +27,19 @@ public final class SupplyTransportTask implements NpcTaskExecutor {
     public static final Identifier PROVIDER=Identifier.parse("sagadyssey:supply");
     private final Map<UUID,MovementProgress> movement=new HashMap<>();
     private final Map<String,net.minecraft.core.BlockPos> regionalWaypoints=new HashMap<>();
+    private final Map<UUID,LocalApproach> atlasApproaches=new HashMap<>();
+
+    private static final class LocalApproach {
+        private final Set<BlockPos> tried=new HashSet<>();
+        private final MovementProgress progress=new MovementProgress();
+        private BlockPos stand;
+    }
+
+    @Override public void forget(UUID body,UUID plan){
+        movement.remove(plan);
+        atlasApproaches.remove(plan);
+        regionalWaypoints.keySet().removeIf(key->key.startsWith(plan+":"));
+    }
     public static boolean eligible(NpcBase npc){return !com.jgeted.sagadyssey.social.work.WorkCommitmentRuntime.blocksCivil(npc)&&npc.isAlive()&&NpcBrainRuntime.isPlanned(npc)
             &&npc.getCommand()==NpcCommand.WORK&&npc.getTarget()==null&&npc.getTransportSlotLimit()>0;}
     public static boolean accepts(NpcBase npc,SupplyFlowData.Route route){
@@ -99,7 +115,7 @@ public final class SupplyTransportTask implements NpcTaskExecutor {
     }
     @Override public Identifier id(){return ID;}
     @Override public TaskTickResult start(NpcExecutionContext c,NpcPlan p,NpcPlanStep s){return tick(c,p,s);}
-    @Override public TaskTickResult recover(NpcExecutionContext c,NpcPlan p,NpcPlanStep s){movement.remove(p.id());return tick(c,p,s);}
+    @Override public TaskTickResult recover(NpcExecutionContext c,NpcPlan p,NpcPlanStep s){movement.remove(p.id());atlasApproaches.remove(p.id());return tick(c,p,s);}
     @Override public TaskTickResult tick(NpcExecutionContext raw,NpcPlan plan,NpcPlanStep step){
         if(!(raw instanceof NpcEntityExecutionContext c))return TaskTickResult.failed("运输需要服务端实体");
         var npc=c.npc();var server=MinecraftApi.server(npc);var flows=SupplyFlowData.get(server);long now=c.gameTime();
@@ -135,13 +151,16 @@ public final class SupplyTransportTask implements NpcTaskExecutor {
             return defer(c,plan,route,"目标失效、未加载或所有权变化",false);
         if(!FieldworkRoutes.closeEnough(npc,point.position())){
             if(!npc.onGround())return TaskTickResult.running("等待安全落地后继续搬运");
+            var village=regional?null:NaturalFarmRules.forResident(npc);
+            if(village!=null && AtlasSettlementLayout.forBuilding(village)!=null)
+                return approachAtlasStore(c,plan,route,point.position());
             var path=FieldworkRoutes.plan(npc,point.position(),false);if(path==null)return defer(c,plan,route,"运输路径不可达",true);
             var progress=movement.computeIfAbsent(plan.id(),id->{var value=new MovementProgress();value.reset(npc,path.stand());return value;});
             if(progress.tick(npc,path.stand()))return defer(c,plan,route,"运输路线连续无法推进",true);
             if(now%20==0||npc.getNavigation().isDone())if(!FieldworkRoutes.move(npc,path.stand()))return defer(c,plan,route,"运输路径不可达",true);
             npc.reportWorkActivity(route.stage()==SupplyFlowData.Stage.CARRYING?"携带货物前往交付":"前往取货",point.position(),"真实运输任务");return TaskTickResult.running("运输中");
         }
-        npc.getNavigation().stop();movement.remove(plan.id());regionalWaypoints.keySet().removeIf(k->k.startsWith(plan.id()+":"));
+        npc.getNavigation().stop();movement.remove(plan.id());atlasApproaches.remove(plan.id());regionalWaypoints.keySet().removeIf(k->k.startsWith(plan.id()+":"));
         if(operation.equals("source")||operation.equals("destination"))return TaskTickResult.stepSucceeded("到达容器实际交互范围");
         boolean pickup=operation.equals("pickup");var need=NeedRequestData.get(server).request(route.need());var rights=RightsStateData.get(server);
         UUID bagId=ContainerIds.npcCargo(npc.getCharacterId());SubjectRef actor=SubjectRef.character(npc.getCharacterId());
@@ -163,6 +182,31 @@ public final class SupplyTransportTask implements NpcTaskExecutor {
         if(!receipt.successful())return defer(c,plan,route,"容器满、货物或权限变化，保留货物稍后重核",false);
         npc.playAction(NpcAction.TRADE_PRESENT,20);return TaskTickResult.stepSucceeded(pickup?"真实取货完成":"真实入库完成");
     }
+
+    private TaskTickResult approachAtlasStore(NpcEntityExecutionContext c,NpcPlan plan,SupplyFlowData.Route route,BlockPos store){
+        var npc=c.npc();
+        var approach=atlasApproaches.computeIfAbsent(plan.id(),id->new LocalApproach());
+        if(approach.stand==null){
+            var path=FieldworkRoutes.plan(npc,store,false,false,stand->!approach.tried.contains(stand));
+            if(path==null || approach.tried.size()>=4)
+                return defer(c,plan,route,"运输仓无可达站位："+store.toShortString(),true);
+            approach.stand=path.stand();
+            approach.progress.reset(npc,approach.stand);
+        }
+        boolean blocked=approach.progress.tick(npc,approach.stand)
+                || (c.gameTime()%20==0 || npc.getNavigation().isDone())
+                && !FieldworkRoutes.move(npc,approach.stand);
+        if(blocked){
+            // Keep the same reservation, route and cargo as we try another real
+            // access face. Repeatedly selecting the closest face can pin a detour.
+            approach.tried.add(approach.stand);
+            approach.stand=null;
+            npc.getNavigation().stop();
+            return TaskTickResult.running("原仓库站位暂不可达，尝试另一个合法取放面");
+        }
+        npc.reportWorkActivity(route.stage()==SupplyFlowData.Stage.CARRYING?"携带货物前往交付":"前往取货",store,"真实运输任务");
+        return TaskTickResult.running("沿固定站位接近原仓库");
+    }
     private SupplyFlowData.Route reconcile(NpcEntityExecutionContext c,SupplyFlowData.Route route,TransferReceipt receipt){
         var pending=route.pending();if(pending==null||!pending.id().equals(receipt.transferId()))throw new IllegalStateException("transport receipt mismatch");
         var server=MinecraftApi.server(c.npc());long now=c.gameTime();var flows=SupplyFlowData.get(server);
@@ -182,7 +226,7 @@ public final class SupplyTransportTask implements NpcTaskExecutor {
         flows.route(route);return route;
     }
     private TaskTickResult defer(NpcEntityExecutionContext c,NpcPlan plan,SupplyFlowData.Route route,String reason,boolean path){
-        movement.remove(plan.id());regionalWaypoints.keySet().removeIf(k->k.startsWith(plan.id()+":"));c.npc().getNavigation().stop();long now=c.gameTime();var server=MinecraftApi.server(c.npc());
+        movement.remove(plan.id());atlasApproaches.remove(plan.id());regionalWaypoints.keySet().removeIf(k->k.startsWith(plan.id()+":"));c.npc().getNavigation().stop();long now=c.gameTime();var server=MinecraftApi.server(c.npc());
         int failures=route.failures()+(path?1:0);
         SupplyFlowData.get(server).route(route.progress(route.stage(),route.pending(),now+600,failures,reason));
         if(path&&route.stage()==SupplyFlowData.Stage.HELD&&route.pending()==null&&failures>=3)SupplyFlowService.release(server,route,now,reason);
@@ -191,7 +235,7 @@ public final class SupplyTransportTask implements NpcTaskExecutor {
         c.npc().reportWorkActivity("保管运输物资并等待",null,reason);return TaskTickResult.failed(reason);
     }
     @Override public void cancel(NpcExecutionContext raw,NpcPlan plan,NpcPlanStep step,PlanCancellationReason reason){
-        movement.remove(plan.id());regionalWaypoints.keySet().removeIf(k->k.startsWith(plan.id()+":"));if(raw instanceof NpcEntityExecutionContext c){c.npc().getNavigation().stop();var data=SupplyFlowData.get(MinecraftApi.server(c.npc()));var route=data.route(UUID.fromString(step.params().get("route")));
+        movement.remove(plan.id());atlasApproaches.remove(plan.id());regionalWaypoints.keySet().removeIf(k->k.startsWith(plan.id()+":"));if(raw instanceof NpcEntityExecutionContext c){c.npc().getNavigation().stop();var data=SupplyFlowData.get(MinecraftApi.server(c.npc()));var route=data.route(UUID.fromString(step.params().get("route")));
             if(!route.closed())data.route(route.progress(route.stage(),route.pending(),c.gameTime()+200,route.failures(),"暂停计划，保留交付义务"));}
     }
 }

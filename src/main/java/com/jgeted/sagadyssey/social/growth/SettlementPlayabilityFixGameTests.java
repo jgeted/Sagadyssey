@@ -8,7 +8,10 @@ import net.minecraft.core.UUIDUtil;
 import com.jgeted.sagadyssey.Sagadyssey;
 import com.jgeted.sagadyssey.core.structure.*;
 import com.jgeted.sagadyssey.core.config.SagadysseyConfig;
+import com.jgeted.sagadyssey.npc.brain.execution.NpcBrainRuntime;
 import com.jgeted.sagadyssey.npc.brain.fieldwork.FieldworkStorage;
+import com.jgeted.sagadyssey.npc.brain.persistence.NpcBehaviorMode;
+import com.jgeted.sagadyssey.npc.entity.NpcBase;
 import com.jgeted.sagadyssey.social.industry.common.FurnaceWorkAdapter;
 import com.jgeted.sagadyssey.social.industry.common.SettlementIndustryAccess;
 import com.jgeted.sagadyssey.social.life.NpcLifeData;
@@ -24,6 +27,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -91,6 +97,21 @@ public final class SettlementPlayabilityFixGameTests {
         if(phase.equals("housing-cycle")) tests.add(new TestFunction("playability_fix",
                 "original_worker_builds_and_sleeps_in_temporary_bed", EMPTY, 72000, 0, true,
                 SettlementPlayabilityFixGameTests::housingCycle));
+        if (phase.equals("housing-materials")) tests.add(new TestFunction("playability_fix",
+                "worker_uses_one_issue_for_multiple_house_blocks", EMPTY, 8000, 0, true,
+                SettlementPlayabilityFixGameTests::housingMaterialBatch));
+        if (phase.equals("safe-sleep")) {
+            tests.add(test("planned_sleep_checks_shelter_and_wakes_before_damage",
+                    h -> com.jgeted.sagadyssey.npc.brain.life.LifeGameTests.safeSleep(h, true)));
+            tests.add(test("legacy_sleep_checks_shelter_and_wakes_before_damage",
+                    h -> com.jgeted.sagadyssey.npc.brain.life.LifeGameTests.safeSleep(h, false)));
+        }
+        if (phase.equals("self-protection")) tests.add(new TestFunction("playability_fix",
+                "builder_retaliates_when_trapped_escapes_and_uses_original_batch", EMPTY, 8000, 0, true,
+                h -> selfProtection(h, true)));
+        if (phase.equals("self-protection-legacy")) tests.add(new TestFunction("playability_fix",
+                "legacy_resident_retaliates_when_trapped_and_leaves_melee_range", EMPTY, 3000, 0, true,
+                h -> selfProtection(h, false)));
         if(phase.equals("housing-permanent-resume")) tests.add(new TestFunction("playability_fix",
                 "original_worker_sleeps_in_finished_home_after_restart", EMPTY, 2400, 0, true,
                 SettlementPlayabilityFixGameTests::housingPermanentResume));
@@ -305,6 +326,56 @@ public final class SettlementPlayabilityFixGameTests {
         });
     }
 
+    private static void housingMaterialBatch(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var village = NaturalVillageR1GameTests.fixture(h, 0, GrowthLayout.COORDINATED);
+        boolean[] stocked = {false};
+        UUID[] firstIssue = {null};
+        int[] issued = {0};
+        var stone = ItemFingerprint.of(new ItemStack(Items.COBBLESTONE));
+        h.onEachTick(() -> {
+            var coordinator = SettlementCoordinatorData.existing(server);
+            var site = coordinator == null ? null : coordinator.site(village.buildingKey());
+            if (site == null) return;
+            var house = SettlementCoordinatorData.job(site, "HOUSE");
+            var store = SettlementCoordinatorData.store(server, village, 3);
+            var storeId = com.jgeted.sagadyssey.worldsim.lod.NaturalVillageEconomyData.storeId(village, 3);
+            if (!stocked[0]) {
+                store.setItem(20, new ItemStack(Items.COBBLESTONE, 40));
+                var institution = SubjectRef.institution(village.settlementId());
+                var rights = RightsStateData.get(server);
+                long now = level.getGameTime();
+                h.assertTrue(rights.reserve(new AssetReservation(UUID.randomUUID(), storeId, stone, 8,
+                        institution, "test:other-public-commitment", "Existing competing obligation", now, now + 9000),
+                        40, now), "reserve eight blocks for another obligation");
+                stocked[0] = true;
+                return;
+            }
+            var receiptId = house.read("MaterialTransfer", UUIDUtil.CODEC).orElse(null);
+            if (receiptId == null) return;
+            int held = SettlementGrowthData.heldMaterials(house);
+            int placed = house.getIntOr("Placed", 0);
+            if (firstIssue[0] == null) {
+                firstIssue[0] = receiptId;
+                issued[0] = held;
+                h.assertTrue(held >= 32 && held <= 55, "use a multi-block batch from lawful public stock");
+            }
+            h.assertTrue(firstIssue[0].equals(receiptId) && held + placed == issued[0],
+                    "original batch pays for consecutive physical placements one unit at a time");
+            if (placed < 4) return;
+            var blueprint = GrowthLayout.house(village);
+            for (int index = 0; index < placed; index++) {
+                h.assertTrue(level.getBlockState(blueprint.get(index).positions().getFirst()).is(Blocks.COBBLESTONE),
+                        "original builder actually placed the issued material");
+            }
+            h.assertTrue(com.jgeted.sagadyssey.social.needs.SupplyFlowService.count(store, stone) >= 8,
+                    "competing reservation is still covered by physical stock");
+            Sagadyssey.LOGGER.info("HOUSE_MATERIAL_BATCH issued={} placed={} held={} receipt={}", issued[0], placed, held, receiptId);
+            h.succeed();
+        });
+    }
+
     private static void housingPermanentResume(GameTestHelper h) {
         var level = h.getLevel();
         var server = level.getServer();
@@ -337,6 +408,144 @@ public final class SettlementPlayabilityFixGameTests {
                     person, level.getGameTime() - start, house.getLongOr("Completed", 0L));
             h.succeed();
         });
+    }
+
+    private static void selfProtection(GameTestHelper h, boolean planned) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var village = NaturalVillageR1GameTests.fixture(h, 0, GrowthLayout.COORDINATED);
+        var start = NaturalVillageLayout.at(village, new BlockPos(12, 1, 26));
+        var exit = NaturalVillageLayout.at(village, new BlockPos(12, 1, 24));
+        var stone = ItemFingerprint.of(new ItemStack(Items.COBBLESTONE));
+        h.onEachTick(new Runnable() {
+            NpcBase worker;
+            Mob monster;
+            boolean stocked;
+            boolean opened;
+            boolean escaped;
+            boolean acquired;
+            long startTick;
+            long escapeTick;
+            UUID issue;
+            int placed;
+            int held;
+            float initialMonsterHealth;
+            float healthAfterCounterattack;
+            int damage;
+
+            @Override public void run() {
+                var coordinator = SettlementCoordinatorData.existing(server);
+                var site = coordinator == null ? null : coordinator.site(village.buildingKey());
+                if (site == null) return;
+                var store = SettlementCoordinatorData.store(server, village, 3);
+                var house = SettlementCoordinatorData.job(site, "HOUSE");
+                if (!stocked) {
+                    store.setItem(20, new ItemStack(Items.COBBLESTONE, 40));
+                    long now = level.getGameTime();
+                    var storeId = com.jgeted.sagadyssey.worldsim.lod.NaturalVillageEconomyData.storeId(village, 3);
+                    var institution = SubjectRef.institution(village.settlementId());
+                    h.assertTrue(RightsStateData.get(server).reserve(new AssetReservation(UUID.randomUUID(),
+                            storeId, stone, 8, institution, "test:other-public-commitment",
+                            "Competing obligation", now, now + 9000), 40, now), "reserve competing stock");
+                    stocked = true;
+                    return;
+                }
+                if (worker == null) {
+                    issue = house.read("MaterialTransfer", UUIDUtil.CODEC).orElse(null);
+                    placed = house.getIntOr("Placed", 0);
+                    held = SettlementGrowthData.heldMaterials(house);
+                    if (planned && (issue == null || placed < 1 || held < 2)) return;
+                    worker = NaturalVillageR1GameTests.actor(level, village, 2);
+                    if (worker == null) return;
+                    if (!planned) NpcBrainRuntime.setMode(worker, NpcBehaviorMode.LEGACY);
+                    level.getGameRules().set(GameRules.ADVANCE_TIME, false, server);
+                    level.setDayTime(13000);
+                    selfProtectionArena(level, village);
+                    worker.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+                    worker.snapTo(start.getX() + .5, start.getY(), start.getZ() + .5, 0, 0);
+                    var mobPos = NaturalVillageLayout.at(village, new BlockPos(12, 1, 27));
+                    monster = planned ? EntityType.ZOMBIE.create(level, EntitySpawnReason.COMMAND)
+                            : EntityType.SKELETON.create(level, EntitySpawnReason.COMMAND);
+                    monster.snapTo(mobPos.getX() + .5, mobPos.getY(), mobPos.getZ() + .5, 0, 0);
+                    if (!planned) monster.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
+                    monster.setPersistenceRequired();
+                    level.addFreshEntity(monster);
+                    if (!planned) monster.setTarget(worker); // Controlled stimulus; no new vanilla targeting rule.
+                    initialMonsterHealth = monster.getHealth();
+                    startTick = level.getGameTime();
+                    return;
+                }
+                long now = level.getGameTime();
+                h.assertTrue(worker.isAlive(), "the original resident survives");
+                if (monster.getTarget() == worker) acquired = true;
+                if (!opened) {
+                    if (now - startTick > 120) {
+                        h.fail("trapped worker did not land a hit against an active threat: "
+                                + worker.getWorkActivity() + " / " + worker.getWorkActivityDetail()
+                                + " position=" + worker.blockPosition() + " health=" + worker.getHealth()
+                                + " monsterHealth=" + monster.getHealth() + " acquired=" + acquired);
+                        return;
+                    }
+                    if (!acquired || monster.getHealth() >= initialMonsterHealth || monster.getLastHurtByMob() != worker) return;
+                    healthAfterCounterattack = monster.getHealth();
+                    damage = Math.round(initialMonsterHealth - healthAfterCounterattack);
+                    h.assertTrue(worker.blockPosition().distSqr(start) <= 2, "counterattack must happen before fleeing");
+                    for (int y = 0; y < 3; y++) level.setBlockAndUpdate(exit.above(y), Blocks.AIR.defaultBlockState());
+                    opened = true;
+                    Sagadyssey.LOGGER.info("RESIDENT_COUNTERATTACK mode={} monster={} person={} damage={} elapsed={} originalIssue={}",
+                            planned ? "PLANNED" : "LEGACY", monster.getType(), worker.getCharacterId(),
+                            damage, now - startTick, issue);
+                    return;
+                }
+                if (!escaped) {
+                    h.assertTrue(now - startTick <= 360, "worker exits the enclosure and separates from the active monster");
+                    if (planned) h.assertTrue(house.getIntOr("Placed", 0) == placed
+                            && SettlementGrowthData.heldMaterials(house) == held
+                            && house.read("MaterialTransfer", UUIDUtil.CODEC).filter(issue::equals).isPresent(),
+                            "retreat preserves the exact construction receipt, material and progress");
+                    var outside = NaturalVillageLayout.at(village, new BlockPos(12, 1, 22));
+                    if (worker.blockPosition().distSqr(outside) > 4 || worker.distanceToSqr(monster) < 9) return;
+                    h.assertTrue(worker.getTarget() != monster && monster.getHealth() == healthAfterCounterattack,
+                            "the worker disengages once a viable exit exists");
+                    Sagadyssey.LOGGER.info("RESIDENT_ESCAPED mode={} person={} elapsed={} position={} distanceSquared={} health={}",
+                            planned ? "PLANNED" : "LEGACY", worker.getCharacterId(), now - startTick,
+                            worker.blockPosition(), worker.distanceToSqr(monster), worker.getHealth());
+                    escaped = true;
+                    escapeTick = now;
+                    if (!planned) { h.succeed(); return; }
+                    monster.discard(); // Declared removal of the stimulus after actual escape.
+                    level.setDayTime(6000);
+                    return;
+                }
+                int current = house.getIntOr("Placed", 0);
+                h.assertTrue(now - escapeTick <= 1400, "original work resumes during the next daytime");
+                if (current == placed) return;
+                h.assertTrue(house.read("MaterialTransfer", UUIDUtil.CODEC).filter(issue::equals).isPresent()
+                        && SettlementGrowthData.heldMaterials(house) + current == held + placed,
+                        "original issue pays for the next real placements without a duplicate withdrawal");
+                var position = GrowthLayout.house(village).get(placed).positions().getFirst();
+                h.assertTrue(level.getBlockState(position).is(Blocks.COBBLESTONE)
+                        && SupplyFlowService.count(store, stone) >= 8, "new physical block and reserved stock remain");
+                Sagadyssey.LOGGER.info("RESIDENT_REWORK person={} elapsedAfterEscape={} placedBefore={} placedNow={} issue={}",
+                        worker.getCharacterId(), now - escapeTick, placed, current, issue);
+                h.succeed();
+            }
+        });
+    }
+
+    private static void selfProtectionArena(ServerLevel level, NaturalVillageBuilding village) {
+        for (int x = 7; x <= 17; x++) {
+            for (int z = 22; z <= 32; z++) {
+                var floor = NaturalVillageLayout.at(village, new BlockPos(x, 0, z));
+                level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+                boolean perimeter = x >= 10 && x <= 14 && z >= 24 && z <= 29
+                        && (x == 10 || x == 14 || z == 24 || z == 29);
+                for (int y = 1; y <= 3; y++) {
+                    level.setBlockAndUpdate(floor.above(y),
+                            (perimeter ? Blocks.STONE : Blocks.AIR).defaultBlockState());
+                }
+            }
+        }
     }
 
     private static void industryRuntime(GameTestHelper h, boolean automatic) {

@@ -124,6 +124,20 @@ public record SubmitTradeProposalPacket(int npcEntityId, UUID sessionId, int exp
             if (playerId == null || before == null || !before.playerId().equals(playerId)
                     || !before.npcId().equals(npc.getCharacterId())) return;
             long now = player.level().getGameTime();
+            var customs = com.jgeted.sagadyssey.social.settlement.SettlementCustomsData.get(player.level().getServer())
+                    .forSettlement(npc.getHomeSettlementId());
+            if (npc.getProfession() == com.jgeted.sagadyssey.npc.profession.NpcProfession.TRADER
+                    && customs != null && !customs.marketOpen(now, player.level().getDayTime())) {
+                if (!before.status().terminal()) {
+                    var closed = before.finish(TradeSessionStatus.CANCELLED, "集市本次营业时间已结束");
+                    data.put(closed);
+                    RightsStateData.get(player.level().getServer()).releaseReservations(closed.reservationToken());
+                    PacketDistributor.sendToPlayer(player, TradeSessionPayload.create(player, npc, closed));
+                }
+                player.displayClientMessage(Component.translatable("dialogue.sagadyssey.social.market.closed",
+                        customs.marketDay() + 1), true);
+                return;
+            }
             boolean directServiceParty = ServiceRelationshipData.get(player.level().getServer())
                     .hasActiveBetween(playerId, npc.getCharacterId(), now);
             NpcTradeAccessPolicy.Decision tradeAccess = NpcTradeAccessPolicy.evaluate(

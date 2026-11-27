@@ -2,6 +2,7 @@ package com.jgeted.sagadyssey.npc.brain.life;
 
 import com.jgeted.sagadyssey.core.MinecraftApi;
 import net.minecraft.core.UUIDUtil;
+import com.jgeted.sagadyssey.social.household.NeighborFoodProposal;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -20,6 +21,7 @@ public final class LifeActivityData extends NbtSavedData {
     private final Map<UUID, Long> retry = new HashMap<>();
     private final Map<String, Long> started = new HashMap<>();
     private final Map<UUID, ConversationSession> sessions = new HashMap<>();
+    private final Map<UUID, NeighborFoodProposal> foodProposals = new HashMap<>();
     private final Map<UUID, List<Place>> places = new HashMap<>();
     private final Set<UUID> recovered = new HashSet<>();
 
@@ -65,7 +67,33 @@ public final class LifeActivityData extends NbtSavedData {
         if (!known.contains(place)) { if (known.size() >= 64) throw new IllegalStateException("known places full"); known.add(place); places.put(npc, known); setDirty(); }
     }
     public Collection<ConversationSession> sessions() { return List.copyOf(sessions.values()); }
-    public void session(ConversationSession session) { sessions.put(session.id(), session); setDirty(); }
+    public NeighborFoodProposal foodProposal(UUID meeting) { return foodProposals.get(meeting); }
+
+    public boolean updateFoodProposal(NeighborFoodProposal proposal) {
+        NeighborFoodProposal previous = foodProposals.get(proposal.meeting());
+        if (previous == null ? proposal.revision() != 0
+                : proposal.revision() != previous.revision() + 1
+                    || !proposal.borrower().equals(previous.borrower())
+                    || !proposal.provider().equals(previous.provider())
+                    || proposal.mode() != previous.mode() || proposal.dueAt() != previous.dueAt()) return false;
+        foodProposals.put(proposal.meeting(), proposal);
+        setDirty();
+        return true;
+    }
+    public void session(ConversationSession session) {
+        sessions.put(session.id(), session);
+        if (session.status() == ConversationSession.Status.CANCELLED
+                || session.status() == ConversationSession.Status.EXPIRED) {
+            var proposal = foodProposals.get(session.id());
+            if (proposal != null && switch (proposal.stage()) {
+                case REQUESTED, OFFERED, ACCEPTED -> true;
+                default -> false;
+            }) {
+                updateFoodProposal(proposal.advance(NeighborFoodProposal.Stage.BLOCKED));
+            }
+        }
+        setDirty();
+    }
     public ConversationSession session(UUID id, long now) {
         var session = sessions.get(id);
         if (session != null && recovered.add(id)) { session = session.recover(now); session(session); }
@@ -78,6 +106,9 @@ public final class LifeActivityData extends NbtSavedData {
         var receipts = new ListTag(); settlements.forEach((key, state) -> { var t = new CompoundTag(); t.putString("Key", key); t.putString("State", state); receipts.add(t); }); tag.put("Settlements", receipts);
         var delays = new ListTag(); retry.forEach((npc, time) -> { var t = new CompoundTag(); t.store("Npc", UUIDUtil.CODEC, npc); t.putLong("Until", time); delays.add(t); }); tag.put("Retry", delays);
         var conversations = new ListTag(); sessions.values().forEach(s -> conversations.add(s.save())); tag.put("Sessions", conversations);
+        var proposals = new ListTag();
+        foodProposals.values().forEach(proposal -> proposals.add(proposal.save()));
+        tag.put("FoodProposals", proposals);
         var locations = new ListTag(); places.forEach((npc, known) -> known.forEach(p -> { var t = new CompoundTag(); t.store("Npc", UUIDUtil.CODEC, npc); t.putString("Dimension", p.dimension()); t.putLong("Position", p.position().asLong()); t.putString("Activity", p.activity()); locations.add(t); })); tag.put("Places", locations);
         return tag;
     }
@@ -87,6 +118,11 @@ public final class LifeActivityData extends NbtSavedData {
             if(!(tag.get(field) instanceof ListTag list)||MinecraftApi.elementType(list)!=Tag.TAG_COMPOUND && !list.isEmpty())throw new IllegalArgumentException("invalid life list "+field);
         }
         var data = new LifeActivityData();
+        for (Tag value : MinecraftApi.listOfType(tag, "FoodProposals", Tag.TAG_COMPOUND)) {
+            var proposal = NeighborFoodProposal.load((CompoundTag) value);
+            if (data.foodProposals.putIfAbsent(proposal.meeting(), proposal) != null)
+                throw new IllegalArgumentException("Duplicate food proposal");
+        }
         for(Tag value:MinecraftApi.listOfType(tag, "Started",Tag.TAG_COMPOUND)) { var t=(CompoundTag)value;if(t.getStringOr("Key", "").isBlank()||!MinecraftApi.containsTag(t, "Time",Tag.TAG_LONG)||t.getLongOr("Time", 0L)<0||data.started.putIfAbsent(t.getStringOr("Key", ""),t.getLongOr("Time", 0L))!=null)throw new IllegalArgumentException("invalid start checkpoint"); }
         for (String field : List.of("Settlements", "Retry", "Sessions", "Places"))
             if (!MinecraftApi.containsTag(tag, field, Tag.TAG_LIST)) throw new IllegalArgumentException("missing " + field);

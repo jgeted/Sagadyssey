@@ -38,6 +38,7 @@ public final class FieldworkDiscovery {
     }
 
     public static boolean allowed(NpcBase npc, BlockPos pos) {
+        if (!com.jgeted.sagadyssey.core.structure.NaturalVillageLifeData.atlasResourceWorkAllowed(npc,pos)) return false;
         if (!com.jgeted.sagadyssey.social.growth.SettlementGrowthData.workAllowed(npc,pos)) return false;
         if (!com.jgeted.sagadyssey.core.structure.NaturalVillageLifeData.cultivationAllowed(npc,pos)) return false;
         if (com.jgeted.sagadyssey.social.growth.SettlementCoordinatorData.resourceAllowed(npc,pos)) return true;
@@ -79,8 +80,9 @@ public final class FieldworkDiscovery {
         if (npc.getProfession() != NpcProfession.FARMER) return null;
         // Natural decorations can be placed after the structure. Clear only the approved new crop cells,
         // through the ordinary harvest receipt/drop path; the observer never edits the soil or plants.
-        if(com.jgeted.sagadyssey.social.growth.SettlementGrowthData.extraField(npc,pos)
-                &&(state.is(Blocks.SHORT_GRASS)||state.is(Blocks.FERN)||state.is(BlockTags.SMALL_FLOWERS)))
+        if(com.jgeted.sagadyssey.core.structure.NaturalVillageLifeData.atlasCropDecoration(npc,pos,state)
+                ||(state.is(Blocks.SHORT_GRASS)||state.is(Blocks.FERN)||state.is(BlockTags.SMALL_FLOWERS))
+                &&com.jgeted.sagadyssey.social.growth.SettlementGrowthData.extraField(npc,pos))
             return change(pos,FieldworkAction.Operation.HARVEST,state,Blocks.AIR.defaultBlockState(),null);
         FarmMode mode = npc.getFarmMode();
         boolean crop = mode == FarmMode.CROP || mode == FarmMode.AUTO;
@@ -99,6 +101,8 @@ public final class FieldworkDiscovery {
                 || cane && state.is(Blocks.SUGAR_CANE) && npc.level().getBlockState(pos.below()).is(Blocks.SUGAR_CANE)
                 && !npc.level().getBlockState(pos.above()).is(Blocks.SUGAR_CANE)
                 || cocoa && state.is(Blocks.COCOA) && state.getValue(CocoaBlock.AGE) == 2) {
+            if (com.jgeted.sagadyssey.social.service.NeighborHarvestTask.promisedToNeighbor(npc, pos,
+                    npc.level().getGameTime())) return null;
             return change(pos, FieldworkAction.Operation.HARVEST, state, Blocks.AIR.defaultBlockState(), null);
         }
         BlockState fertilized = null;

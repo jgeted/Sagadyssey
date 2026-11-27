@@ -30,8 +30,9 @@ public final class NaturalFarmRules {
         var home=HouseholdData.get(MinecraftApi.server(npc)).forMember(npc.getCharacterId());if(home==null)return null;
         for(var v:data.villages())if(v.getBooleanOr("Ready", false)){
             var b=NaturalVillageLifeData.decode(v);
-            if(!NaturalVillageLayout.autonomousFarm(b)||!NaturalVillageLifeData.home(b).equals(home.id()))continue;
-            for(int i=0;i<3;i++)if(NaturalVillageLifeData.person(b,i).equals(npc.getCharacterId()))return b;
+            var atlas=AtlasSettlementLayout.forBuilding(b);
+            if((atlas==null?!NaturalVillageLayout.autonomousFarm(b):!atlas.residential())||!NaturalVillageLifeData.home(b).equals(home.id()))continue;
+            for(int i=0;i<(atlas==null?3:atlas.beds().size());i++)if(NaturalVillageLifeData.person(b,i).equals(npc.getCharacterId()))return b;
         }
         return null;
     }
@@ -136,9 +137,16 @@ public final class NaturalFarmRules {
         return path!=null&&path.canReach();
     }
 
+    public static boolean localFishingDiet(NaturalVillageBuilding village) {
+        var atlas = village == null ? null : AtlasSettlementLayout.forBuilding(village);
+        return atlas != null && atlas.fishing();
+    }
+
     public static int foodSlot(NpcBase npc,Container source,String kind,BlockPos position,boolean rawAllowed,long now){
         if(source==null)return -1;
-        if(forResident(npc)==null)return NpcFoodItems.findPlannedFoodSlot(source,rawAllowed);
+        var village=forResident(npc);
+        if(village==null)return NpcFoodItems.findPlannedFoodSlot(source,rawAllowed);
+        boolean preferCatch=localFishingDiet(village);
         var actor=SubjectRef.character(npc.getCharacterId());UUID id;
         if(kind.equals("BAG"))id=ContainerIds.npcPersonal(npc.getCharacterId());
         else if(kind.equals("HOUSEHOLD")){
@@ -148,6 +156,7 @@ public final class NaturalFarmRules {
             actor=SubjectRef.household(home.id());id=ContainerIds.block("household_storage",home.dimension(),position);
         }else id=ContainerIds.block("private_storage",npc.level().dimension().identifier().toString(),position);
         var rights=RightsStateData.get(MinecraftApi.server(npc));var context=rights.context(id);var resolver=new RightsService(rights);
+        int alternative=-1;
         for(int i=0;i<source.getContainerSize();i++){
             var stack=source.getItem(i);if(!NpcFoodItems.canConsumePlanned(stack,rawAllowed))continue;
             var fp=ItemFingerprint.of(stack);
@@ -155,9 +164,11 @@ public final class NaturalFarmRules {
             if(context==null){if(!kind.equals("BAG"))continue;}
             else if(resolver.can(actor,AssetRight.CONSUME,id,i,fp,now).status()!=RightsVerdict.Status.ALLOW)continue;
             int protectedQuantity=kind.equals("BAG")&&stack.is(Items.CARROT)&&isFarmer(npc)?eatingProtection(npc):0;
-            if(usable(npc,source,id,actor,fp,protectedQuantity,now)>0)return i;
+            if(usable(npc,source,id,actor,fp,protectedQuantity,now)<1)continue;
+            if(!preferCatch || stack.is(Items.COD))return i;
+            if(alternative<0)alternative=i;
         }
-        return -1;
+        return alternative;
     }
     /** Conservative quantity by beneficial owner; never creates rights, reservations or identities. */
     public static int usable(NpcBase npc,Container source,UUID id,SubjectRef actor,ItemFingerprint item,int protection,long now){

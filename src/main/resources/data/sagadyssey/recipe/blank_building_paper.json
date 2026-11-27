@@ -1,0 +1,6 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": ["minecraft:paper"],
+  "result": { "id": "sagadyssey:blank_building_paper", "count": 1 }
+}

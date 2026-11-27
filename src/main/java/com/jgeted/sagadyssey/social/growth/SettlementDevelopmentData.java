@@ -67,7 +67,13 @@ public final class SettlementDevelopmentData extends NbtSavedData {
             var c=chars.byId(m.characterId());if(c==null){known=false;living++;continue;}if(!c.alive())continue;living++;
             var r=life.record(m.characterId());if(r==null){known=false;continue;}
             if(r.bedPosition()!=null&&!loaded(l,r.bedPosition()))known=false;
-            else if(r.bedPosition()!=null&&PublicHousingConditions.validBed(l,r.bedPosition())&&distinctBeds.add(r.bedPosition()))beds++;
+            else if(r.bedPosition()!=null && distinctBeds.add(r.bedPosition())) {
+                var development=existing(s);
+                boolean dartmoor=development!=null&&development.sites.values().stream()
+                        .map(SettlementDevelopmentData::village)
+                        .anyMatch(b->DartmoorLayout.matches(b)&&b.settlementId().equals(h.settlementId()));
+                if(dartmoor?NpcSleepSafety.shelteredBed(l,r.bedPosition()):PublicHousingConditions.validBed(l,r.bedPosition())) beds++;
+            }
             var hint=chars.bodyOf(m.characterId());
             var body=hint!=null&&hint.dimensionId().equals(h.dimension())?l.getEntity(hint.entityId()):null;
             if(body instanceof NpcBase n&&n.isAlive()&&!n.isBaby()&&!n.isNoAi()&&n.getCommand()==NpcCommand.WORK&&n.getTarget()==null
@@ -133,7 +139,9 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         };
     }
     /** Known, authorized gates are waypoints. A failed target path must not send a new worker into the old cottage. */
-    private record DoorRoute(BlockPos door,BlockPos waypoint,boolean entering){}
+    private record DoorRoute(BlockPos door,BlockPos waypoint,boolean entering,boolean stepDown){
+        DoorRoute(BlockPos door,BlockPos waypoint,boolean entering){this(door,waypoint,entering,false);}
+    }
     private static NaturalVillageBuilding navigationVillage(NpcBase n){
         var resident=residentVillage(MinecraftApi.server(n),n.getCharacterId());if(resident!=null)return resident;
         var d=existing(MinecraftApi.server(n));var a=d==null?null:d.moveFor(MinecraftApi.server(n),n.getCharacterId());
@@ -145,7 +153,11 @@ public final class SettlementDevelopmentData extends NbtSavedData {
                                     int x1,int x2,int z1,int z2,BlockPos door,BlockPos inside,BlockPos outside){
         boolean in=rectangle(here,x1,x2,z1,z2),targetIn=rectangle(to,x1,x2,z1,z2);
         var at=NaturalVillageLayout.at(b,door);
-        if(!SettlementDevelopmentLayout.wide(b)){
+        var data=existing(MinecraftApi.server(n));
+        var application=data==null?null:data.moveFor(MinecraftApi.server(n),n.getCharacterId());
+        boolean leavingForDartmoor=!targetIn && application!=null && moving(MinecraftApi.server(n),n.getCharacterId())
+                && DartmoorLayout.matches(village(application));
+        if(!SettlementDevelopmentLayout.wide(b) && !leavingForDartmoor){
             if(in==targetIn)return null;
             if(!loaded((ServerLevel)n.level(),at)||!(n.level().getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.DoorBlock))return null;
             var first=NaturalVillageLayout.at(b,in?inside:outside);var second=NaturalVillageLayout.at(b,in?outside:inside);
@@ -157,11 +169,18 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         double depth=relative.dot(inward);
         // The integer block boundary is not evidence that the whole body cleared
         // the doorway. Keep the crossing until its near side is physically clear.
+        double clearance=DartmoorLayout.matches(b)||leavingForDartmoor?.49:.85;
         boolean threshold=relative.horizontalDistanceSqr()<2.25&&Math.abs(relative.y)<1
-                &&(targetIn?depth<.85:depth>-.85);
+                &&(targetIn?depth<clearance:depth>-clearance);
         if(in==targetIn&&!threshold)return null;
         if(!loaded((ServerLevel)n.level(),at)||!(n.level().getBlockState(at).getBlock() instanceof net.minecraft.world.level.block.DoorBlock))return null;
         var first=targetIn?outer:inner;var second=targetIn?inner:outer;
+        if(leavingForDartmoor&&!FieldworkRoutes.walkable(n,second)&&FieldworkRoutes.walkable(n,second.below())){
+            // The legacy source's gate may be a block above the actual terrain.
+            // Align with the door at its own height, then step onto solid ground.
+            var waypoint=doorWaypoint(n.position(),first,second);
+            return new DoorRoute(at,waypoint.equals(second)?second.below():waypoint,false,true);
+        }
         return new DoorRoute(at,doorWaypoint(n.position(),first,second),targetIn);
     }
     /** Align with the actual passage before crossing; never cut its door frame.
@@ -183,7 +202,7 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         for(var p:d.projects(row)){
             if(!Set.of("OCCUPIED","STABLE").contains(p.getStringOr("State", ""))||!home.id().equals(p.read("Household", UUIDUtil.CODEC).orElseThrow()))continue;
             var members=home.members().stream().map(m->m.characterId()).sorted().toList();int index=members.indexOf(n.getCharacterId());if(index<0||index>2)return null;
-            var stand=NaturalVillageLayout.at(b,SettlementDevelopmentLayout.localLot(p.getIntOr("Lot", 0)).offset(index*2,1,-2));
+            var stand=NaturalVillageLayout.at(b,SettlementDevelopmentLayout.localLot(b,p.getIntOr("Lot", 0)).offset(index*2,1,-2));
             return loaded((ServerLevel)n.level(),stand)&&FieldworkRoutes.walkable(n,stand)?stand:null;
         }return null;
     }
@@ -191,13 +210,14 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         var b=navigationVillage(n);if(b==null)return null;
         var here=local(b,n.blockPosition());var to=local(b,target);
         // Exit the enclosing home before trying to reach the courtyard's exit.
-        var old=SettlementDevelopmentLayout.supports(b)?doorway(n,b,here,to,15,17,13,15,new BlockPos(16,1,12),new BlockPos(16,1,13),new BlockPos(16,1,11)):null;
+        boolean dartmoor=com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(b);
+        var old=!dartmoor&&SettlementDevelopmentLayout.supports(b)?doorway(n,b,here,to,15,17,13,15,new BlockPos(16,1,12),new BlockPos(16,1,13),new BlockPos(16,1,11)):null;
         if(old!=null&&rectangle(here,15,17,13,15))return old;
         var d=existing(MinecraftApi.server(n));var row=d.forPerson(MinecraftApi.server(n),n.getCharacterId());
         var home=HouseholdData.get(MinecraftApi.server(n)).forMember(n.getCharacterId());
         DoorRoute incoming=null;
         for(var p:row==null?List.<CompoundTag>of():d.projects(row)){
-            var base=SettlementDevelopmentLayout.localLot(p.getIntOr("Lot", 0));
+            var base=SettlementDevelopmentLayout.localLot(b,p.getIntOr("Lot", 0));
             var life=NpcLifeData.get(MinecraftApi.server(n)).record(n.getCharacterId());
             boolean builder=Set.of("BUILDING","READY").contains(p.getStringOr("State", ""))&&life!=null
                     &&life.authority()==NpcWorkAuthority.INSTITUTION&&Objects.equals(life.activeWorkplaceSettlementId(),b.settlementId())
@@ -207,18 +227,80 @@ public final class SettlementDevelopmentData extends NbtSavedData {
                     base.offset(2,1,0),base.offset(2,1,1),base.offset(2,1,-1));
             if(route!=null){if(rectangle(here,base.getX()+1,base.getX()+SettlementDevelopmentLayout.width(b)-2,base.getZ()+1,base.getZ()+3))return route;incoming=route;}
         }
+        if (dartmoor) {
+            // Use the actual founding doors on the lane, with directional waypoints.
+            var west=doorway(n,b,here,to,12,18,20,22,new BlockPos(17,8,23),new BlockPos(17,8,22),new BlockPos(17,8,24));
+            var eastHere=here;
+            var eastTarget=to;
+            // A03 has an L-shaped lower hall. The street under its southern
+            // roof eave is outside; only the actual side room is indoors.
+            if(here.getZ()>=20 && here.getX()<49 && here.getX()!=46)eastHere=here.atY(-1).offset(0,0,10);
+            if(to.getZ()>=20 && to.getX()<49)eastTarget=to.offset(0,0,10);
+            var east=doorway(n,b,eastHere,eastTarget,43,52,16,22,new BlockPos(46,8,20),new BlockPos(46,8,19),new BlockPos(46,8,21));
+            // The one-block exterior stand at the A03 door is outside.
+            if(here.getX()==46 && here.getZ()==21 && eastTarget.getZ()>22
+                    && here.equals(local(b,n.blockPosition()))) east=null;
+            var south=doorway(n,b,here,to,28,34,40,42,new BlockPos(29,8,39),new BlockPos(29,8,40),new BlockPos(29,8,38));
+            var works=doorway(n,b,here,to,59,68,39,44,new BlockPos(63,8,38),new BlockPos(63,8,39),new BlockPos(63,8,37));
+            if (west!=null && rectangle(here,12,18,20,22)) return west;
+            if (east!=null && rectangle(here,43,52,16,22)) return east;
+            if (south!=null && rectangle(here,28,34,40,42)) return south;
+            if (works!=null && rectangle(here,59,68,39,44)) return works;
+            return incoming!=null?incoming:west!=null?west:east!=null?east:south!=null?south:works;
+        }
         var yard=doorway(n,b,here,to,0,25,0,20,new BlockPos(12,1,21),new BlockPos(12,1,20),new BlockPos(12,1,22));
         return yard!=null?yard:old!=null?old:incoming;
     }
-    public static BlockPos gateWaypoint(NpcBase n,BlockPos target){var route=doorRoute(n,target);return route==null?null:route.waypoint();}
+    public static BlockPos gateWaypoint(NpcBase n,BlockPos target){var route=doorRoute(n,target);return route==null?AtlasHomeDoors.waypoint(n,target):route.waypoint();}
     public static boolean route(NpcBase n,BlockPos target){
-        var path=doorRoute(n,target);if(path==null)return false;
+        var path=doorRoute(n,target);if(path==null)return AtlasHomeDoors.move(n,target);
         var b=navigationVillage(n);var state=n.level().getBlockState(path.door());
         var safety=SettlementSafetyData.existing(MinecraftApi.server(n));var r=safety==null?null:safety.site(b.buildingKey());
         boolean alarm=r!=null&&n.level().getGameTime()-r.getLongOr("LastThreat", 0L)<SettlementSafetyPolicy.QUIET_TICKS;
         if(n.distanceToSqr(path.door().getCenter())<16&&state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door&&(!alarm||path.entering()))
             door.setOpen(n,(ServerLevel)n.level(),state,path.door(),true);
+        if(path.stepDown()&&handleDartmoorDepartureGate(n,path))return true;
         SettlementSurveyNavigation.move(n,path.waypoint());return true;
+    }
+    private static boolean handleDartmoorDepartureGate(NpcBase n,DoorRoute path){
+        var level=(ServerLevel)n.level();
+        var door=path.door();
+        var doorState=level.getBlockState(door);
+        if(!(doorState.getBlock() instanceof net.minecraft.world.level.block.DoorBlock)
+                ||!doorState.getValue(net.minecraft.world.level.block.DoorBlock.OPEN))return false;
+        var outward=doorState.getValue(net.minecraft.world.level.block.DoorBlock.FACING);
+        var approach=door.relative(outward.getOpposite());
+        var exit=door.relative(outward);
+        if(!FieldworkRoutes.walkable(n,approach)||!FieldworkRoutes.walkable(n,exit.below()))return false;
+        var entry=net.minecraft.world.phys.Vec3.atBottomCenterOf(approach);
+        var along=net.minecraft.world.phys.Vec3.atBottomCenterOf(exit).subtract(entry).normalize();
+        var lateral=new net.minecraft.world.phys.Vec3(along.z,0,-along.x);
+        var application=existing(MinecraftApi.server(n)).moveFor(MinecraftApi.server(n),n.getCharacterId());
+        var members=level.getEntitiesOfClass(NpcBase.class,new net.minecraft.world.phys.AABB(door).inflate(4),other->{
+            var relative=other.position().subtract(entry);
+            return other.isAlive()&&other.getTarget()==null&&relative.dot(along)<1.5
+                    &&existing(MinecraftApi.server(n)).moveFor(MinecraftApi.server(n),other.getCharacterId())==application;
+        });
+        var lead=members.stream().min(Comparator.<NpcBase>comparingDouble(other->{
+            var relative=other.position().subtract(entry);
+            // Keep the resident whose body has already started through the gate.
+            return relative.dot(along)>.65 ? -10-relative.dot(along) : other.distanceToSqr(entry);
+        }).thenComparing(NpcBase::getUUID)).orElse(n);
+        if(lead!=n){
+            var waiting=approach.relative(outward.getOpposite(),2);
+            var side=outward.getClockWise();
+            waiting=waiting.relative(n.getUUID().compareTo(lead.getUUID())<0?side:side.getOpposite(),2);
+            if(FieldworkRoutes.walkable(n,waiting))SettlementSurveyNavigation.move(n,waiting);
+            else n.getNavigation().stop();
+            return true;
+        }
+        var distance=n.position().subtract(entry);
+        if(Math.abs(distance.dot(lateral))>.18 && distance.dot(along)<.65)return false;
+        // Continue through the open gate at deck height. Native movement and
+        // gravity cross the one-block drop and still respect block collision.
+        n.getNavigation().stop();
+        n.getMoveControl().setWantedPosition(exit.getX()+.5,exit.getY(),exit.getZ()+.5,1D);
+        return true;
     }
     static void constructionApproach(NpcBase n,CompoundTag task,BlockPos target){
         var b=village(task);var candidates=new ArrayList<BlockPos>();
@@ -238,7 +320,7 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         var safety=SettlementSafetyData.existing(s);var safetyRow=safety==null?null:safety.site(b.buildingKey());
         boolean alarm=safetyRow!=null&&now-safetyRow.getLongOr("LastThreat", 0L)<SettlementSafetyPolicy.QUIET_TICKS;
         for(var p:projects(row)){
-            var base=SettlementDevelopmentLayout.localLot(p.getIntOr("Lot", 0));var doorAt=NaturalVillageLayout.at(b,base.offset(2,1,0));
+            var base=SettlementDevelopmentLayout.localLot(b,p.getIntOr("Lot", 0));var doorAt=NaturalVillageLayout.at(b,base.offset(2,1,0));
             if(!loaded(l,doorAt))continue;var state=l.getBlockState(doorAt);
             if(!(state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door))continue;
             boolean crossing=false;
@@ -269,13 +351,30 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         var b=village(a);if(!NaturalVillageEconomyData.storeId(b,0).equals(point.containerId()))return 0;
         var home=HouseholdData.get(s).byId(NaturalVillageLifeData.home(b));return NaturalFarmRules.SEEDS+(home==null?6:(int)Math.ceil(capacity(s,home).dailyMeals()));
     }
+    /** Target only new replenishment. Existing reservations and routes continue under their own ledger. */
+    public static int dartmoorFoundingFoodTarget(MinecraftServer server,UUID household,int defaultTarget) {
+        var data=existing(server);
+        if(data==null)return defaultTarget;
+        var home=HouseholdData.get(server).byId(household);
+        if(home==null)return defaultTarget;
+        var row=data.forPerson(server,home.headCharacterId());
+        if(row==null)return defaultTarget;
+        var b=village(row);
+        if(!DartmoorLayout.matches(b)||!household.equals(NaturalVillageLifeData.home(b)))return defaultTarget;
+        var project=data.current(row);
+        if(project==null||!Set.of("BUILDING","READY").contains(project.getStringOr("State","")))return defaultTarget;
+        var app=data.applications.get(project.read("Household",UUIDUtil.CODEC).orElseThrow());
+        if(app==null||app.contains("Departed"))return defaultTarget;
+        var c=capacity(server,home);
+        return c.known() ? Math.min(defaultTarget,(int)Math.ceil(4*c.dailyMeals())) : defaultTarget;
+    }
     public static boolean farmer(NpcBase n){return n.getProfession()==NpcProfession.FARMER&&residentVillage(MinecraftApi.server(n),n.getCharacterId())!=null&&!moving(MinecraftApi.server(n),n.getCharacterId());}
     public static List<BlockPos> farmCells(NpcBase n){
         var b=residentVillage(MinecraftApi.server(n),n.getCharacterId());if(b==null)return List.of();
         var d=existing(MinecraftApi.server(n));var row=d.forPerson(MinecraftApi.server(n),n.getCharacterId());var h=HouseholdData.get(MinecraftApi.server(n)).forMember(n.getCharacterId());
         var fields=new ArrayList<BlockPos>();
         if(h.id().equals(NaturalVillageLifeData.home(b))){
-            NaturalVillageLayout.crops().forEach(p->fields.add(NaturalVillageLayout.at(b,p)));
+            NaturalVillageLayout.crops(b).forEach(p->fields.add(NaturalVillageLayout.at(b,p)));
             for(var p:d.projects(row)){var a=d.applications.get(p.read("Household", UUIDUtil.CODEC).orElseThrow());
                 if(a!=null&&!Set.of("ARRIVED","STABLE","WITHDRAWN").contains(a.getStringOr("State", "")))fields.addAll(SettlementDevelopmentLayout.fields(b,p.getIntOr("Lot", 0)));
             }
@@ -286,7 +385,7 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         var d=existing(MinecraftApi.server(n));var row=d==null?null:d.forPerson(MinecraftApi.server(n),n.getCharacterId());if(row==null)return false;
         var b=village(row);var h=HouseholdData.get(MinecraftApi.server(n)).forMember(n.getCharacterId());
         if(h.id().equals(NaturalVillageLifeData.home(b))){
-            if(NaturalVillageLayout.crops().stream().map(x->NaturalVillageLayout.at(b,x)).anyMatch(x->x.getX()==position.getX()&&x.getZ()==position.getZ()))return true;
+            if(NaturalVillageLayout.crops(b).stream().map(x->NaturalVillageLayout.at(b,x)).anyMatch(x->x.getX()==position.getX()&&x.getZ()==position.getZ()))return true;
             return d.projects(row).stream().anyMatch(project->!Set.of("ARRIVED","STABLE","WITHDRAWING","WITHDRAWN").contains(d.applications.get(project.read("Household", UUIDUtil.CODEC).orElseThrow()).getStringOr("State", ""))
                     &&SettlementDevelopmentLayout.field(b,project.getIntOr("Lot", 0),position));
         }
@@ -365,9 +464,11 @@ public final class SettlementDevelopmentData extends NbtSavedData {
             row.store("FoodConsentBy", UUIDUtil.CODEC,NaturalVillageLifeData.person(b,0));row.putString("FoodConsentRule","v7 founding owner consent;surplus-only;seed-and-home-protection");
             sites.put(b.buildingKey(),row);
             var l=level(s,b);if(l.getEntity(NaturalVillageLifeData.body(b,2)) instanceof NpcBase worker){
-                var a=NaturalVillageLayout.at(b,new BlockPos(18,1,15));var z=NaturalVillageLayout.at(b,new BlockPos(24,3,38));
-                worker.setWorkZone(new BlockPos(Math.min(a.getX(),z.getX()),1+ b.buildingOrigin().getY(),Math.min(a.getZ(),z.getZ())),
-                        new BlockPos(Math.max(a.getX(),z.getX()),3+b.buildingOrigin().getY(),Math.max(a.getZ(),z.getZ())));
+                boolean dartmoor=com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(b);
+                var a=NaturalVillageLayout.at(b,dartmoor?com.jgeted.sagadyssey.core.structure.DartmoorLayout.WORK_MIN:new BlockPos(18,1,15));
+                var z=NaturalVillageLayout.at(b,dartmoor?com.jgeted.sagadyssey.core.structure.DartmoorLayout.WORK_MAX:new BlockPos(24,3,38));
+                worker.setWorkZone(new BlockPos(Math.min(a.getX(),z.getX()),Math.min(a.getY(),z.getY()),Math.min(a.getZ(),z.getZ())),
+                        new BlockPos(Math.max(a.getX(),z.getX()),Math.max(a.getY(),z.getY()),Math.max(a.getZ(),z.getZ())));
             }setDirty();
         }
     }
@@ -412,7 +513,7 @@ public final class SettlementDevelopmentData extends NbtSavedData {
             var b=village(row);if(!b.dimension().equals(l.dimension().identifier().toString()))continue;
             var p=local(b,at);boolean declared=false;
             for(int lot=0;lot<2;lot++){
-                var base=SettlementDevelopmentLayout.localLot(lot);
+                var base=SettlementDevelopmentLayout.localLot(b,lot);
                 declared|=p.getY()>=0&&p.getY()<=4&&rectangle(p,base.getX(),base.getX()+SettlementDevelopmentLayout.width(b)-1,base.getZ()-1,base.getZ()+4);
                 declared|=SettlementDevelopmentLayout.field(b,lot,at);
             }
@@ -428,7 +529,14 @@ public final class SettlementDevelopmentData extends NbtSavedData {
     private void consider(MinecraftServer s,CompoundTag row,long now){
         var b=village(row);if(row.getBooleanOr("Review", false)||current(row)!=null||projects(row).size()>=2)return;
         var prior=SettlementCoordinatorData.existing(s);var original=prior==null?null:prior.site(b.buildingKey());
-        if(original==null||!original.getCompoundOrEmpty("Jobs").getCompoundOrEmpty("HOUSE").getStringOr("State", "").equals("DONE"))return;
+        if(original==null)return;
+        if(com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(b)) {
+            // A already has safe founding bedrooms; growth starts from actual
+            // food turnover and a newcomer, without first building a spare cottage.
+            var founding=HouseholdData.get(s).byId(NaturalVillageLifeData.home(b));
+            if(founding==null || !capacity(s,founding).stableFloor()
+                    || now-original.getLongOr("Activated",now)<SettlementCapacity.REFERENCE_CYCLE)return;
+        } else if(!original.getCompoundOrEmpty("Jobs").getCompoundOrEmpty("HOUSE").getStringOr("State", "").equals("DONE"))return;
         var holder=PoliticalStateData.get(s).titleHolder(b.settlementId());if(!NaturalPolityData.get(s).authorized(s,b,holder))return;
         var homes=HouseholdData.get(s).households().stream().filter(h->Objects.equals(h.settlementId(),b.settlementId())).toList();
         if(homes.stream().anyMatch(h->!capacity(s,h).stableFloor())){row.putString("Reason","先保证每个已有家庭的实际口粮和床位");return;}
@@ -444,7 +552,7 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         p.put("Parcel",original.getCompoundOrEmpty("Parcel").copy());p.put("ObservedResources",original.getCompoundOrEmpty("ObservedResources").copy());p.put("ProtectedEdits",original.getCompoundOrEmpty("ProtectedEdits").copy());
         MinecraftApi.listOfType(row, "Projects",Tag.TAG_COMPOUND).add(p);a.putInt("Lot",lot);a.putString("Project",p.getStringOr("Id", ""));state(a,"BUILDING","迁居意向获扩容安排，未记入住",now);
         var farmer=level(s,b).getEntity(NaturalVillageLifeData.body(b,0));if(farmer instanceof NpcBase n){
-            var fields=SettlementDevelopmentLayout.fields(b,lot);var min=NaturalVillageLayout.at(b,new BlockPos(14,1,4));var max=fields.getLast();
+            var fields=SettlementDevelopmentLayout.fields(b,lot);var min=NaturalVillageLayout.at(b,NaturalVillageLayout.crops(b).getFirst());var max=fields.getLast();
             n.setWorkZone(new BlockPos(Math.min(min.getX(),max.getX()),min.getY(),Math.min(min.getZ(),max.getZ())),
                     new BlockPos(Math.max(min.getX(),max.getX()),max.getY(),Math.max(min.getZ(),max.getZ())));
         }setDirty();
@@ -461,6 +569,34 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         return n.isAlive()&&n.getTarget()==null&&n.getCommand()==NpcCommand.WORK&&NpcSchedulePlanner.allowsWork(n)&&life!=null&&life.authority()==NpcWorkAuthority.INSTITUTION
                 &&h!=null&&Objects.equals(h.settlementId(),b.settlementId())&&b.settlementId().equals(NpcWorkContext.from(n).workplaceSettlementId())
                 &&NaturalPolityData.get(MinecraftApi.server(n)).authorized(MinecraftApi.server(n),b,PoliticalStateData.get(MinecraftApi.server(n)).titleHolder(b.settlementId()))&&!NaturalPolityData.paused(MinecraftApi.server(n),n.getCharacterId());
+    }
+    /** Keep a lawful, materialized A relocation from waiting behind replenishing an already safe founding pantry. */
+    public static Optional<NpcPlan> chooseDartmoorTransitionFood(NpcBase n,long now) {
+        if(n.getProfession()!=NpcProfession.COURIER)return Optional.empty();
+        var s=MinecraftApi.server(n);
+        var data=existing(s);
+        var row=data==null?null:data.forPerson(s,n.getCharacterId());
+        if(row==null||!DartmoorLayout.matches(village(row))||!data.eligible(n,row)||moving(s,n.getCharacterId()))return Optional.empty();
+        var project=data.current(row);
+        if(project==null||!"READY".equals(project.getStringOr("State","")))return Optional.empty();
+        var a=data.applications.get(project.read("Household",UUIDUtil.CODEC).orElseThrow());
+        if(a==null||a.contains("Departed")||!data.free(n,project,"FOOD"))return Optional.empty();
+        var b=village(row);
+        var home=HouseholdData.get(s).forMember(n.getCharacterId());
+        var currentFood=capacity(s,home);
+        if(!currentFood.stableFloor()||currentFood.food()<Math.ceil(2*currentFood.dailyMeals())
+                ||!n.getTransportInventory().isEmpty()
+                ||SupplyFlowData.get(s).routes().stream().anyMatch(r->n.getCharacterId().equals(r.carrierCharacter())&&!r.closed()))
+            return Optional.empty();
+        var destination=box(level(s,b),SettlementDevelopmentLayout.pantry(b,project.getIntOr("Lot",0)));
+        int target=(int)Math.ceil(MinecraftApi.listOfType(a,"People",Tag.TAG_COMPOUND).size()*SettlementPolicy.DAILY_MEALS_PER_PERSON*2);
+        if(destination==null||count(destination,Items.CARROT)>=target)return Optional.empty();
+        var task=data.task(project,"FOOD");
+        var principal=SubjectRef.household(a.read("Household",UUIDUtil.CODEC).orElseThrow());
+        var point=SupplyFlowData.get(s).pointOrNull(NaturalVillageEconomyData.storeId(b,0));
+        if(!task.getBooleanOr("Cargo",false)
+                && (point==null||SupplyFlowService.available(s,point,principal,item(Items.CARROT),now)<=0))return Optional.empty();
+        return data.choose(n,now);
     }
     public Optional<NpcPlan> choose(NpcBase n,long now){
         if(com.jgeted.sagadyssey.social.work.WorkCommitmentRuntime.blocksCivil(n))return Optional.empty();
@@ -508,7 +644,8 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         int needBeds=Math.max(0,stone+4-Math.max(stone+1,index));
         if(index>=SettlementDevelopmentLayout.house(b,p.getIntOr("Lot", 0)).size())return "VERIFY";
         if(free(n,p,"BUILD")&&(index<stone&&SettlementMaterials.available(s,b,3)>0||index==stone&&count(inv,Items.OAK_DOOR)>0
-                ||index>=stone+1&&index<=stone+3&&beds>0||index==stone+4&&count(inv,Items.BARREL)>0))return "BUILD";
+                ||index>=stone+1&&index<=stone+3&&beds>0||index==stone+4&&count(inv,Items.BARREL)>0
+                ||DartmoorLayout.matches(b)&&index==stone+5&&count(inv,Items.TORCH)>0))return "BUILD";
         if(free(n,p,"BED")&&planks>=3&&beds<needBeds&&count(inv,Items.WHITE_WOOL)>=3)return "BED";
         if(com.jgeted.sagadyssey.social.industry.common.SettlementIndustryAccess.resident(n)&&free(n,p,"WOOL")
                 &&com.jgeted.sagadyssey.social.industry.animal.WoolSupplyNeeds.publicWoolDeficit(s,b)>0
@@ -546,7 +683,7 @@ public final class SettlementDevelopmentData extends NbtSavedData {
             var edits=row.getCompoundOrEmpty("ProtectedEdits");
             if(index<pieces.size()&&pieces.get(index).positions().stream().anyMatch(at->edits.contains(Long.toString(at.asLong()))||edits.contains(Long.toString(at.below().asLong()))))
                 result="原工地有玩家编辑，保留材料等待权利核对，不自动拆建";
-            else result=index>=pieces.size()?"YIELD":SettlementGrowthData.get(MinecraftApi.server(n)).place(n,t,pieces.get(index),index);
+            else result=index>=pieces.size()?"YIELD":SettlementGrowthData.get(MinecraftApi.server(n)).placeFromBlueprint(n,t,pieces,index);
         }else if(kind.equals("VERIFY"))result=verify(MinecraftApi.server(n),row,p,now)?"YIELD":"施工实物不完整";
         else if(kind.equals("SURVEY"))result=SettlementResourceSurvey.work(n,p,t,now);
         else if(kind.equals("FOOD"))result=transitionFood(n,row,p,t,now);
@@ -668,7 +805,7 @@ public final class SettlementDevelopmentData extends NbtSavedData {
         state(p,"CANCELLED","原未用携料已按回执返回；已施工部分、已耗材料、劳动及受益家庭已收财产均保留",now);
         state(a,"WITHDRAWN","原家庭未迁出；没有复生、搬走或自动收回已赠与的粮食",now);
     }
-    private String craft(NpcBase n,CompoundTag row,CompoundTag t,String kind,long now){
+    String craft(NpcBase n,CompoundTag row,CompoundTag t,String kind,long now){
         var b=village(row);var growth=SettlementGrowthData.get(MinecraftApi.server(n));if(!growth.near(n,NaturalVillageLayout.at(b,NaturalVillageLayout.PUBLIC)))return "实际前往原公共制作点";
         var inv=NaturalPolityData.inventory(MinecraftApi.server(n),b,3);if(inv==null)return "YIELD";
         List<ProductionMaterial> inputs=switch(kind){
@@ -702,7 +839,12 @@ public final class SettlementDevelopmentData extends NbtSavedData {
             var at=piece.positions().get(i);if(!loaded(l,at)||!SettlementMaterials.matches(piece,l.getBlockState(at),i))return false;
         }
         if(!NaturalPolityData.get(s).authorized(s,b,p.read("ApprovedBy", UUIDUtil.CODEC).orElseThrow()))return false;
-        SettlementRegistryData.get(s).registerConstructedBuilding(s,b.dimension(),SettlementDevelopmentLayout.at(b,SettlementDevelopmentLayout.localLot(p.getIntOr("Lot", 0)).above()),
+        if (DartmoorLayout.matches(b) && SettlementDevelopmentLayout.beds(b,p.getIntOr("Lot",0))
+                .stream().anyMatch(at->!NpcSleepSafety.shelteredBed(l,at))) {
+            p.putString("Reason","真实屋体已建成，等待照明施工和床位测光");
+            setDirty();return false;
+        }
+        SettlementRegistryData.get(s).registerConstructedBuilding(s,b.dimension(),SettlementDevelopmentLayout.at(b,SettlementDevelopmentLayout.localLot(b,p.getIntOr("Lot", 0)).above()),
                 SettlementDevelopmentLayout.wide(b)?"sagadyssey:development_three_bed_v2":"sagadyssey:development_three_bed_v1","house","small",b.settlementId(),now);
         p.putLong("Built",now);state(p,"READY","独立三床住宅与实物粮仓建成，尚未入住",now);return true;
     }

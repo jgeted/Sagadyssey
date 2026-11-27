@@ -51,7 +51,7 @@ public final class NpcLifeBehavior {
         if (npc.isSleeping()) {
             fatigue -= 90;
         } else {
-            fatigue += isRestWindow(life.shift(), level.getDayTime()) ? 18 : 5;
+            fatigue += isRestWindow(data.effectiveShift(life), level.getDayTime()) ? 18 : 5;
             if (npc.getTarget() != null) fatigue += 12;
             if (npc.getNavigation().isInProgress()) fatigue += 3;
         }
@@ -89,7 +89,7 @@ public final class NpcLifeBehavior {
     public static boolean isRestWindow(NpcWorkShift shift, long dayTime) {
         long time = Math.floorMod(dayTime, 24000L);
         return switch (shift) {
-            case DAY -> time >= 12500L && time <= 23000L;
+            case DAY, MORNING -> time >= 12500L && time <= 23000L;
             case NIGHT -> time >= 1000L && time <= 7000L;
             case FLEXIBLE -> time >= 14000L && time <= 22500L;
         };

@@ -57,6 +57,9 @@ public final class NpcPlanExecutionGoal extends Goal {
         return !npc.level().isClientSide()
                 && !NpcPrimaryWorkRuntime.reserved(npc)
                 && NpcBrainRuntime.isPlanned(npc)
+                && (com.jgeted.sagadyssey.npc.command.flag.SquadSignals.current(npc) == null
+                || urgentHunger()
+                || NpcBrainRuntime.data(MinecraftApi.server(npc)).active(npc.getUUID()).isPresent())
                 && (NpcBrainRuntime.data(MinecraftApi.server(npc)).active(npc.getUUID()).isPresent()
                 || urgentHunger()
                 || com.jgeted.sagadyssey.npc.brain.command.NpcCommandData.get(MinecraftApi.server(npc)).active(npc.getCharacterId()).isPresent()

@@ -2,6 +2,8 @@ package com.jgeted.sagadyssey.npc.container;
 
 import com.jgeted.sagadyssey.core.registry.ModMenuTypes;
 import com.jgeted.sagadyssey.npc.entity.NpcBase;
+import com.jgeted.sagadyssey.social.household.HouseholdData;
+import com.jgeted.sagadyssey.social.household.HouseholdRole;
 import com.mojang.logging.LogUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import org.slf4j.Logger;
@@ -75,7 +77,11 @@ public class NpcEquipMenu extends AbstractContainerMenu {
         int bagIdx = 0;
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 9; col++) {
-                addSlot(new Slot(bag, bagIdx++, 8 + col * 18, 82 + row * 18));
+                addSlot(new Slot(bag, bagIdx++, 8 + col * 18, 82 + row * 18) {
+                    @Override public boolean mayPickup(Player player) {
+                        return !protectedMinorBag();
+                    }
+                });
             }
         }
 
@@ -125,7 +131,7 @@ public class NpcEquipMenu extends AbstractContainerMenu {
     public ItemStack quickMoveStack(Player player, int index) {
         if (com.jgeted.sagadyssey.social.work.WorkCommitmentRuntime.blocksCivil(npc)) return ItemStack.EMPTY;
         Slot slot = this.slots.get(index);
-        if (!slot.hasItem()) return ItemStack.EMPTY;
+        if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
 
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
@@ -176,6 +182,12 @@ public class NpcEquipMenu extends AbstractContainerMenu {
 
         slot.onTake(player, stack);
         return copy;
+    }
+
+    private boolean protectedMinorBag() {
+        if (!(npc.level() instanceof net.minecraft.server.level.ServerLevel level)) return false;
+        var household = HouseholdData.get(level.getServer()).forMember(npc.getCharacterId());
+        return npc.isBaby() || household != null && household.roleOf(npc.getCharacterId()) == HouseholdRole.MINOR_CHILD;
     }
 
     private void moveToBagOrSwap(ItemStack stack) {

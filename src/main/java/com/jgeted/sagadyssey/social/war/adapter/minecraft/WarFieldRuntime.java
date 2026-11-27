@@ -18,11 +18,16 @@ import com.jgeted.sagadyssey.social.work.*;
 import com.jgeted.sagadyssey.worldsim.transfer.ItemLocation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.resources.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 import java.io.IOException;
 import java.util.*;
 import java.util.function.*;
@@ -33,6 +38,8 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         public Sources { Objects.requireNonNull(characters); Objects.requireNonNull(injuries); Objects.requireNonNull(encounters); Objects.requireNonNull(life); }
     }
     private static final String OWNER = "sagadyssey:war";
+    private record ShieldBearing(UUID order, BlockPos point) {}
+    private final Map<UUID, ShieldBearing> shieldBearings = new HashMap<>();
     private static final class Motion {
         final UUID contract, order;
         final WarIntent.Position station;
@@ -48,6 +55,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         boolean following;
         boolean pathFailed;
         boolean withdrawing, retreatRecorded;
+        boolean flagCrouch, flagShield;
         WarIntent.Position movementGoal;
         long cavalryWave=-1;
         boolean cavalryRun;
@@ -117,13 +125,13 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
     /** Explicit ordinary-world assembly; legacy/trusted hosts retain read-only original encounter behavior. */
     public void bindOrdinaryBattleHost(){
         check();if(ordinaryBattleHost||closed)throw new IllegalStateException("battle host already bound or closed");
-        engagement=new WarBattleRuntime(server,sources,this::battleService,person->militia.activePerson(person).map(WarMobilization::request),militia::activeUnit);ordinaryBattleHost=true;
+        engagement=new WarBattleRuntime(server,sources,this::battleService,person->militia.activePerson(person).map(WarMobilization::request),militia::activeUnit,militia::fieldUnit);ordinaryBattleHost=true;
     }
     private Optional<WarMilitiaRequest> battleService(NpcBase npc,long now){
         if(!active()||dispatches==null||!registered(npc))return Optional.empty();
         var service=militia.activePerson(npc.getCharacterId());if(service.isEmpty())return Optional.empty();var r=service.get().request();
-        if(farHolds(r.unitId())||!core.servicePermits(r,now)||authority.check(r.actorId(),r.armyId())!=WarCommandService.Permission.ALLOWED)return Optional.empty();
-        return dispatches.effective(r.unitId(),now).filter(i->i.command().armyId().equals(r.armyId())
+        if(farHolds(militia.fieldUnit(r))||!core.servicePermits(r,now)||authority.check(r.actorId(),r.armyId())!=WarCommandService.Permission.ALLOWED)return Optional.empty();
+        return dispatches.effective(militia.fieldUnit(r),now).filter(i->i.command().armyId().equals(r.armyId())
                 &&authority.check(i.command().actorId(),r.armyId())==WarCommandService.Permission.ALLOWED
                 &&dispatches.memberSlot(i,new WarTransmission.Member(r.id(),r.characterId(),npc.getUUID()))>=0).map(i->r);
     }
@@ -137,7 +145,8 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         if (dispatches == null || closed || !active()) return rejected(WarDispatchService.Outcome.UNAVAILABLE, blocked.isEmpty() ? "WAR_NOT_ACTIVE" : blocked);
         var prior = dispatches.find(command.operationId());
         if (prior.isPresent()) return new WarDispatchService.Result(prior.get().command().equals(command) ? WarDispatchService.Outcome.REPLAYED : WarDispatchService.Outcome.CONFLICT, prior, "");
-        if (!Set.of(InitialWarDefinitions.MOVE,InitialWarDefinitions.HOLD,InitialWarDefinitions.RETREAT,InitialWarDefinitions.RALLY,InitialWarDefinitions.CHARGE).contains(command.intent().kind())) return rejected(WarDispatchService.Outcome.UNAVAILABLE, "FIELD_ORDER_CAPABILITY_UNAVAILABLE");
+        if (!InitialWarDefinitions.MAP_ORDERS.contains(command.intent().kind())
+                && !(local && InitialWarDefinitions.LOCAL_ORDERS.contains(command.intent().kind()))) return rejected(WarDispatchService.Outcome.UNAVAILABLE, "FIELD_ORDER_CAPABILITY_UNAVAILABLE");
         long now = server.overworld().getGameTime(); var roster = militia.activeUnit(command.unitId()).stream().filter(v->v.request().role()==WarMilitiaRequest.Role.COMBATANT).toList();
         if (roster.isEmpty() || roster.size() > WarTransmission.MAX_MEMBERS || roster.stream().anyMatch(value -> !value.request().armyId().equals(command.armyId()))) return rejected(WarDispatchService.Outcome.UNAVAILABLE, "ACTIVE_ROSTER_REQUIRED");
         for (var value : roster) { if(!core.servicePermits(value.request(),server.overworld().getGameTime()))return rejected(WarDispatchService.Outcome.DENIED,"CURRENT_SERVICE_CONSENT_REQUIRED");var support = fieldSupport(value.request()); if (!support.implemented()) return rejected(WarDispatchService.Outcome.UNAVAILABLE, support.reason()); }
@@ -203,6 +212,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         return dispatches == null || !active() ? Optional.empty() : dispatches.effective(unit,now);
     }
     public Optional<WarFarRuntime> far() { check(); return Optional.ofNullable(far); }
+    boolean canReform(UUID unit) { return !farHolds(unit); }
     public WarFarRuntime openFar() throws IOException {
         check();
         if (dispatches == null || !active()) throw new IOException("军事执行暂不可用");
@@ -253,7 +263,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
             wait(npc, work, WarFieldReport.State.WAITING, blocked.isEmpty() ? "WAITING_FOR_DURABLE_ACTIVE_SERVICE" : blocked, now); return;
         }
         var request = service.get().request();
-        if (request.role() == WarMilitiaRequest.Role.COMBATANT && farHolds(request.unitId())) {
+        if (request.role() == WarMilitiaRequest.Role.COMBATANT && farHolds(militia.fieldUnit(request))) {
             wait(npc, work, WarFieldReport.State.WAITING, "FAR_READINESS_EXECUTION_HANDOFF", now);
             return;
         }
@@ -267,7 +277,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
             nativeBindings.actors().clearTarget(npc);nativeBindings.actors().cancelRangedUse(npc);motions.remove(npc.getUUID());paths.cancel(npc.getUUID());senses.cancel(npc.getUUID());
             report(npc,work,null,WarFieldReport.State.WAITING,"ORIGINAL_CAMPAIGN_MAIN_DUTY",now);return;
         }
-        if (authority.check(request.actorId(), request.armyId()) != WarCommandService.Permission.ALLOWED || !core.servicePermits(request,now)) { if(cohesion!=null)cohesion.suspendUnit(request.unitId());if(cavalry!=null)cavalry.suspend(request.unitId()); wait(npc, work, WarFieldReport.State.BLOCKED, "ARMY_AUTHORITY_OR_SERVICE_CONSENT_UNAVAILABLE", now); return; }
+        if (authority.check(request.actorId(), request.armyId()) != WarCommandService.Permission.ALLOWED || !core.servicePermits(request,now)) { if(cohesion!=null)cohesion.suspendUnit(militia.fieldUnit(request));if(cavalry!=null)cavalry.suspend(militia.fieldUnit(request)); wait(npc, work, WarFieldReport.State.BLOCKED, "ARMY_AUTHORITY_OR_SERVICE_CONSENT_UNAVAILABLE", now); return; }
         if(WarStaffRelayRuntime.existing(server).filter(r->r.work(npc,work,now)).isPresent()){
             wait(npc,work,WarFieldReport.State.WAITING,"STAFF_RELAY_PRIMARY_DUTY",now);return;
         }
@@ -277,7 +287,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
             boolean available=registered(npc)&&npc.isAlive()&&!npc.isNoAi()&&!npc.isSleeping()&&!npc.isInWater()&&!npc.isPassenger()&&!health.incapacitated()&&!health.mortalDanger()&&npc.getHealth()>npc.getMaxHealth()*.25F&&needs!=null&&needs.hunger()<900;
             var old=reports.get(npc.getCharacterId());
             if(old==null||now-old.observedAt()>=20||!available){
-                long observed=militia.activeUnit(request.unitId()).stream().filter(v->v.request().role()==WarMilitiaRequest.Role.COMBATANT).map(v->reports.get(v.request().characterId())).filter(Objects::nonNull).filter(r->now>=r.observedAt()&&now-r.observedAt()<=200).count();
+                long observed=militia.activeUnit(militia.fieldUnit(request)).stream().filter(v->v.request().role()==WarMilitiaRequest.Role.COMBATANT).map(v->reports.get(v.request().characterId())).filter(Objects::nonNull).filter(r->now>=r.observedAt()&&now-r.observedAt()<=200).count();
                 report(npc,work,null,available?WarFieldReport.State.WAITING:WarFieldReport.State.BLOCKED,available?"DEDICATED_STAFF_REPORT_DUTY:RECENT_FRIENDLY_REPORTS="+observed:"STAFF_ORIGINAL_BODY_OR_NEEDS_UNAVAILABLE",now);
             }
             return;
@@ -295,7 +305,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         var health = sources.injuries().observeTriage(npc.getCharacterId()); var needs = sources.life().needs(npc.getCharacterId());
         if (health.incapacitated() || health.mortalDanger() || npc.getHealth() <= npc.getMaxHealth() * .25F || needs == null || needs.hunger() >= 900) { wait(npc, work, WarFieldReport.State.BLOCKED, "HEALTH_OR_ORIGINAL_NEEDS_PREVENT_ACTION", now); return; }
         if(npc.isPassenger())try{if(!WarCampaignRuntime.open(server).horse(npc,request)){wait(npc,work,WarFieldReport.State.WAITING,"ORIGINAL_HORSE_FEED_REQUIRED",now);return;}}catch(Exception unavailable){wait(npc,work,WarFieldReport.State.REVIEW,"ORIGINAL_HORSE_CARE_REQUIRES_REVIEW",now);return;}
-        var effective = dispatches.effective(request.unitId(), now);
+        var effective = dispatches.effective(militia.fieldUnit(request), now);
         if (effective.isEmpty()) { wait(npc, work, WarFieldReport.State.WAITING, "NO_DURABLE_RECEIVED_ORDER", now); return; }
         var instruction = effective.get(); var member = new WarTransmission.Member(request.id(), request.characterId(), npc.getUUID());
         int slot = dispatches.memberSlot(instruction, member);
@@ -328,14 +338,46 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         var frame = motion; frame.engagementRange = arms.primaryRanged().map(WarWeaponProfile.Ranged::maximumReach).orElse(8.0); frame.stationRange = arms.primaryRanged().map(WarWeaponProfile.Ranged::maximumReach).orElse(6.0);
         if(frame.withdrawing!=tactical.withdraw()) { nativeBindings.actors().stopNavigation(npc); paths.cancel(npc.getUUID()); senses.cancel(npc.getUUID()); frame.following=false; frame.nextPath=now; }
         frame.withdrawing=tactical.withdraw();
-        if(tactical.withdraw()) { if(instruction.command().intent().kind().equals(InitialWarDefinitions.CHARGE))cavalry.suspend(request.unitId());withdraw(npc,work,instruction,member,frame,tactical,
+        if(tactical.withdraw()) { if(instruction.command().intent().kind().equals(InitialWarDefinitions.CHARGE))cavalry.suspend(militia.fieldUnit(request));withdraw(npc,work,instruction,member,frame,tactical,
                 arms.status()==WarFieldPorts.ChangeStatus.READY?profile:Optional.empty(),checkpoint.get(),now); return; }
+        var kind = instruction.command().intent().kind();
+        if (kind.equals(InitialWarDefinitions.HIDE) || kind.equals(InitialWarDefinitions.FOLLOW)
+                || kind.equals(InitialWarDefinitions.SHIELD) || kind.equals(InitialWarDefinitions.FILE)) {
+            flagPost(npc, work, instruction, member, frame, kind, now);
+            return;
+        }
         if (arms.status() != WarFieldPorts.ChangeStatus.READY) {
             var change = arms.status() == WarFieldPorts.ChangeStatus.PENDING ? nativeBindings.actors().equip(npc, request.id(), expectedKind, expectedKind) : new WarFieldPorts.WeaponChange(arms.status(), arms.reason());
             nativeBindings.actors().stopNavigation(npc); cancelDraw(npc,frame); frame.following=false; paths.cancel(npc.getUUID());
             report(npc,work,instruction,change.status()==WarFieldPorts.ChangeStatus.REVIEW?WarFieldReport.State.REVIEW:WarFieldReport.State.BLOCKED,change.reason(),now); return;
         }
         if(profile.isEmpty() && ranged.isEmpty()) { wait(npc,work,WarFieldReport.State.BLOCKED,"ORIGINAL_FOOT_WEAPON_CAPABILITY_REQUIRED",now); return; }
+        if (kind.equals(InitialWarDefinitions.RETURN_FIRE)) {
+            if (!nativeBindings.mobility().arrived(npc, frame.station)) {
+                flagPost(npc, work, instruction, member, frame, kind, now);
+                return;
+            }
+            if (ranged.isEmpty() || !nativeBindings.actors().hasAmmunition(npc)) {
+                cancelDraw(npc, frame);
+                report(npc, work, instruction, WarFieldReport.State.HOLDING, "FLAG_AMMUNITION_UNAVAILABLE", now);
+                return;
+            }
+            var center = point(station);
+            if (now >= frame.nextSense) {
+                frame.nextSense = now + 10;
+                senses.submit(npc.getUUID(), quota -> {
+                    if (quota.tryConsume() && current(member, frame)) sense(npc, frame, center);
+                    return WarWorkQueue.Step.complete();
+                }, now);
+            }
+            var target = target(npc, frame, center);
+            if (target.isPresent()) ranged(npc, work, instruction, frame, ranged.get(), checkpoint.get(), target.get(), now);
+            else {
+                cancelDraw(npc, frame);
+                flagPost(npc, work, instruction, member, frame, kind, now);
+            }
+            return;
+        }
         if(instruction.command().intent().kind().equals(InitialWarDefinitions.CHARGE)){
             if(mobility.mode()==com.jgeted.sagadyssey.social.war.spi.WarMobilityPorts.Mode.RIDING){cavalry.touch(instruction,now);cavalry(npc,work,instruction,member,frame,profile.orElseThrow(),checkpoint.get(),now);return;}
         }
@@ -390,6 +432,96 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         String movementProblem=navigate(npc,member,frame,nativeGoal,1.0,now);
         if(movementProblem!=null) { report(npc,work,instruction,WarFieldReport.State.BLOCKED,movementProblem,now); return; }
         report(npc, work, instruction, WarFieldReport.State.MOVING, target.isPresent() ? "BOUNDED_APPROACH" : "ACTUAL_NAVIGATION", now);
+    }
+
+    private void flagPost(NpcBase npc, WorkCommitment work, WarTransmission instruction,
+                          WarTransmission.Member member, Motion frame, WarKey kind, long now) {
+        boolean follow = kind.equals(InitialWarDefinitions.FOLLOW);
+        var commander = follow ? issuer(instruction.command().actorId())
+                .filter(entity -> entity.level() == npc.level()) : Optional.<LivingEntity>empty();
+        if (follow && commander.isEmpty()) {
+            wait(npc, work, WarFieldReport.State.WAITING, "FLAG_COMMANDER_NOT_PRESENT", now);
+            return;
+        }
+        var destination = commander.map(WarFieldRuntime::position).orElse(frame.station);
+        boolean arrived = follow ? npc.distanceToSqr(commander.orElseThrow()) <= 9
+                : nativeBindings.mobility().arrived(npc, destination);
+        nativeBindings.actors().clearTarget(npc);
+        if (!arrived) {
+            clearFlagPose(npc, frame);
+            String problem = navigate(npc, member, frame, destination, 1.0, now);
+            report(npc, work, instruction, problem == null ? WarFieldReport.State.MOVING : WarFieldReport.State.BLOCKED,
+                    problem == null ? "FLAG_MOVING_TO_POST" : problem, now);
+            return;
+        }
+        nativeBindings.actors().stopNavigation(npc);
+        paths.cancel(npc.getUUID());
+        frame.following = false;
+        if (kind.equals(InitialWarDefinitions.HIDE)) {
+            npc.setPose(Pose.CROUCHING);
+            npc.setShiftKeyDown(true);
+            frame.flagCrouch = true;
+        }
+        if (kind.equals(InitialWarDefinitions.SHIELD)) {
+            InteractionHand hand = npc.getOffhandItem().is(Items.SHIELD) ? InteractionHand.OFF_HAND
+                    : npc.getMainHandItem().is(Items.SHIELD) ? InteractionHand.MAIN_HAND : null;
+            if (hand == null) {
+                frame.flagShield = false;
+                report(npc, work, instruction, WarFieldReport.State.HOLDING, "FLAG_SHIELD_UNAVAILABLE", now);
+                return;
+            }
+            if (now >= frame.nextSense) {
+                frame.nextSense = now + 10;
+                frame.target = ((ServerLevel) npc.level()).getEntitiesOfClass(NpcBase.class,
+                                npc.getBoundingBox().inflate(24), other -> other != npc && registered(other)
+                                        && !npc.isCombatAlly(other) && npc.hasLineOfSight(other)).stream()
+                        .sorted(Comparator.comparingDouble(npc::distanceToSqr))
+                        .limit(16).filter(other -> engagement.contact(npc, other, now).isPresent())
+                        .findFirst().map(NpcBase::getUUID).orElse(null);
+            }
+            var bearing = shieldBearings.get(instruction.command().unitId());
+            Vec3 facing = frame.target != null && ((ServerLevel) npc.level()).getEntity(frame.target) instanceof NpcBase foe
+                    ? foe.position() : bearing != null && bearing.order().equals(frame.order) ? Vec3.atCenterOf(bearing.point())
+                    : npc.position().add(Vec3.directionFromRotation(0, npc.getYRot()));
+            npc.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(facing.x, npc.getEyeY(), facing.z));
+            npc.setYBodyRot(npc.getYRot());
+            if (!npc.isUsingItem()) npc.startUsingItem(hand);
+            frame.flagShield = npc.isUsingItem() && npc.getUsedItemHand() == hand;
+        }
+        report(npc, work, instruction, WarFieldReport.State.HOLDING,
+                frame.flagShield ? "FLAG_SHIELD_AT_POST" : "FLAG_AT_POST", now);
+    }
+
+    private static void clearFlagPose(NpcBase npc, Motion frame) {
+        if (frame.flagShield && npc.getUseItem().is(Items.SHIELD)) npc.stopUsingItem();
+        if (frame.flagCrouch) {
+            npc.setPose(Pose.STANDING);
+            npc.setShiftKeyDown(false);
+        }
+        frame.flagShield = false;
+        frame.flagCrouch = false;
+    }
+
+    public boolean flagShieldRaised(NpcBase npc) {
+        var motion = motions.get(npc.getUUID());
+        return motion != null && motion.flagShield;
+    }
+
+    void setShieldBearing(UUID unit, UUID order, BlockPos point) {
+        check();
+        shieldBearings.put(unit, new ShieldBearing(order, point.immutable()));
+    }
+
+    private boolean shieldCover(NpcBase npc, UUID army) {
+        return !((ServerLevel) npc.level()).getEntitiesOfClass(NpcBase.class, npc.getBoundingBox().inflate(12), shield ->
+                shield != npc && shield.isAlive() && flagShieldRaised(shield) && shield.isBlocking()
+                        && militia.activePerson(shield.getCharacterId())
+                        .filter(service -> service.request().armyId().equals(army)).isPresent()).isEmpty();
+    }
+
+    public boolean flagHostile(NpcBase actor, NpcBase target) {
+        long now = server.overworld().getGameTime();
+        return registered(actor) && registered(target) && engagement.current(actor, target, now).isPresent();
     }
     private void cavalry(NpcBase npc,WorkCommitment work,WarTransmission instruction,WarTransmission.Member member,Motion frame,WarWeaponProfile.Melee profile,WarBodyCheckpoint checkpoint,long now){
         var control=cavalry.control(instruction,member,now);cavalry.track(npc,instruction,member,now);
@@ -480,7 +612,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         if (frame.pathFailed && now < frame.nextPath) return "NATIVE_PATH_NOT_AVAILABLE";
         if (frame.following && frame.progress.tick(npc, destination)) {
             nativeBindings.actors().stopNavigation(npc); frame.following = false; frame.pathFailed = true;
-            var order=militia.activePerson(member.character()).flatMap(v->dispatches.effective(v.request().unitId(),now));
+            var order=militia.activePerson(member.character()).flatMap(v->dispatches.effective(militia.fieldUnit(v.request()),now));
             frame.nextPath = now + pathRetry(order);
             return "PATH_HAS_NO_ACTUAL_PROGRESS";
         }
@@ -491,7 +623,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
             boolean withdrawing=frame.withdrawing;
             paths.submit(npc.getUUID(), quota -> {
                 if (!quota.tryConsume()) return WarWorkQueue.Step.complete(); var live = body(member);
-                var instruction=militia.activePerson(member.character()).flatMap(v->dispatches.effective(v.request().unitId(),server.overworld().getGameTime()));
+                var instruction=militia.activePerson(member.character()).flatMap(v->dispatches.effective(militia.fieldUnit(v.request()),server.overworld().getGameTime()));
                 if (live.isPresent() && current(member, frame) && frame.withdrawing==withdrawing && nativeGoal.equals(frame.movementGoal)
                         && instruction.filter(i->cohesion.control(i,member,server.overworld().getGameTime()).withdraw()==withdrawing).isPresent()) {
                     var actor = live.get(); boolean moving = nativeBindings.actors().navigate(actor, nativeGoal, speed);
@@ -540,6 +672,11 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         switch (action) {
             case BEGIN -> { frame.drawingSince = now; frame.drawingTarget = foe.getUUID(); frame.drawingKind = profile.kind(); nativeBindings.actors().beginRangedUse(npc, profile.kind()); }
             case FIRE -> {
+                if (instruction.command().intent().kind().equals(InitialWarDefinitions.RETURN_FIRE)
+                        && !shieldCover(npc, instruction.command().armyId())) {
+                    report(npc, work, instruction, WarFieldReport.State.WAITING, "FLAG_WAITING_FOR_SHIELD_COVER", now);
+                    return;
+                }
                 var permission=engagement.current(npc,foe,now);
                 if(permission.isEmpty()){cancelDraw(npc,frame);return;}
                 var reserved = checkpoint.reserveAttack(now, profile.recoveryTicks()).orElseThrow(); nativeBindings.checkpoints().store(npc, reserved);
@@ -568,8 +705,8 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
     public boolean mayMeleeImpact(NpcBase actor,NpcBase target,WarAttackKind kind,UUID preparedOrder){
         check();long now=server.overworld().getGameTime();var service=militia.activePerson(actor.getCharacterId());
         if(!active()||dispatches==null||service.isEmpty()||!registered(actor)||!registered(target)||actor.isNoAi()||actor.isSleeping())return false;
-        var r=service.get().request();var member=new WarTransmission.Member(r.id(),r.characterId(),actor.getUUID());var motion=motions.get(actor.getUUID());var instruction=dispatches.effective(r.unitId(),now);
-        if(farHolds(r.unitId())||motion==null||instruction.isEmpty()||!motion.order.equals(instruction.get().command().operationId())||dispatches.memberSlot(instruction.get(),member)<0||!core.servicePermits(r,now)||authority.check(r.actorId(),r.armyId())!=WarCommandService.Permission.ALLOWED)return false;
+        var r=service.get().request();var member=new WarTransmission.Member(r.id(),r.characterId(),actor.getUUID());var motion=motions.get(actor.getUUID());var instruction=dispatches.effective(militia.fieldUnit(r),now);
+        if(farHolds(militia.fieldUnit(r))||motion==null||instruction.isEmpty()||!motion.order.equals(instruction.get().command().operationId())||dispatches.memberSlot(instruction.get(),member)<0||!core.servicePermits(r,now)||authority.check(r.actorId(),r.armyId())!=WarCommandService.Permission.ALLOWED)return false;
         if(kind!=WarAttackKind.SPEAR_JAB&&(!instruction.get().command().intent().kind().equals(InitialWarDefinitions.CHARGE)||!instruction.get().command().operationId().equals(preparedOrder)))return false;
         var h=sources.injuries().observeTriage(actor.getCharacterId());var needs=sources.life().needs(actor.getCharacterId());
         if(h.incapacitated()||h.mortalDanger()||actor.getHealth()<=actor.getMaxHealth()*.25F||needs==null||needs.hunger()>=900||!nativeBindings.mobility().observe(actor,r).usable()||actor.isPassenger()&&WarCampaignRuntime.existing(server).filter(c->c.horseReady(actor)).isEmpty())return false;
@@ -582,7 +719,7 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
         check(); long now = server.overworld().getGameTime();
         if (!active() || dispatches == null || !permit.currentAt(now) || !registered(target)) return false;
         var service = militia.activePerson(permit.character()); if (service.isEmpty()) return false; var request = service.get().request();
-        if (farHolds(request.unitId()) || !request.id().equals(permit.contract()) || !request.armyId().equals(permit.army()) || !request.unitId().equals(permit.unit())
+        if (farHolds(militia.fieldUnit(request)) || !request.id().equals(permit.contract()) || !request.armyId().equals(permit.army()) || !militia.fieldUnit(request).equals(permit.unit())
                 || !core.servicePermits(request,now) || authority.check(request.actorId(), permit.army()) != WarCommandService.Permission.ALLOWED
                 || authority.check(permit.issuer(), permit.army()) != WarCommandService.Permission.ALLOWED) return false;
         var instruction = dispatches.find(permit.order());
@@ -607,9 +744,9 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
     private boolean current(WarTransmission.Member member, Motion motion) {
         var service = militia.activePerson(member.character());
         return !closed && active() && !WarStaffRelayRuntime.existing(server).filter(r->r.occupies(member.character())).isPresent() && motions.get(member.body()) == motion && service.filter(record -> record.request().id().equals(member.contract())
-                && !farHolds(record.request().unitId()) && core.servicePermits(record.request(),server.overworld().getGameTime()) && authority.check(record.request().actorId(), record.request().armyId()) == WarCommandService.Permission.ALLOWED).isPresent()
+                && !farHolds(militia.fieldUnit(record.request())) && core.servicePermits(record.request(),server.overworld().getGameTime()) && authority.check(record.request().actorId(), record.request().armyId()) == WarCommandService.Permission.ALLOWED).isPresent()
                 && body(member).filter(n->!n.isPassenger()||WarCampaignRuntime.existing(server).filter(c->c.horseReady(n)).isPresent()).isPresent()
-                && dispatches != null && dispatches.effective(service.orElseThrow().request().unitId(), server.overworld().getGameTime()).filter(value -> {
+                && dispatches != null && dispatches.effective(militia.fieldUnit(service.orElseThrow().request()), server.overworld().getGameTime()).filter(value -> {
                     var tactical=cohesion.control(value,member,server.overworld().getGameTime());
                     // Returning to assembly must not depend on a sortie that cannot start before assembly.
                     // The current tactical observation still fences a changed withdrawal or regrouping state.
@@ -628,9 +765,19 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
             int slot, long now, long recoveryTicks) {
         var saved = nativeBindings.checkpoints().read(npc); if (saved.status() == WarFieldPorts.ReadStatus.INVALID) return Optional.empty();
         var next = WarBodyCheckpoint.receive(saved.value(), value, member, slot, now, recoveryTicks,
-                id -> WorkCommitmentRuntime.existing(server).flatMap(work -> work.find(id)).filter(old -> old.phase() == WorkCommitment.Phase.RELEASED).isPresent());
+                id -> WorkCommitmentRuntime.existing(server).flatMap(work -> work.find(id)).filter(old -> old.phase() == WorkCommitment.Phase.RELEASED).isPresent(),
+                priorUnit -> currentFieldAssignment(priorUnit, value, member));
         if (next.isPresent() && !next.equals(saved.value())) nativeBindings.checkpoints().store(npc, next.orElseThrow());
         return next;
+    }
+
+    private boolean currentFieldAssignment(UUID priorUnit, WarTransmission value, WarTransmission.Member member) {
+        var command = value.command();
+        return core.session().flatMap(session -> session.unit(priorUnit))
+                .filter(unit -> unit.armyId().equals(command.armyId())).isPresent()
+                && militia.activePerson(member.character()).map(WarMobilization::request)
+                .filter(request -> request.id().equals(member.contract()) && request.armyId().equals(command.armyId())
+                        && militia.fieldUnit(request).equals(command.unitId())).isPresent();
     }
     private Optional<NpcBase> body(WarTransmission.Member member) { return ItemLocation.personal(member.character(), member.body()).body(server, sources.characters()); }
     private Optional<LivingEntity> issuer(UUID character) {
@@ -658,12 +805,12 @@ public final class WarFieldRuntime implements NpcPrimaryWorkControl, AutoCloseab
     }
     private void report(NpcBase npc, WorkCommitment work, WarTransmission instruction, WarFieldReport.State state, String reason, long now) {
         var record = militia.service().flatMap(service -> service.find(work.intent().id())).orElseThrow(); var old = reports.get(npc.getCharacterId());
-        if (old == null || old.state() != state || !old.reason().equals(reason) || now - old.observedAt() >= 20) reports.put(npc.getCharacterId(), new WarFieldReport(work.intent().id(), npc.getCharacterId(), npc.getUUID(), record.request().unitId(),
+        if (old == null || !old.unit().equals(militia.fieldUnit(record.request())) || !old.order().equals(instruction == null ? Optional.empty() : Optional.of(instruction.command().operationId())) || old.state() != state || !old.reason().equals(reason) || now - old.observedAt() >= 20) reports.put(npc.getCharacterId(), new WarFieldReport(work.intent().id(), npc.getCharacterId(), npc.getUUID(), militia.fieldUnit(record.request()),
                 instruction == null ? Optional.empty() : Optional.of(instruction.command().operationId()), state, nativeBindings.mobility().pose(npc).block(), now, reason));
         var motion=motions.get(npc.getUUID());
         npc.reportWorkActivity(state.name(), motion!=null && motion.movementGoal!=null?point(motion.movementGoal):instruction == null ? null : point(instruction.station(new WarTransmission.Member(work.intent().id(), npc.getCharacterId(), npc.getUUID()))), reason);
     }
-    @Override public void stop(NpcBase npc) { nativeBindings.actors().stopNavigation(npc); nativeBindings.actors().clearTarget(npc); nativeBindings.actors().cancelCharge(npc); nativeBindings.actors().cancelRangedUse(npc); nativeBindings.actors().settleEquipment(npc); motions.remove(npc.getUUID()); paths.cancel(npc.getUUID()); senses.cancel(npc.getUUID()); }
+    @Override public void stop(NpcBase npc) { nativeBindings.actors().stopNavigation(npc); nativeBindings.actors().clearTarget(npc); nativeBindings.actors().cancelCharge(npc); nativeBindings.actors().cancelRangedUse(npc); nativeBindings.actors().settleEquipment(npc); var motion=motions.remove(npc.getUUID()); if(motion!=null)clearFlagPose(npc,motion); paths.cancel(npc.getUUID()); senses.cancel(npc.getUUID()); }
     private boolean active() { return !closed && core.session().filter(session -> session.phase() == com.jgeted.sagadyssey.social.war.runtime.WarSession.Phase.ACTIVE).isPresent(); }
     private static BlockPos point(WarIntent.Position p) { return new BlockPos(p.x(), p.y(), p.z()); }
     private static WarIntent.Position position(LivingEntity npc) { return new WarIntent.Position(WarKey.parse(npc.level().dimension().identifier().toString()), npc.getBlockX(), npc.getBlockY(), npc.getBlockZ()); }

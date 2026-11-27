@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A-Idea 前线旗语指挥 v0.1</title>
+<style>
+:root{color-scheme:dark;--bg:#141a16;--panel:#1b241e;--edge:#394637;--text:#f4efe3;--muted:#b8c1b1;--green:#a7d59e;--gold:#f1ca78;--ink:#141a16}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{width:min(1180px,calc(100% - 64px));margin:auto}
+a{color:var(--gold);text-underline-offset:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.mast{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:19px 0;border-bottom:1px solid var(--edge);font-size:.86rem}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:700;letter-spacing:.04em}
+.brand-mark{width:12px;height:15px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 73%,0 100%)}
+.hero{padding:33px 0 25px}
+.overline{color:var(--gold);font-size:.76rem;font-weight:700;letter-spacing:.12em;margin:0 0 7px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.2rem,5.4vw,4.5rem);line-height:1.06;letter-spacing:-.045em;margin:0 0 12px}
+.lede{color:var(--muted);max-width:48em}
+.demo{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);border:1px solid var(--edge);background:var(--panel)}
+.scene{min-width:0;display:flex;flex-direction:column;background:#202c23}
+.scene-head,.scene-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;color:var(--muted);font-size:.77rem;padding:9px 15px}
+.scene-head strong{color:var(--text);font-size:.9rem}
+.scene-foot{flex-wrap:wrap;border-top:1px solid var(--edge)}
+.key{display:inline-flex;gap:10px;flex-wrap:wrap}
+.key span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;background:var(--green);box-shadow:0 0 0 1px #151b15}
+.dot.commander{background:var(--gold)}.dot.anchor{background:#f7e9bf;transform:rotate(45deg)}
+.stage{position:relative;aspect-ratio: 3/2;min-height:260px;background:#405336;isolation:isolate}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated;cursor:crosshair}
+.zone{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:2px 7px;border:1px solid #d7e6c57a;background:#19261ae8;font-size:.73rem;line-height:1.45;white-space:nowrap}
+.zone:hover{background:#405536;border-color:var(--green)}.zone[data-point="anchor"]{border-color:#e7c271;background:#403b25}
+.control{border-left:1px solid var(--edge);padding:14px 18px 16px;min-width:0}
+.control h2{font-size:.86rem;margin-bottom:7px;color:var(--text)}
+.presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.preset{display:grid;gap:0;padding:6px 3px;border:1px solid var(--edge);background:#222e24;line-height:1.35;font-size:.85rem;font-weight:700}
+.preset span{font-size:.72rem;font-weight:400;color:var(--muted)}
+.preset[aria-pressed=true]{background:#344733;border-color:#94ba81}.preset[aria-pressed=true] span{color:#e1edd9}
+.flag-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;margin:0 0 10px}
+.flag-grid button{background:#263227;border:1px solid var(--edge);min-width:0;padding:3px 1px;min-height:53px;display:grid;justify-items:center;align-content:center;gap:2px}
+.flag-grid button[aria-pressed=true]{background:#424834;border-color:var(--gold)}
+.flag-grid small{white-space:nowrap;color:var(--text);font-size:.67rem;line-height:1.2}
+.flag{width:27px;height:26px;position:relative;display:inline-flex;align-items:flex-start;justify-content:flex-start;padding-left:4px;flex:none;vertical-align:middle}
+.flag::before{content:"";position:absolute;top:0;bottom:1px;left:1px;width:3px;background:#bca074;box-shadow:1px 0 #161613}
+.cloth{width:23px;height:19px;display:inline-grid;place-items:center;background:var(--cloth);color:var(--mark);font:900 15px/1 "Segoe UI Symbol","Arial Unicode MS",sans-serif;box-shadow:inset 0 2px #ffffff3a,inset 0 -2px #0004;clip-path:polygon(0 0,100% 0,100% 75%,80% 100%,0 100%)}
+.flag[data-flag="0"] .cloth{clip-path:polygon(0 0,100% 0,85% 50%,100% 100%,0 100%)}
+.flag[data-flag="2"] .cloth{clip-path:polygon(0 0,80% 0,100% 50%,80% 100%,0 100%)}
+.flag[data-flag="3"] .cloth{clip-path:polygon(0 0,100% 0,100% 100%,54% 75%,0 100%)}
+.flag[data-flag="8"] .cloth{clip-path:polygon(0 0,100% 0,100% 85%,85% 85%,85% 100%,0 100%)}
+.choice{border:1px solid var(--edge);border-left:3px solid var(--gold);background:#242e25;padding:8px 10px;min-height:81px}
+.choice-title{display:flex;align-items:center;gap:6px;font-weight:700;line-height:1.35}
+.choice p{font-size:.82rem;color:var(--muted);margin-top:2px}
+.switches{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:.8rem}
+.switches label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.switches input{width:15px;height:15px;accent-color:#adcb94;margin:0}
+.soft{background:#303a2c;border:1px solid #59674d;padding:2px 7px;font-size:.76rem;white-space:nowrap}
+.soft:hover:enabled{border-color:var(--gold)}
+.status{font-size:.83rem;line-height:1.4;margin-top:9px;color:var(--green);min-height:2.8em}
+.status[data-error=true]{color:#ffc0a6}
+.progress{display:flex;gap:5px;flex-wrap:wrap;padding:0;margin:5px 0 0;list-style:none}
+.progress li{border:1px solid var(--edge);background:#1e281f;padding:2px 6px;font-size:.7rem;color:var(--muted)}
+.progress li.done{border-color:#74936b;color:#d4ecc8;background:#30442e}
+.below{padding:27px 0;border-bottom:1px solid var(--edge)}
+.below h2{font-size:1.42rem;margin-bottom:12px;letter-spacing:-.02em}
+.below p{color:var(--muted);margin:8px 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;list-style:none;margin:0;padding:0;counter-reset:step}
+.steps li{border:1px solid var(--edge);background:var(--panel);padding:13px 14px;color:var(--muted);font-size:.9rem}
+.steps li::before{counter-increment:step;content:counter(step);display:inline-grid;place-items:center;width:23px;height:23px;margin-right:6px;background:#384231;color:var(--gold);font-weight:700}
+.steps strong{color:var(--text)}
+.steps p{margin:6px 0 0}
+kbd{font:inherit;font-size:.9em;padding:1px 5px;border:1px solid #697762;background:#28352a;color:var(--text)}
+.table-wrap{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:.9rem;color:var(--muted)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{color:var(--text);background:var(--panel);font-size:.82rem}
+td:first-child{color:var(--text);white-space:nowrap;font-weight:700}
+.catalog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.card{background:var(--panel);border:1px solid var(--edge);padding:9px 12px 11px}
+.card h3{display:flex;align-items:center;gap:7px;font-size:1rem}
+.card p{margin:4px 0 0;font-size:.87rem}
+.card strong{color:var(--green);font-weight:600}
+.scope{color:var(--muted);padding-left:1.3em;margin:0 0 8px}
+.scope li+li{margin-top:7px}
+footer{font-size:.83rem;color:var(--muted);padding:14px 0 28px}
+@media(max-width:960px){main{width:calc(100% - 36px)}.demo{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.flag-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:700px){main{width:calc(100% - 24px)}.hero{padding:25px 0 18px}.demo{grid-template-columns:minmax(0,1fr)}.control{border-left:0;border-top:1px solid var(--edge);padding:12px}.stage{min-height:225px}.flag-grid{grid-template-columns:repeat(9,minmax(0,1fr))}.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:1fr}.zone{font-size:.65rem;padding:3px 5px}}
+@media(max-width:390px){.flag-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.catalog{grid-template-columns:1fr}.mast{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+  <nav class="mast" aria-label="文档">
+    <span class="brand"><span class="brand-mark" aria-hidden="true"></span>A-Idea · Minecraft 1.21.11</span>
+    <a href="./A-Idea_前线旗语指挥_v0.1.md">Markdown 原稿</a>
+  </nav>
+  <header class="hero">
+    <p class="overline">玩法提案 v0.1</p>
+    <h1>前线旗语指挥</h1>
+    <p class="lede">小队一面旗就能前进、坚守、收队。兵团越大，旗袋里的分工越细。切换人数，选旗，再点沙盘，看队伍怎样响应。</p>
+  </header>
+  <section class="demo" aria-label="旗语沙盘">
+    <div class="scene">
+      <div class="scene-head"><strong>村口 · 现场沙盘</strong><span>指挥者正面朝上 ↑</span></div>
+      <div class="stage">
+        <canvas id="field" width="720" height="480" aria-label="村口沙盘，亦可用地标按钮指定落脚点"></canvas>
+        <button type="button" class="zone" data-point="left" style="--x:19%;--y:35%">左侧空地</button>
+        <button type="button" class="zone" data-point="front" style="--x:51%;--y:27%">村口</button>
+        <button type="button" class="zone" data-point="right" style="--x:82%;--y:36%">右侧空地</button>
+        <button type="button" class="zone" data-point="back" style="--x:22%;--y:81%">后方空地</button>
+        <button type="button" class="zone" data-point="anchor" style="--x:78%;--y:77%">实体集结旗</button>
+      </div>
+      <div class="scene-foot"><div class="key"><span><i class="dot commander"></i>你</span><span><i class="dot"></i>己方兵团</span><span><i class="dot anchor"></i>集结旗点</span></div><button type="button" id="reset" class="soft">复位兵团</button></div>
+    </div>
+    <div class="control">
+      <h2>选出勤人数</h2>
+      <div class="presets" id="presets" aria-label="人数档位">
+        <button type="button" class="preset" data-group="0" aria-pressed="true">4 人<span>1 面旗</span></button>
+        <button type="button" class="preset" data-group="1" aria-pressed="false">10 人<span>3 面旗</span></button>
+        <button type="button" class="preset" data-group="2" aria-pressed="false">18 人<span>6 面旗</span></button>
+        <button type="button" class="preset" data-group="3" aria-pressed="false">30 人<span>9 面旗</span></button>
+      </div>
+      <h2>选旗，然后点沙盘</h2>
+      <div class="flag-grid" id="flag-grid" aria-label="旗袋"></div>
+      <div class="choice">
+        <div class="choice-title" id="choice-title">白旗 · 通令</div>
+        <p id="choice-tip">点地前进。勾选「潜行」后点地坚守，也可朝空中挥旗收队。</p>
+      </div>
+      <div class="switches">
+        <label><input type="checkbox" id="sneak">潜行</label>
+        <button type="button" id="air" class="soft" disabled>朝空中挥旗</button>
+        <label><input type="checkbox" id="occluded">遮住旗号</label>
+      </div>
+      <ol class="progress" id="progress" aria-label="军令进度">
+        <li>已挥旗</li><li>已接旗</li><li>到位</li>
+      </ol>
+      <p class="status" id="status" role="status" aria-atomic="true">试试通令旗。点沙盘上的「村口」。</p>
+    </div>
+  </section>
+  <noscript><p>这个沙盘需要浏览器启用 JavaScript。下方仍可查看上手操作和配旗规则。</p></noscript>
+
+  <section class="below">
+    <h2>在游戏里怎么操作</h2>
+    <ol class="steps">
+      <li><strong>先选队，带上旗袋</strong><p>选一支现场兵团，按本次出勤人数配旗。旗袋占一个快捷栏格，手上显示当前那一面。一个玩家就能操作。</p></li>
+      <li><strong>切旗，准星确认</strong><p>只有一面直接用。带多面时按住 <kbd>V</kbd> 滚动滚轮，松开采用。准星旁短暂显示当前兵团和旗令。</p></li>
+      <li><strong>指地，右键挥旗</strong><p>准星指向落脚点，右键挥旗。集结旗要指向已登记的实体旗。看见「已接旗」后，再观察队伍到位。</p></li>
+    </ol>
+    <p>例如带三四个 NPC 到村口。白旗右键点路面让他们过去，潜行右键点路口让他们守住。需要收队时，先站到安全地面，潜行朝空中右键，兵团向你此刻站的位置收拢。</p>
+  </section>
+  <section class="below">
+    <h2>有多少人，就带几面旗</h2>
+    <p>按一支现场兵团本次出勤的在役 NPC 数配默认旗袋，与真人玩家人数无关。出勤前配置，战斗中减员不会改变已有旗和按法。</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>出勤人数</th><th>建议带旗</th><th>能力</th></tr></thead>
+      <tbody>
+        <tr><td>1–4 人</td><td>1 面 · 白</td><td>通令旗承担前进、坚守、收队。</td></tr>
+        <tr><td>5–12 人</td><td>3 面 · 白、蓝、红</td><td>前进、坚守、回撤分别一键发令。</td></tr>
+        <tr><td>13–24 人</td><td>6 面 · 加金、绿、青</td><td>向旗点集结、收紧队形或拉开间距。</td></tr>
+        <tr><td>25 人及以上</td><td>9 面 · 加紫、橙、黑</td><td>左右翼机动与合格兵团的突击。</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <section class="below">
+    <h2>九面旗怎么用</h2>
+    <p>靠颜色、图案和名字辨认。发出的旗令作用于当前现场兵团。</p>
+    <div class="catalog" id="catalog"></div>
+    <noscript><p><a href="./A-Idea_前线旗语指挥_v0.1.md">打开 Markdown 原稿查看九面旗的完整动作表。</a></p></noscript>
+  </section>
+  <section class="below">
+    <h2>接旗和失败反馈</h2>
+    <ul class="scope">
+      <li>现场范围内至少一名合资格的本队 NPC 要看见旗号。有队长时优先由队长确认，小队没有队长也能接旗。</li>
+      <li>「已挥旗」指玩家完成动作，「已接旗」指兵团收到，「到位」指移动或队形调整完成。看不见旗、目标受阻或集结旗失效时会给出原因，原军令继续。</li>
+      <li>前进、坚守、回撤、集结、突击可复用当前军令。整队、散开和左右翼换位需要新增队形行为。旗袋、九种旗样、挥旗和可见性接令需要实现。</li>
+    </ul>
+  </section>
+  <footer>沙盘呈现提案规则。游戏内目前仍使用军令地图、实体集结旗与山羊角。</footer>
+</main>
+<script>
+"use strict";
+
+const flags = [
+  {name:"通令",color:"白",symbol:"➜",fill:"#ede5ca",ink:"#353b29",pattern:"白色箭头",how:"右键点地前进，潜行右键点地坚守，潜行朝空中右键收队。",does:"到点前进或坚守。收队以挥旗时玩家脚下的安全落脚点为固定目标。"},
+  {name:"坚守",color:"蓝",symbol:"■",fill:"#558cc0",ink:"#f1f5eb",pattern:"蓝色方块",how:"右键点要守的地面。",does:"到点占位并坚守。"},
+  {name:"回撤",color:"红",symbol:"↶",fill:"#b45948",ink:"#fff2db",pattern:"红色回钩",how:"右键点选好的后方落脚点。",does:"脱离当前位置，向指定退点撤收。"},
+  {name:"集结",color:"金",symbol:"◆",fill:"#e4be63",ink:"#433419",pattern:"金色菱形",how:"右键指向本队已登记的实体集结旗。",does:"向该旗点集结。"},
+  {name:"整队",color:"绿",symbol:"≡",fill:"#689e69",ink:"#122816",pattern:"绿色三横",how:"右键点开阔地。",does:"向该点收紧队形。"},
+  {name:"散开",color:"青",symbol:"∷",fill:"#6cb7aa",ink:"#142e2b",pattern:"青色四点",how:"右键点开阔地。",does:"在该点周围重新分布，拉开队员间距。"},
+  {name:"左翼",color:"紫",symbol:"‹",fill:"#8d71b4",ink:"#fff4e5",pattern:"紫色左折",how:"面向战线，右键点左侧地面。",does:"向左侧换位，保持原面向。"},
+  {name:"右翼",color:"橙",symbol:"›",fill:"#df8a56",ink:"#342314",pattern:"橙色右折",how:"面向战线，右键点右侧地面。",does:"向右侧换位，保持原面向。"},
+  {name:"突击",color:"黑",symbol:"✦",fill:"#373835",ink:"#ffe58c",pattern:"黑色星芒",how:"选已整备的长矛或骑乘剑士兵团，右键点符合距离和地形要求的目标。",does:"按现有突击规则执行。沙盘假定兵团已整备，距离用示意尺度。"}
+];
+
+const groups = [
+  {n:4, count:1}, {n:10, count:3}, {n:18, count:6}, {n:30, count:9}
+];
+const points = {
+  left:{x:137,y:168,label:"左侧空地"},front:{x:367,y:130,label:"村口"},
+  right:{x:590,y:173,label:"右侧空地"},back:{x:158,y:389,label:"后方空地"},
+  anchor:{x:561,y:370,label:"实体集结旗"}
+};
+const commander = {x:360,y:356,label:"挥旗时你的站位"};
+const start = {x:362,y:287};
+const canvas = document.getElementById("field");
+const ctx = canvas.getContext("2d");
+const w = canvas.width, h = canvas.height;
+const presetButtons = [...document.querySelectorAll(".preset")];
+const progress = [...document.querySelectorAll("#progress li")];
+const flagGrid = document.getElementById("flag-grid");
+const catalog = document.getElementById("catalog");
+const choiceTitle = document.getElementById("choice-title");
+const choiceTip = document.getElementById("choice-tip");
+const sneak = document.getElementById("sneak");
+const air = document.getElementById("air");
+const occluded = document.getElementById("occluded");
+const statusText = document.getElementById("status");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const terrain = document.createElement("canvas");
+terrain.width = w;
+terrain.height = h;
+const ground = terrain.getContext("2d");
+let group = 0, selected = 0, formation = "normal", troops = [], animation = null;
+let lastTarget = null, activeSignal = null, awaiting = false, turn = 0;
+
+function flagIcon(index) {
+  const f = flags[index];
+  return '<span class="flag" data-flag="' + index + '" aria-hidden="true" style="--cloth:' + f.fill + ';--mark:' + f.ink + '"><span class="cloth">' + f.symbol + '</span></span>';
+}
+
+function mode() {
+  if (selected === 0 && sneak.checked) return "坚守";
+  return selected === 0 ? "前进" : flags[selected].name;
+}
+
+function setStatus(text, step = 0, error = false) {
+  statusText.textContent = text;
+  statusText.dataset.error = String(error);
+  progress.forEach((item, index) => item.classList.toggle("done", index < step));
+}
+
+function renderControls() {
+  presetButtons.forEach((b, index) => b.setAttribute("aria-pressed", String(index === group)));
+  flagGrid.querySelectorAll("button").forEach((b, index) => {
+    b.disabled = index >= groups[group].count;
+    b.setAttribute("aria-pressed", String(index === selected));
+  });
+  const f = flags[selected];
+  choiceTitle.innerHTML = flagIcon(selected) + f.color + "旗 · " + f.name + (selected === 0 ? " → " + mode() : "");
+  choiceTip.textContent = selected === 0 && sneak.checked
+    ? "现在点地就是坚守。也可按下「朝空中挥旗」，向你的站位收队。"
+    : f.how;
+  sneak.disabled = selected !== 0;
+  air.disabled = selected !== 0 || !sneak.checked;
+  draw();
+}
+
+function formationAt(center, type, avoidCommander = false) {
+  const count = groups[group].n;
+  const cols = Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / cols);
+  const gap = type === "loose" ? 24 : type === "tight" ? 11 : 16;
+  const yShift = avoidCommander ? 21 + (rows - 1) * gap / 2 : 0;
+  return Array.from({length:count}, (_, i) => ({
+    x:center.x+(i%cols-(cols-1)/2)*gap,
+    y:center.y+(Math.floor(i/cols)-(rows-1)/2)*gap+yShift
+  }));
+}
+
+function resetTroops() {
+  turn++;
+  animation = null;
+  awaiting = false;
+  activeSignal = null;
+  lastTarget = null;
+  formation = "normal";
+  troops = formationAt(start, formation);
+  renderControls();
+  setStatus(group === 0 ? "试试通令旗。点沙盘上的「村口」。" : "当前兵团 " + groups[group].n + " 人。选一面旗，点沙盘发令。");
+}
+
+function inWall(p) {
+  return p.x >= 471 && p.x <= 535 && p.y >= 81 && p.y <= 208;
+}
+
+function inPond(p) {
+  return p.x >= 41 && p.x <= 123 && p.y >= 220 && p.y <= 312;
+}
+
+function onGround(p) {
+  return p.x >= 14 && p.x < w - 14 && p.y >= 16 && p.y < h - 14 && !inWall(p) && !inPond(p);
+}
+
+function leg(from, to) {
+  const length = Math.hypot(to.x-from.x,to.y-from.y);
+  const checks = Math.max(1,Math.ceil(length/5));
+  for (let i=1;i<=checks;i++) {
+    const ratio=i/checks;
+    if (!onGround({x:from.x+(to.x-from.x)*ratio,y:from.y+(to.y-from.y)*ratio})) return null;
+  }
+  return {from,to,length};
+}
+
+function pathTo(from,to) {
+  const direct=leg(from,to);
+  if (direct) return {legs:[direct],length:direct.length};
+  const turns=[
+    [{x:from.x,y:to.y}],[{x:to.x,y:from.y}],
+    ...[63,214,330].map(y=>[{x:from.x,y},{x:to.x,y}]),
+    ...[29,134,455,552].map(x=>[{x,y:from.y},{x,y:to.y}])
+  ];
+  let best=null;
+  for (const via of turns) {
+    const points=[from,...via,to];
+    const legs=points.slice(1).map((p,i)=>leg(points[i],p));
+    if (legs.some(part=>!part)) continue;
+    const length=legs.reduce((total,part)=>total+part.length,0);
+    if (!best || length<best.length) best={legs,length};
+  }
+  return best;
+}
+
+function positionOn(path, ratio) {
+  let distance=path.length*ratio;
+  for (const {from,to,length} of path.legs) {
+    if (distance<=length) {
+      const t=length===0?1:distance/length;
+      return {x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t};
+    }
+    distance-=length;
+  }
+  return path.legs.at(-1).to;
+}
+
+function send(point, fromAir = false) {
+  if (awaiting || animation) {
+    statusText.textContent = "正在演示这道旗令，兵团到位后可再次发令。";
+    return;
+  }
+  const flag = selected;
+  const command = fromAir ? "收队" : mode();
+  const signal = ++turn;
+  activeSignal = flag;
+  awaiting = true;
+  draw();
+  setStatus("已挥旗 · " + command + " → " + point.label, 1);
+  const destination = flag === 3 ? points.anchor : point;
+  const avoidCommander = fromAir || Math.hypot(destination.x - commander.x, destination.y - commander.y) < 12;
+  const nextFormation = flag === 4 || fromAir ? "tight" : flag === 5 ? "loose" : formation;
+  const targetSlots = formationAt(destination, nextFormation, avoidCommander);
+  let failure = "";
+  if (occluded.checked) failure = "旗号被遮住，队员没有接旗。";
+  else if (flag === 3 && Math.hypot(point.x-points.anchor.x, point.y-points.anchor.y) > 22) failure = "请对准已登记的「实体集结旗」。";
+  else if (flag === 6 && point.x >= commander.x - 24) failure = "选定地正在正面或右侧。请点指挥者左侧。";
+  else if (flag === 7 && point.x <= commander.x + 24) failure = "选定地正在正面或左侧。请点指挥者右侧。";
+  else if (flag === 8 && Math.hypot(point.x-start.x, point.y-start.y) < 65) failure = "突击目标太近。请点更远的开阔地。";
+  else if (!onGround(destination) || targetSlots.some(p => !onGround(p))) failure = "落脚点或队形站位受阻，请改点开阔地。";
+  const paths = failure ? [] : troops.map((p,i)=>pathTo(p,targetSlots[i]));
+  if (paths.some(path=>path===null)) failure = "队伍找不到通往落脚点的路。";
+
+  setTimeout(() => {
+    if (turn !== signal) return;
+    awaiting = false;
+    if (failure) {
+      activeSignal = null;
+      setStatus("未接旗 · " + failure + "原军令继续。", 1, true);
+      draw();
+      return;
+    }
+    lastTarget = {point:destination, origin:commander, command, flag};
+    formation = nextFormation;
+    setStatus("已接旗 · " + command + " → " + destination.label, 2);
+    animation = {start:performance.now(), paths, duration:reducedMotion ? 1 : flag === 8 ? 600 : 930};
+    requestAnimationFrame(frame);
+  }, reducedMotion ? 8 : 275);
+}
+
+function frame(now) {
+  if (!animation) return;
+  const t = Math.min(1, (now-animation.start)/animation.duration);
+  const movement = 1-Math.pow(1-t,2);
+  troops = animation.paths.map(path=>positionOn(path,movement));
+  if (t < 1) requestAnimationFrame(frame);
+  else {
+    animation = null;
+    activeSignal = null;
+    setStatus("到位 · " + lastTarget.command + " → " + lastTarget.point.label, 3);
+  }
+  draw();
+}
+
+function pixelTree(x,y) {
+  ground.fillStyle="#1c2f20";
+  ground.fillRect(x-12,y-6,25,18);
+  ground.fillStyle="#2e4d30";
+  ground.fillRect(x-12,y-10,23,15);
+  ground.fillStyle="#42633b";
+  ground.fillRect(x-7,y-14,15,18);
+  ground.fillStyle="#56774a";
+  ground.fillRect(x-7,y-13,8,7);
+}
+
+function paintTerrain() {
+  let seed = 17;
+  const random = () => ((seed = (seed*1664525+1013904223)>>>0)/4294967296);
+  const grass = ["#435b3b","#47603d","#4c6440","#496140","#405739"];
+  for (let y=0;y<h;y+=12) for (let x=0;x<w;x+=12) {
+    ground.fillStyle=grass[Math.floor(random()*grass.length)];
+    ground.fillRect(x,y,12,12);
+  }
+  ground.strokeStyle="#786346";
+  ground.lineWidth=63;
+  ground.beginPath();
+  ground.moveTo(367,-35);ground.lineTo(365,152);ground.lineTo(358,292);ground.lineTo(366,477);
+  ground.stroke();
+  ground.strokeStyle="#917754";
+  ground.lineWidth=50;
+  ground.stroke();
+  for (let i=0;i<260;i++) {
+    const x=Math.floor(random()*w/4)*4,y=Math.floor(random()*h/4)*4;
+    ground.fillStyle=x>338&&x<390 ? "#a0845b55" : i%3 ? "#82936a45" : "#263b2970";
+    ground.fillRect(x,y,4+(i%3)*2,3);
+  }
+  ground.fillStyle="#263d35";ground.fillRect(38,217,89,99);
+  ground.fillStyle="#345b52";ground.fillRect(41,220,82,92);
+  ground.fillStyle="#4a796c";ground.fillRect(45,225,74,80);
+  for (let i=0;i<12;i++) {
+    ground.fillStyle=i%2 ? "#59877a" : "#447365";
+    ground.fillRect(49+(i%3)*19,229+Math.floor(i/3)*18,10,3);
+  }
+  ground.fillStyle="#323c31";ground.fillRect(476,87,65,124);
+  for (let y=81;y<209;y+=16) for (let x=471;x<535;x+=16) {
+    ground.fillStyle="#6f7260";ground.fillRect(x,y,15,15);
+    ground.fillStyle="#949381";ground.fillRect(x,y,15,3);
+    ground.fillStyle="#565c51";ground.fillRect(x,y+11,15,4);
+  }
+  for (const [x,y] of [[23,24],[53,20],[83,35],[22,57],[32,91],[66,66],[110,24],[171,31],[215,16],[241,32],[267,26],[632,24],[663,47],[694,27],[684,71],[710,116],[686,128],[702,233],[680,282],[27,361],[44,409],[68,441],[19,457],[675,448],[698,422],[709,389]]) pixelTree(x,y);
+  ground.strokeStyle="#17281c40";
+  for (let x=0;x<=w;x+=48) {ground.beginPath();ground.moveTo(x,0);ground.lineTo(x,h);ground.stroke();}
+  for (let y=0;y<=h;y+=48) {ground.beginPath();ground.moveTo(0,y);ground.lineTo(w,y);ground.stroke();}
+}
+
+function drawPerson(p, leader = false) {
+  const x=Math.round(p.x), y=Math.round(p.y);
+  ctx.fillStyle="#1d2c2088";ctx.fillRect(x-7,y+5,15,5);
+  ctx.fillStyle="#283028";ctx.fillRect(x-4,y+4,3,5);ctx.fillRect(x+1,y+4,3,5);
+  ctx.fillStyle=leader?"#edc36b":"#a9cf97";ctx.fillRect(x-5,y-2,10,7);
+  ctx.fillStyle=leader?"#a7773d":"#52754e";ctx.fillRect(x-5,y+2,10,3);
+  ctx.fillStyle=leader?"#ffe2a0":"#d4c19b";ctx.fillRect(x-3,y-7,6,6);
+  ctx.fillStyle=leader?"#ad7d3b":"#566548";ctx.fillRect(x-4,y-8,8,2);
+}
+
+function drawBanner(p,id,large = false) {
+  const x=Math.round(p.x), y=Math.round(p.y), d=large?1.4:1;
+  ctx.fillStyle="#31291f";ctx.fillRect(x-1,y-24*d,4,y+6-(y-24*d));
+  ctx.fillStyle="#cfa970";ctx.fillRect(x,y-25*d,2,28*d);
+  ctx.fillStyle=flags[id].fill;ctx.fillRect(x+2,y-24*d,20*d,13*d);
+  ctx.fillStyle="#171f194d";ctx.fillRect(x+2,y-14*d,20*d,3*d);
+  ctx.font="bold "+(11*d)+"px Segoe UI Symbol, sans-serif";
+  ctx.fillStyle=flags[id].ink;ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(flags[id].symbol,x+2+10*d,y-17*d);
+}
+
+function draw() {
+  ctx.drawImage(terrain,0,0);
+  if (occluded.checked) {
+    ctx.fillStyle="#343b31cd";
+    ctx.fillRect(commander.x-59,commander.y-33,118,10);
+    ctx.fillStyle="#78816e";ctx.fillRect(commander.x-59,commander.y-34,118,3);
+  }
+  if (lastTarget) {
+    const p=lastTarget.point;
+    ctx.save();
+    ctx.lineWidth=2;
+    ctx.strokeStyle=flags[lastTarget.flag].fill;
+    ctx.globalAlpha=.82;
+    ctx.setLineDash([5,6]);
+    ctx.beginPath();ctx.moveTo(lastTarget.origin.x,lastTarget.origin.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle="#f3d087";
+    ctx.strokeRect(p.x-12,p.y-12,24,24);
+    ctx.restore();
+  }
+  drawBanner({x:points.anchor.x,y:points.anchor.y+20},3);
+  for (const p of troops) drawPerson(p);
+  ctx.fillStyle="#edc36b";
+  ctx.beginPath();ctx.moveTo(commander.x,commander.y-23);ctx.lineTo(commander.x-5,commander.y-15);ctx.lineTo(commander.x+5,commander.y-15);ctx.fill();
+  drawPerson(commander,true);
+  if (activeSignal !== null) {
+    ctx.strokeStyle=flags[activeSignal].fill;
+    ctx.lineWidth=2;ctx.beginPath();ctx.arc(commander.x,commander.y,24,0,Math.PI*2);ctx.stroke();
+    drawBanner({x:commander.x+8,y:commander.y-5},activeSignal,true);
+  } else drawBanner({x:commander.x+8,y:commander.y+9},selected);
+}
+
+flagGrid.innerHTML=flags.map((f,i) => '<button type="button" data-flag-index="'+i+'" aria-label="'+f.color+'旗 '+f.name+'" aria-pressed="false">'+flagIcon(i)+'<small>'+f.name+'</small></button>').join("");
+catalog.innerHTML=flags.map((f,i) => '<article class="card"><h3>'+flagIcon(i)+f.pattern+' · '+f.name+'</h3><p>'+f.how+'</p><p><strong>队伍：</strong>'+f.does+'</p></article>').join("");
+flagGrid.addEventListener("click",event => {
+  const button=event.target.closest("button[data-flag-index]");
+  if (!button || button.disabled) return;
+  selected=Number(button.dataset.flagIndex);
+  if (selected !== 0) sneak.checked=false;
+  renderControls();
+});
+presetButtons.forEach(button => button.addEventListener("click",() => {
+  const next=Number(button.dataset.group);
+  if (next === group) return;
+  group=next;
+  selected=0;
+  sneak.checked=false;
+  resetTroops();
+}));
+document.querySelectorAll(".zone").forEach(button => button.addEventListener("click",() => send(points[button.dataset.point])));
+canvas.addEventListener("click",event => {
+  const rect=canvas.getBoundingClientRect();
+  send({x:Math.round((event.clientX-rect.left)*w/rect.width),
+    y:Math.round((event.clientY-rect.top)*h/rect.height),label:"指定地点"});
+});
+sneak.addEventListener("change",renderControls);
+occluded.addEventListener("change",draw);
+air.addEventListener("click",() => send(commander,true));
+document.getElementById("reset").addEventListener("click",resetTroops);
+paintTerrain();
+resetTroops();
+</script>
+</body>
+</html>

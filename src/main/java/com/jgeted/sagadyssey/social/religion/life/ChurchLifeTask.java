@@ -49,6 +49,15 @@ public final class ChurchLifeTask implements NpcTaskExecutor {
         if(op.equals("finish")){n.getNavigation().stop();movement.remove(plan.id());n.reportWorkActivity("教会活动收尾休整",null,"释放本次场所，返回下一职责或家庭生活");return TaskTickResult.stepSucceeded("完成本次活动收尾");}
         if(!eligible(n)||!attendee&&(!n.getCharacterId().equals(a.host())||!ReligionService.authorized(n,a.temple(),a.kind().power))){if(!attendee)ChurchLifeService.cancel(s,a,"主持者职权或工作状态失效；原料承诺释放");return TaskTickResult.failed("不代替已撤销职权或未经同意者行动");}
         if(a.stage()==ChurchActivity.Stage.SETTLING){if(now-a.updated()>=30&&!attendee)d.put(a.state(ChurchActivity.Stage.COMPLETED,now,"本次活动、文书与知识已经结算，场所释放"));return TaskTickResult.stepSucceeded("散会；具体结果已经登记");}
+        if (!attendee && (a.kind() == ChurchActivity.Kind.COPY || a.kind() == ChurchActivity.Kind.LESSON)) {
+            var record = d.record(a.source());
+            var skills = com.jgeted.sagadyssey.social.language.SocialLanguageData.get(s)
+                    .forPerson(n.getCharacterId(), record.language());
+            if (!ChurchLifeService.canRead(s, record, n.getCharacterId())
+                    || a.kind() == ChurchActivity.Kind.COPY && !skills.writes()) {
+                return blocked(n, plan, a, false, "主持者无法合法阅读或抄写该语言的文书");
+            }
+        }
         if(a.retryAt()>now)return TaskTickResult.running(a.detail());
         boolean venue=ChurchLifeService.usable(s,t,a.venue());
         if(!venue&&a.kind()!=ChurchActivity.Kind.MAINTENANCE)return blocked(n,plan,a,attendee,"场所支撑或空间失效，不能虚构到场");
@@ -73,8 +82,8 @@ public final class ChurchLifeTask implements NpcTaskExecutor {
         var actual=ChurchLifeService.attendees(s,a,n);
         if(actual.size()<a.minimum()||a.kind()==ChurchActivity.Kind.MARRIAGE&&!actual.containsAll(a.invited()))return blocked(n,plan,a,false,"已同意且实际到场人数不足，不能代签或远程举行");
         if(a.source()!=null){var source=d.record(a.source());if(!ChurchLifeService.canRead(s,source,n.getCharacterId())||!ChurchLifeService.physicalPresent(s,source)||!ReligionService.interacting(n,t.treasury().position()))return blocked(n,plan,a,false,"实际教材不在场、未经授权或教员离书过远");}
-        if(a.kind()==ChurchActivity.Kind.FUNERAL){var beliefs=com.jgeted.sagadyssey.knowledge.KnowledgeStateData.get(s).beliefsAbout(n.getCharacterId(),a.subject());
-            if(beliefs.stream().noneMatch(b->b.key().predicate().equals("church.death_report")))return blocked(n,plan,a,false,"主持者没有来源明确的死亡报告；不从后台死亡状态补知识");}
+        if(a.kind()==ChurchActivity.Kind.FUNERAL && ChurchLifeService.funeralReport(s,a,now)==null)
+            return blocked(n,plan,a,false,"主持者没有来源明确的有效死亡报告；等候本人核对");
         try{
             if(a.kind().manuscript()){
                 if(!SupplyFlowService.validOwner(s,t.treasury())||SupplyFlowService.container(s,t.treasury())==null)return blocked(n,plan,a,false,"抄写库房设施或权属失效");
@@ -82,7 +91,15 @@ public final class ChurchLifeTask implements NpcTaskExecutor {
                 long started=now; // Fixed intent excludes time; renew against the current clock, not the old start.
                 ProductionService.begin(s,a.id(),a.host(),SubjectRef.institution(a.temple()),t.treasury().containerId(),SupplyFlowService.container(s,t.treasury()),"sagadyssey:church_manuscript",List.of(new ProductionMaterial(new ItemFingerprint("minecraft:paper",0),3),new ProductionMaterial(new ItemFingerprint("minecraft:ink_sac",0),1),new ProductionMaterial(new ItemFingerprint("minecraft:leather",0),1)),new ProductionMaterial(r.physical(),1),a.duration(),started);
             }
-            if(a.work()<a.duration()){a=a.progress(now);d.put(a);d.expose(a,actual);n.reportWorkActivity("教堂职责："+a.kind(),target,"具体在场作业，保存实际进度，不计算离线劳动");if(now%20==0)n.playAction(a.kind()==ChurchActivity.Kind.COPY?NpcAction.TRADE_PRESENT:NpcAction.HEAD_NOD,10);return TaskTickResult.running("具体作业 "+a.work()+"/"+a.duration());}
+            if (a.work() < a.duration()) {
+                var listeners = a.kind() == ChurchActivity.Kind.LESSON ? ChurchLifeService.lessonListeners(s, a, n, actual) : actual;
+                a = a.progress(now);
+                d.put(a);
+                d.expose(a, listeners);
+                n.reportWorkActivity("教堂职责：" + a.kind(), target, "具体在场作业，保存实际进度，不计算离线劳动");
+                if (now % 20 == 0) n.playAction(a.kind() == ChurchActivity.Kind.COPY ? NpcAction.TRADE_PRESENT : NpcAction.HEAD_NOD, 10);
+                return TaskTickResult.running("具体作业 " + a.work() + "/" + a.duration());
+            }
             var r=ChurchLifeService.prepareRecord(s,a,actual);
             if(a.kind().manuscript())ProductionService.complete(s,a.id(),SupplyFlowService.container(s,t.treasury()),a.work(),now,ChurchLifeService.book(r));
             if(a.kind()==ChurchActivity.Kind.MAINTENANCE)repair(n,a,t);

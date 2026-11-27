@@ -50,6 +50,7 @@ public final class WarServerEvents {
         if (!server.isSameThread()) throw new IllegalStateException("war installation requires server thread");
         if (RUNTIMES.containsKey(server)) throw new IllegalStateException("war runtime already installed");
         var runtime = new WarServerRuntime(server, data, codec);
+        WarFlagOrders.bind(server);
         WarClothingProjection.bind(server, runtime);
         // The native set operation marks data dirty; an opaque blocked ledger must stay out
         // of that write path while the runtime still exposes its recovery diagnosis.
@@ -87,6 +88,7 @@ public final class WarServerEvents {
         WarServerRuntime runtime = RUNTIMES.get(event.getServer()); if (runtime != null) runtime.stopping();
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        com.jgeted.sagadyssey.npc.command.flag.MilitaryFlagControl.unbind(event.getServer());
         WarServerRuntime runtime = RUNTIMES.remove(event.getServer()); if (runtime != null) runtime.close();
     }
 }

@@ -53,4 +53,40 @@ class KnowledgeStateDataTest {
         assertEquals(original, loaded);
         assertEquals(java.util.List.of(speaker), loaded.provenanceChain());
     }
+
+    @Test
+    void retellingCirclesKeepOneSourceAndCorrectionsReachOnlyTheirRecipients() {
+        KnowledgeStateData data = new KnowledgeStateData();
+        UUID witness = UUID.randomUUID();
+        UUID first = UUID.randomUUID();
+        UUID second = UUID.randomUUID();
+        FactKey key = new FactKey(UUID.randomUUID(), "housing_work_opportunity", "v7");
+        BeliefRecord original = data.observe(witness, key, "There was a posting", PrecisionBand.CATEGORY,
+                0.9, "firsthand", 10, 200, DisclosurePolicy.SHAREABLE);
+        assertTrue(data.relay(original, first, 11));
+        BeliefRecord heard = data.beliefsAbout(first, key.subjectId()).getFirst();
+        assertTrue(data.relay(heard, second, 12));
+        BeliefRecord heardAgain = data.beliefsAbout(second, key.subjectId()).getFirst();
+        assertFalse(data.relay(heardAgain, first, 13));
+        assertFalse(data.relay(heardAgain, witness, 14));
+        assertEquals(1, data.beliefsAbout(first, key.subjectId()).size());
+        assertEquals(KnowledgeSourceKind.TESTIMONY, heardAgain.source());
+        assertEquals(original.id(), heardAgain.provenanceChain().getFirst());
+        assertEquals(original.staleAfter(), heardAgain.staleAfter());
+
+        BeliefRecord correction = data.correct(witness, original.id(), original.revision(),
+                "Posting withdrawn", PrecisionBand.CATEGORY, 0.3, 15, 100);
+        assertNotNull(correction);
+        assertTrue(data.relay(correction, first, 16));
+        assertEquals("There was a posting", data.beliefsAbout(second, key.subjectId()).getFirst().displayValue());
+        assertEquals(0.3, data.beliefsAbout(first, key.subjectId()).getFirst().confidence());
+        assertEquals(java.util.List.of(heard), data.superseded(heard.id()));
+
+        var loaded = KnowledgeStateData.FACTORY.deserializer().apply(data.save(new net.minecraft.nbt.CompoundTag(), null), null);
+        var correctedRetelling = loaded.beliefsAbout(first, key.subjectId()).getFirst();
+        assertTrue(loaded.isCorrection(correctedRetelling.id()));
+        assertTrue(loaded.relay(correctedRetelling, second, 17));
+        assertEquals("Posting withdrawn", loaded.beliefsAbout(second, key.subjectId()).getFirst().displayValue());
+        assertFalse(loaded.relay(correctedRetelling, witness, 18));
+    }
 }

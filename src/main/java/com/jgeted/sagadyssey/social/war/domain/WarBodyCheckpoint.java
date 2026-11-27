@@ -16,7 +16,14 @@ public record WarBodyCheckpoint(UUID contract, UUID unit, UUID order, long seque
 
     public static Optional<WarBodyCheckpoint> receive(Optional<WarBodyCheckpoint> old, WarTransmission transmission,
             WarTransmission.Member member, int slot, long now, long recoveryTicks, Predicate<UUID> releasedContract) {
+        return receive(old, transmission, member, slot, now, recoveryTicks, releasedContract, ignored -> false);
+    }
+
+    public static Optional<WarBodyCheckpoint> receive(Optional<WarBodyCheckpoint> old, WarTransmission transmission,
+            WarTransmission.Member member, int slot, long now, long recoveryTicks, Predicate<UUID> releasedContract,
+            Predicate<UUID> transferredFromUnit) {
         Objects.requireNonNull(old); Objects.requireNonNull(transmission); Objects.requireNonNull(member); Objects.requireNonNull(releasedContract);
+        Objects.requireNonNull(transferredFromUnit);
         if (now < 0 || recoveryTicks < 1 || recoveryTicks > 2400 || slot < 0 || slot >= transmission.members().size()
                 || !transmission.members().get(slot).equals(member)
                 || transmission.received().isEmpty() || transmission.received().get().deliveredAtTick() > now) return Optional.empty();
@@ -24,9 +31,11 @@ public record WarBodyCheckpoint(UUID contract, UUID unit, UUID order, long seque
         if (old.isPresent()) {
             var saved = old.get(); if (saved.nextAttack > limit) return Optional.empty();
             if (saved.contract.equals(member.contract())) {
-                if (!saved.unit.equals(transmission.command().unitId()) || saved.sequence > transmission.sequence()
-                        || saved.sequence == transmission.sequence() && !saved.order.equals(transmission.command().operationId())) return Optional.empty();
-                if (saved.sequence == transmission.sequence()) return old;
+                if (saved.unit.equals(transmission.command().unitId())) {
+                    if (saved.sequence > transmission.sequence()
+                            || saved.sequence == transmission.sequence() && !saved.order.equals(transmission.command().operationId())) return Optional.empty();
+                    if (saved.sequence == transmission.sequence()) return old;
+                } else if (!transferredFromUnit.test(saved.unit)) return Optional.empty();
             } else if (!releasedContract.test(saved.contract)) return Optional.empty();
         }
         return Optional.of(new WarBodyCheckpoint(member.contract(), transmission.command().unitId(), transmission.command().operationId(),

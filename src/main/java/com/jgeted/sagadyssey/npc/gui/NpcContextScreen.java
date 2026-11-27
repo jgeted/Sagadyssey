@@ -4,6 +4,7 @@ import com.jgeted.sagadyssey.knowledge.ConflictState;
 import com.jgeted.sagadyssey.knowledge.FreshnessBand;
 import com.jgeted.sagadyssey.knowledge.PrecisionBand;
 import com.jgeted.sagadyssey.knowledge.projection.NpcViewSnapshot;
+import com.jgeted.sagadyssey.npc.entity.NpcBase;
 import com.jgeted.sagadyssey.npc.network.NpcInteractionPacket;
 import com.jgeted.sagadyssey.npc.network.OpenNpcTradePacket;
 import net.minecraft.client.Minecraft;
@@ -92,7 +93,12 @@ public final class NpcContextScreen extends Screen {
 
     private void perform(String actionId) {
         if ("talk".equals(actionId)) {
-            net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new NpcInteractionPacket(view.bodyEntityId(), actionId));
+            Minecraft client = Minecraft.getInstance();
+            if (client.level != null && client.level.getEntity(view.bodyEntityId()) instanceof NpcBase npc) {
+                var conversation = new NpcConversationScreen(this, view, npc.getUUID());
+                client.setScreen(conversation);
+                conversation.open();
+            }
             return;
         }
         if ("trade".equals(actionId)) {

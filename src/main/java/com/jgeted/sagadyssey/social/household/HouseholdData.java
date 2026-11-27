@@ -37,6 +37,9 @@ public final class HouseholdData extends NbtSavedData {
     private final Map<UUID, UUID> householdByMember = new HashMap<>();
     private final Map<UUID, HouseholdCareRecord> careRecords = new HashMap<>();
     private final Map<UUID, HouseholdProvisionPlan> provisionPlans = new HashMap<>();
+    private final Map<UUID, Map<UUID, KinDeparture>> kinDepartures = new HashMap<>();
+
+    private record KinDeparture(UUID household, UUID relative, HouseholdRole role, long at) {}
 
     public static HouseholdData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY.type(DATA_NAME));
@@ -128,15 +131,37 @@ public final class HouseholdData extends NbtSavedData {
         var from=households.get(expectedSource);var to=households.get(destination);
         if(from==null||to==null||expectedSource.equals(destination)
                 ||!expectedSource.equals(householdByMember.get(person))||from.headCharacterId().equals(person)
-                ||!from.contains(person)||to.contains(person)||to.members().size()>=HouseholdRecord.MAX_MEMBERS)return false;
+                ||!from.contains(person)||from.roleOf(person)==HouseholdRole.MINOR_CHILD
+                ||to.contains(person)||to.members().size()>=HouseholdRecord.MAX_MEMBERS)return false;
         households.put(expectedSource,from.withoutMember(person));
-        households.put(destination,to.withMember(person,HouseholdRole.KIN,now));
-        householdByMember.put(person,destination);setDirty();return true;
+        households.put(destination,to.withMember(person,HouseholdRole.KIN,now,true));
+        householdByMember.put(person,destination);
+        retainDepartedKin(from, person, now);
+        setDirty();return true;
+    }
+
+    private void retainDepartedKin(HouseholdRecord from, UUID person, long now) {
+        var member = from.members().stream().filter(row -> row.characterId().equals(person)).findFirst().orElseThrow();
+        if (member.role().family() && !member.placedForWork()) {
+            kinDepartures.computeIfAbsent(from.headCharacterId(), ignored -> new HashMap<>())
+                    .put(person, new KinDeparture(from.id(), person, member.role(), now));
+        }
+    }
+
+    public List<UUID> departedKin(HouseholdRecord source, long deathTime) {
+        return kinDepartures.getOrDefault(source.headCharacterId(), Map.of()).values().stream()
+                .filter(row -> row.household().equals(source.id()) && row.at() <= deathTime)
+                .filter(row -> {
+                    var current = forMember(row.relative());
+                    return current != null && !source.id().equals(current.id());
+                })
+                .sorted(Comparator.comparingLong(KinDeparture::at).thenComparing(KinDeparture::relative))
+                .map(KinDeparture::relative).toList();
     }
 
     public boolean setHead(UUID householdId, UUID characterId, long gameTime) {
         HouseholdRecord household = households.get(householdId);
-        if (household == null || !household.contains(characterId)) return false;
+        if (household == null || !household.contains(characterId) || household.roleOf(characterId) == HouseholdRole.MINOR_CHILD) return false;
         households.put(householdId, household.withHead(characterId, gameTime));
         setDirty();
         return true;
@@ -153,6 +178,7 @@ public final class HouseholdData extends NbtSavedData {
         HouseholdRecord source = households.get(sourceHouseholdId);
         if (source == null || households.containsKey(newHouseholdId)
                 || source.headCharacterId().equals(newHeadCharacterId)
+                || source.roleOf(newHeadCharacterId) == HouseholdRole.MINOR_CHILD
                 || movingCharacterIds == null) return null;
 
         Set<UUID> moving = new HashSet<>(movingCharacterIds);
@@ -171,7 +197,7 @@ public final class HouseholdData extends NbtSavedData {
                 .map(member -> new HouseholdMemberRecord(member.characterId(),
                         member.characterId().equals(newHeadCharacterId) ? HouseholdRole.HEAD
                                 : member.role() == HouseholdRole.HEAD ? HouseholdRole.KIN : member.role(),
-                        member.joinedAt()))
+                        member.joinedAt(), member.placedForWork()))
                 .toList();
         HouseholdRecord updatedSource = new HouseholdRecord(source.id(), source.name(),
                 source.dimension(), source.settlementId(), source.headCharacterId(),
@@ -182,6 +208,7 @@ public final class HouseholdData extends NbtSavedData {
         households.put(sourceHouseholdId, updatedSource);
         households.put(newHouseholdId, created);
         moving.forEach(characterId -> householdByMember.put(characterId, newHouseholdId));
+        moving.forEach(characterId -> retainDepartedKin(source, characterId, gameTime));
         careRecords.put(newHouseholdId, HouseholdCareRecord.create(newHouseholdId));
         provisionPlans.put(newHouseholdId,
                 HouseholdProvisionPlan.forMembers(newHouseholdId, leaving.size()));
@@ -264,6 +291,7 @@ public final class HouseholdData extends NbtSavedData {
         CharacterRegistryData characters = CharacterRegistryData.get(server);
         HouseholdMemberRecord successor = household.members().stream()
                 .filter(member -> !member.characterId().equals(characterId))
+                .filter(member -> member.role() != HouseholdRole.MINOR_CHILD)
                 .filter(member -> {
                     CharacterRecord character = characters.byId(member.characterId());
                     return character != null && character.alive();
@@ -285,7 +313,7 @@ public final class HouseholdData extends NbtSavedData {
             case DEPENDENT -> 3;
             case SERVANT -> 4;
             case LODGER -> 5;
-            case HEAD -> 6;
+            case HEAD, MINOR_CHILD -> 6;
         };
     }
 
@@ -301,6 +329,17 @@ public final class HouseholdData extends NbtSavedData {
         ListTag planList = new ListTag();
         provisionPlans.values().forEach(plan -> planList.add(plan.save()));
         tag.put("ProvisionPlans", planList);
+        var departures = new ListTag();
+        kinDepartures.forEach((head, relatives) -> relatives.values().forEach(departure -> {
+            var row = new CompoundTag();
+            row.store("Head", UUIDUtil.CODEC, head);
+            row.store("Household", UUIDUtil.CODEC, departure.household());
+            row.store("Relative", UUIDUtil.CODEC, departure.relative());
+            row.putString("Role", departure.role().name());
+            row.putLong("At", departure.at());
+            departures.add(row);
+        }));
+        tag.put("KinDepartures", departures);
         return tag;
     }
 
@@ -346,6 +385,18 @@ public final class HouseholdData extends NbtSavedData {
         }
         data.households.forEach((id, household) -> data.provisionPlans.computeIfAbsent(id,
                 ignored -> HouseholdProvisionPlan.forMembers(id, household.members().size())));
+        for (var value : MinecraftApi.listOfType(tag, "KinDepartures", Tag.TAG_COMPOUND)) {
+            var row = (CompoundTag) value;
+            var head = row.read("Head", UUIDUtil.CODEC).orElseThrow();
+            var relative = row.read("Relative", UUIDUtil.CODEC).orElseThrow();
+            var household = row.read("Household", UUIDUtil.CODEC).orElseThrow();
+            var role = HouseholdRole.valueOf(row.getStringOr("Role", ""));
+            long at = row.getLongOr("At", -1);
+            if (head.equals(relative) || !role.family() || at < 0
+                    || data.kinDepartures.computeIfAbsent(head, ignored -> new HashMap<>())
+                    .putIfAbsent(relative, new KinDeparture(household, relative, role, at)) != null)
+                throw new IllegalArgumentException("Invalid household kin departure");
+        }
         return data;
     }
 }

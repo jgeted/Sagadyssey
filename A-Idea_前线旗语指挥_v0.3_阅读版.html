@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A-Idea 前线旗语指挥 v0.3</title>
+<style>
+:root{color-scheme:dark;--bg:#161b18;--panel:#202820;--border:#39463a;--ink:#f3efe3;--muted:#b9c1b2;--gold:#f2cf81;--mint:#aad6a1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{width:min(1280px,calc(100% - 56px));margin:auto}h1,h2,h3,p{margin:0}button,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.46;cursor:default}
+a{color:var(--gold);text-underline-offset:4px}button:focus-visible,a:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:7px 14px;padding:14px 0;border-bottom:1px solid var(--border);font-size:.87rem;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.035em}.brand::before{content:"";display:inline-block;margin-right:8px;width:10px;height:13px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
+header{padding:25px 0 19px}.kicker{color:var(--gold);font-size:.73rem;font-weight:700;letter-spacing:.12em;margin-bottom:6px}
+h1{font-size:clamp(2.1rem,5vw,3.95rem);line-height:1.1;letter-spacing:-.05em;margin-bottom:8px}
+.lead{color:var(--muted);max-width:56em}.lead strong{color:var(--ink)}
+.demo{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(290px,1fr);background:var(--panel);border:1px solid var(--border)}
+.scene,.controls{min-width:0}.controls{padding:12px 14px;border-left:1px solid var(--border)}
+.scene-top,.scene-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px 14px;font-size:.79rem;color:var(--muted);padding:8px 12px;flex-wrap:wrap}
+.scene-top strong{color:var(--ink);font-size:.92rem}.scene-bottom{border-top:1px solid var(--border)}
+.world{position:relative;overflow:hidden;aspect-ratio:16/10;min-height:230px;background:linear-gradient(#648faf 0%,#91bbcf 54%,#c6d5cc 100%)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.crosshair{width:14px;height:14px;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(1px 1px 1px #172220);color:#fff8e2}
+.crosshair:before,.crosshair:after{content:"";position:absolute;background:currentColor}.crosshair:before{top:6px;left:1px;width:12px;height:2px}.crosshair:after{left:6px;top:1px;width:2px;height:12px}
+.crosshair.valid{color:#d1ff9b}
+.world-top,.world-bottom{position:absolute;display:flex;align-items:flex-start;gap:5px 10px;flex-wrap:wrap;left:12px;right:12px;z-index:3}.world-top{top:11px;justify-content:space-between}.world-bottom{bottom:11px;align-items:flex-end}
+.hud{padding:4px 8px;border:1px solid #e7efdd78;background:#17231bd9;color:#fff9e8;line-height:1.35;font-size:.78rem;text-shadow:0 1px #14201a}
+.hud b{color:#ffe399}.hud.aim{border-color:#cee2b678}
+.unit-label{position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:#19211de9;border:1px solid var(--team);border-left:3px solid var(--team);color:#f7f6eb;padding:2px 6px;white-space:nowrap;line-height:1.25;font-size:.73rem;z-index:2;text-shadow:0 1px #162019}
+.unit-label.selected{outline:1px solid #fff0b8;color:#fff2c4}.unit-label span{color:var(--team);font-weight:700}
+.fallback{position:absolute;left:12px;right:12px;top:42%;padding:10px 14px;background:#17231bf5;font-size:.9rem}
+.wheel{position:absolute;left:50%;top:50%;z-index:4;width:213px;height:213px;transform:translate(-50%,-50%);border-radius:50%;background:#17231aef;border:1px solid #a5ae85;color:#f1f3df;filter:drop-shadow(0 7px 16px #13211888)}
+.wheel div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 5px;border:1px solid #607258;background:#2e3c2c;font-size:.75rem}
+.wheel div.current{background:var(--gold);color:#20241a;border-color:#ffe7ab}.wheel b{color:var(--gold)}
+.wheel .current b{color:#20241a}.wheel center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:.75rem;color:#e4e4c9;white-space:nowrap}
+.soft,select{background:#2b392d;border:1px solid #596a52;padding:4px 7px;font-size:.78rem}
+.soft:hover:enabled{border-color:var(--gold)}.scene-buttons{display:flex;gap:5px}
+.squad-state{list-style:none;margin:0 11px 11px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.squad-state li{background:#222d24;border:1px solid var(--border);border-left:3px solid var(--team);padding:4px 6px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:.75rem;color:var(--muted)}
+.squad-state li[aria-current="true"]{background:#364433;border-top-color:#819477;border-bottom-color:#819477;border-right-color:#819477}
+.squad-state strong{color:var(--ink);margin-right:4px}
+.setup{display:flex;gap:6px 9px;flex-wrap:wrap;align-items:center;font-size:.84rem;margin-bottom:8px}.setup>label{font-weight:700}.setup>span{color:var(--muted);font-size:.78rem}
+.recipient{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border:1px solid #647b5e;background:#303f2e;font-size:.79rem}.recipient strong{color:var(--mint);font-size:.95rem}
+.control-label{font-size:.82rem;margin:8px 0 4px;display:flex;align-items:center;justify-content:space-between;gap:4px}.control-label span{color:var(--muted);font-size:.74rem;font-weight:400}
+.flags,.motions,.landmarks{display:grid;gap:4px}.flags{grid-template-columns:repeat(auto-fit,minmax(34px,1fr))}.motions,.landmarks{grid-template-columns:repeat(4,minmax(0,1fr))}
+.flag-btn,.motion{min-width:0;border:1px solid var(--border);background:#28372c;padding:5px 2px;font-size:.76rem;line-height:1.25;white-space:nowrap}
+.flag-btn{display:grid;place-items:center;gap:2px;font-size:.68rem}.flag-btn[aria-pressed="true"],.motion[aria-pressed="true"]{background:#4b4a31;border-color:var(--gold);color:#ffebbb}
+.motion b{color:var(--gold);margin-right:3px}.mini-flag{display:inline-grid;place-items:center;width:23px;height:17px;background:var(--cloth);color:var(--mark);font:900 13px/1 "Segoe UI Symbol",sans-serif;box-shadow:inset 3px 0 #a78d63;clip-path:polygon(0 0,100% 0,100% 79%,85% 100%,0 100%)}
+.landmarks button{padding-inline:2px;white-space:nowrap}.issue{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin-top:9px}
+.primary{background:var(--gold);border:1px solid #ffe8a5;color:#22281b;font-weight:700;padding:5px 9px;min-height:32px;font-size:.8rem}.primary:hover:not(:disabled){background:#ffe6ad}
+.hint{font-size:.75rem;color:var(--muted)}.event{font-size:.83rem;line-height:1.48;color:var(--mint);margin-top:7px;min-height:2.95em}.event[data-error=true]{color:#ffc1a7}
+.section{padding:22px 0;border-bottom:1px solid var(--border)}.section h2{font-size:1.35rem;margin-bottom:7px}.section p,.section li{color:var(--muted)}.section p{margin:7px 0}.section li+li{margin-top:4px}
+.section ol,.section ul{margin:7px 0;padding-left:1.45em}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:11px 13px;background:var(--panel);border:1px solid var(--border)}.card h3{font-size:.95rem}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:.89rem;color:var(--muted)}th,td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:top}th{background:var(--panel);color:var(--ink)}td:first-child{white-space:nowrap;color:var(--ink)}.table-wrap{overflow:auto}
+kbd{font:inherit;font-size:.85em;padding:0 4px;background:#29382a;border:1px solid #677965}footer{padding:13px 0 23px;font-size:.82rem;color:var(--muted)}
+@media(max-width:870px){main{width:calc(100% - 30px)}.demo{grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr)}.squad-state{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){main{width:calc(100% - 22px)}header{padding:20px 0 15px}.demo,.compare{grid-template-columns:minmax(0,1fr)}.controls{border-left:0;border-top:1px solid var(--border)}.world{aspect-ratio:4/3}.unit-label{font-size:.62rem;padding:2px 3px}.world-top,.world-bottom{left:7px;right:7px}.hud{font-size:.66rem;padding:3px 4px}.scene-bottom{padding:7px 9px}.scene-buttons{margin-left:auto}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="文档"><span class="brand">A-Idea · Minecraft 1.21.11 玩法提案</span><a href="./A-Idea_前线旗语指挥_v0.3.md">Markdown 原稿</a></nav>
+<header><p class="kicker">第一人称演示 · v0.3</p><h1>站在前线，举旗发令</h1>
+<p class="lead"><strong>眼前是部队，手上是旗。</strong> 一队直接用白旗做出不同旗势。多队先举对应的队旗，再用同一面白旗发令。</p></header>
+<section class="demo" aria-label="三维旗语演示">
+  <div class="scene">
+    <div class="scene-top"><strong>村口 · 玩家视角</strong><span id="headcount">1 队 · 4 名 NPC</span></div>
+    <div class="world" id="world">
+      <canvas id="view" aria-label="第一人称三维场景。拖动转头，用方向键或 WASD 移动，右键或 E 挥旗。" tabindex="0"></canvas>
+      <div class="overlay" aria-hidden="true">
+        <div class="world-top"><span class="hud" id="hud-team">收令 <b>一队</b></span><span class="hud" id="hud-flag">手持 <b>白色通令旗</b></span></div>
+        <div class="crosshair" id="crosshair"></div><div id="world-labels"></div>
+        <div class="wheel" id="wheel" hidden><center>松开 V 锁定</center></div>
+        <div class="world-bottom"><span class="hud aim" id="aim-line">准星 · 地面</span></div>
+      </div>
+      <p class="fallback" id="fallback" hidden>浏览器没有启用 WebGL，三维场景无法显示。可在 Edge 或 Chrome 中打开本文件。</p>
+      <noscript><p class="fallback">请启用 JavaScript 查看三维场景。</p></noscript>
+    </div>
+    <div class="scene-bottom"><span><kbd>WASD</kbd> 走动 · 拖动转头 · 右键或 <kbd>E</kbd> 挥旗</span><div class="scene-buttons">
+      <button class="soft" id="step" type="button">走一步</button><button class="soft" id="turn" type="button">回头看</button><button class="soft" id="reset" type="button">复位</button>
+    </div></div>
+    <ul class="squad-state" id="squad-state" aria-label="各部队当前军令"></ul>
+  </div>
+  <div class="controls">
+    <div class="setup"><label for="team-count">独立指挥几队</label><select id="team-count">
+      <option value="1">1 队</option><option value="2">2 队</option><option value="3">3 队</option><option value="4">4 队</option>
+      <option value="5">5 队</option><option value="6">6 队</option><option value="7">7 队</option><option value="8">8 队</option>
+    </select><span id="flag-count">1 面白旗</span></div>
+    <div class="recipient"><span>当前收令部队</span><strong id="recipient">一队 · 默认</strong></div>
+    <h2 class="control-label">手持旗<span>按住 G 滚轮换旗</span></h2>
+    <div class="flags" id="flags" aria-label="手持旗"></div>
+    <h2 class="control-label">白旗旗势<span>按住 V 再移动鼠标</span></h2>
+    <div class="motions" id="motions" aria-label="白旗旗势"></div>
+    <h2 class="control-label">快速转头<span>只对准，不发令</span></h2>
+    <div class="landmarks">
+      <button class="soft" data-aim="village" type="button">村口</button>
+      <button class="soft" data-aim="hide" type="button">墙后</button>
+      <button class="soft" data-aim="back" type="button">撤回点</button>
+      <button class="soft" data-aim="air" type="button">朝空中</button>
+    </div>
+    <div class="issue"><button class="primary" id="use" type="button">挥白旗 · 前进</button><span class="hint" id="instruction">用准星指地。</span></div>
+    <p class="event" id="event" role="status" aria-atomic="true">先选「坚守」，看向村口，再挥白旗。</p>
+  </div>
+</section>
+<section class="section">
+  <h2>两队怎么分开指挥</h2>
+  <div class="compare">
+    <article class="card"><h3>一队守村口</h3><p>切到「2 队」。拿蓝盾旗，举旗选一队。换回白旗，选「坚守」，看向村口并挥旗。</p></article>
+    <article class="card"><h3>二队潜伏墙后</h3><p>拿朱角旗，举旗选二队。换同一面白旗，选「潜伏」，看向墙后并挥旗。一队继续守村口。</p></article>
+  </div>
+  <p>再给二队发「跟随」，走几步，点「回头看」。二队会跟来，一队还留在原处。</p>
+</section>
+<section class="section">
+  <h2>旗数取决于要指挥几队</h2>
+  <p>一队自动选中，只用白色通令旗。多队每队绑定一面队旗，用颜色、图案和队名认队。举队旗只选收令对象。</p>
+  <div class="table-wrap"><table><thead><tr><th>现场编组</th><th>带旗</th></tr></thead><tbody>
+    <tr><td>1 队</td><td>1 面白旗</td></tr><tr><td>2 队</td><td>1 面白旗加 2 面队旗，共 3 面</td></tr>
+    <tr><td>4 队</td><td>1 面白旗加 4 面队旗，共 5 面</td></tr><tr><td>8 队</td><td>1 面白旗加 8 面队旗，共 9 面</td></tr>
+  </tbody></table></div>
+</section>
+<section class="section">
+  <h2>白旗的七种旗势</h2>
+  <p>旗杆挥动方向表示军令。发令时准星指向的地方决定落脚点。「跟随」朝空中挥旗，以你为目标。</p>
+  <div class="table-wrap"><table><thead><tr><th>旗势</th><th>准星指向</th><th>队伍反应</th></tr></thead><tbody id="order-table"></tbody></table></div>
+</section>
+<footer>浏览器三维玩法原型，使用原创方块模型。进攻演示接战准备姿态。旗语玩法尚未接入游戏。</footer>
+</main>
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const canvas=$("view");
+const gl=canvas.getContext("webgl",{alpha:true,antialias:false,depth:true});
+const clamp=(v,min,max)=>Math.min(max,Math.max(min,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const length=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z);
+const rgb=hex=>hex.match(/[\da-f]{2}/gi).map(s=>parseInt(s,16)/255);
+
+const white={name:"白色通令旗",short:"通令",symbol:"✦",color:"#efe4c4",ink:"#3b4937",pixels:["00100","00100","11111","00100","00100"]};
+const flags=[
+  {name:"蓝盾旗",symbol:"◆",color:"#69a9df",ink:"#203c56",pixels:["00100","01110","11111","01110","00100"]},
+  {name:"朱角旗",symbol:"▲",color:"#de7863",ink:"#4b2922",pixels:["00100","00100","01110","01110","11111"]},
+  {name:"金日旗",symbol:"☀",color:"#e9c361",ink:"#58421e",pixels:["10101","01110","11111","01110","10101"]},
+  {name:"绿叶旗",symbol:"╱",color:"#96bc6d",ink:"#294633",pixels:["00011","00110","01100","11000","10000"]},
+  {name:"青波旗",symbol:"≈",color:"#70b7ad",ink:"#214947",pixels:["00000","11011","01100","11011","01100"]},
+  {name:"紫月旗",symbol:"◕",color:"#b494ca",ink:"#3a234e",pixels:["01110","11000","11000","11000","01110"]},
+  {name:"橙星旗",symbol:"✷",color:"#e8a269",ink:"#633c2a",pixels:["10101","01110","11111","01110","10101"]},
+  {name:"灰格旗",symbol:"▦",color:"#b6c2bf",ink:"#384344",pixels:["11111","10101","11111","10101","11111"]}
+];
+const names=["一队","二队","三队","四队","五队","六队","七队","八队"];
+const motions=[
+  {id:"move",arrow:"↑",name:"前进",aim:"可达地面",note:"移动到落脚点。",done:"已到位"},
+  {id:"attack",arrow:"↗",name:"进攻",aim:"目标区域的可达地面",note:"进入目标区，做接战准备。实装时按阵营规则交战。",done:"接战准备"},
+  {id:"rally",arrow:"→",name:"集结",aim:"集合空地",note:"到点收拢，缩小站位间距。",done:"已集结"},
+  {id:"follow",arrow:"↘",name:"跟随",aim:"朝空中挥旗",note:"跟随发旗者，直到收到下一道有效军令。",done:"跟随中"},
+  {id:"withdraw",arrow:"↓",name:"撤回",aim:"后方安全落脚点",note:"向指定退点撤回。",done:"已撤回"},
+  {id:"hide",arrow:"↙",name:"潜伏",aim:"掩体旁的可达地面",note:"到点后低姿态待命，避免主动追击。",done:"潜伏中"},
+  {id:"hold",arrow:"←",name:"坚守",aim:"要守的地面",note:"到点分布站位并保持。",done:"坚守中"}
+];
+const landmarks={
+  village:{x:0,z:-6.4,label:"村口"},
+  hide:{x:6.0,z:-0.75,label:"墙后"},
+  back:{x:-3.6,z:8.25,label:"撤回点"}
+};
+const terrainMesh=[],obstacles=[];
+const grass=["546f43","587746","5c7948","597442","637e4b","607b45"];
+const pathColors=["a58d65","a68b61","ad9267","b0996b","a38b60"];
+const stone=["838775","949887","7b8375","8b8c7d","777f74"];
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function rand(x,z,salt=0){
+  return ((Math.imul(x+569,374761393)^Math.imul(z+811,668265263)^Math.imul(salt+17,1274126177))>>>0)/4294967296;
+}
+function shade(c,m){return c.map(v=>v*m);}
+
+function quad(mesh,a,b,c,d,tint,tile,scale=1){
+  const verts=[a,b,c,d],uv=[[0,0],[scale,0],[scale,scale],[0,scale]];
+  for(const i of [0,1,2,0,2,3])mesh.push(...verts[i],...tint,...uv[i],tile);
+}
+
+function box(mesh,x,y,z,w,h,d,color,tile=0,transform=null){
+  const tint=typeof color==="string"?rgb(color):color;
+  let v=[
+    [x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z],
+    [x,y,z+d],[x+w,y,z+d],[x+w,y+h,z+d],[x,y+h,z+d]
+  ];
+  if(transform)v=v.map(transform);
+  for(const [a,b,c,e,m] of [[4,5,6,7,0.91],[1,0,3,2,0.77],[0,4,7,3,0.74],[5,1,2,6,0.84],[3,7,6,2,1.08],[0,1,5,4,0.63]]){
+    quad(mesh,v[a],v[b],v[c],v[e],shade(tint,m),tile);
+  }
+}
+
+function worldBox(x,y,z,w,h,d,color,tile=0,blocking=false){
+  box(terrainMesh,x,y,z,w,h,d,color,tile);
+  if(blocking)obstacles.push({x0:x,x1:x+w,y0:y,y1:y+h,z0:z,z1:z+d});
+}
+
+function floorMark(mesh,p,size,color){
+  const c=typeof color==="string"?rgb(color):color;
+  const y=.024, a=p.x-size,b=p.x+size,d=p.z-size,e=p.z+size, s=size*.18;
+  quad(mesh,[a,y,d],[b,y,d],[b,y,d+s],[a,y,d+s],c,0);
+  quad(mesh,[a,y,e-s],[b,y,e-s],[b,y,e],[a,y,e],c,0);
+  quad(mesh,[a,y,d],[a+s,y,d],[a+s,y,e],[a,y,e],c,0);
+  quad(mesh,[b-s,y,d],[b,y,d],[b,y,e],[b-s,y,e],c,0);
+}
+
+function tree(x,z,h,tone){
+  worldBox(x-.34,0,z-.34,.68,h,.68,"6f5436",4,true);
+  worldBox(x-1.23,h-1.1,z-1.17,2.46,1.24,2.34,tone,6);
+  worldBox(x-.96,h+.05,z-.95,1.92,1.06,1.90,tone,6);
+  worldBox(x-.57,h+1.02,z-.54,1.14,.62,1.08,tone,6);
+}
+
+function house(x,z,w,d,roof){
+  const y=3.2;
+  obstacles.push({x0:x,x1:x+w,y0:0,y1:y,z0:z,z1:z+d});
+  worldBox(x,0,z,w,.55,d,"858680",3);
+  worldBox(x,.55,z,w,y-.55,d,"ac936b",4);
+  for(const xx of [x,x+w-.22])for(const zz of [z,z+d-.22])worldBox(xx-.04,.43,zz-.04,.3,y-.33,.30,"6d4d32",4);
+  worldBox(x-.1,2.88,z+d-.02,w+.2,.19,.15,"725537",4);
+  const door=x+w*.48;
+  worldBox(door-.46,.55,z+d-.015,.92,1.73,.085,"654c37",4);
+  worldBox(door+.26,1.35,z+d+.072,.10,.10,.06,"d2a55f");
+  worldBox(door-.60,0,z+d-.04,1.20,.28,.49,"8b8b79",3);
+  for(const xx of [x+.70,x+w-1.41]){
+    worldBox(xx,1.43,z+d-.02,.73,.83,.095,"674e3a",4);
+    worldBox(xx+.075,1.51,z+d+.079,.58,.67,.023,"779396",0);
+    worldBox(xx+.34,1.51,z+d+.107,.05,.67,.018,"d1bd89");
+    worldBox(xx+.07,1.81,z+d+.107,.60,.05,.019,"d1bd89");
+    worldBox(xx-.05,1.38,z+d+.093,.84,.10,.18,"6f583c",4);
+  }
+  for(let i=0;i<4;i++){
+    worldBox(x-.37+i*.60,y+i*.39,z-.37,w+.74-1.2*i,.41,d+.74,roof,5);
+  }
+  worldBox(x+w*.64,4.03,z+.8,.55,1.08,.56,"898075",3);
+}
+
+function wallBlock(x,y,z,color){
+  worldBox(x+.009,y+.014,z+.014,.978,.967,.97,color,3);
+}
+
+function buildWorld(){
+  for(let z=-46;z<23;z++)for(let x=-33;x<33;x++){
+    const lane=(x>=-1&&x<2)||(z===-1&&x>=2&&x<9);
+    const colors=lane?pathColors:grass;
+    const c=rgb(colors[Math.floor(rand(x,z)*colors.length)]);
+    quad(terrainMesh,[x,0,z],[x,0,z+1],[x+1,0,z+1],[x+1,0,z],c,lane?2:1);
+  }
+  house(-9.8,-13.8,5.8,4.3,"825641");
+  house(4.7,-14.9,6.0,4.5,"76714d");
+  house(-14.5,-21.7,5.4,4.2,"795843");
+  for(let x=4;x<9;x++){
+    for(let y=0;y<2;y++)wallBlock(x,y,-3,stone[(x+y)%stone.length]);
+    worldBox(x-.06,2,-3.07,1.10,.21,1.12,"a09e84",3);
+  }
+  obstacles.push({x0:3.95,x1:9.06,y0:0,y1:2.22,z0:-3.08,z1:-1.96});
+  for(const x of [-2.9,1.9]){
+    for(let y=0;y<4;y++)worldBox(x,y,-9.3,1.0,.99,1.0,stone[(y+1)%stone.length],3);
+    obstacles.push({x0:x,x1:x+1,y0:0,y1:4,z0:-9.3,z1:-8.3});
+  }
+  worldBox(-3.07,3.55,-9.43,6.13,.49,1.23,"8a8a78",3);
+  worldBox(-3.26,3.98,-9.57,6.49,.18,1.48,"a3a68f",3);
+  for(let x=-3.05;x<3;x+=1.1)worldBox(x,4.16,-9.5,.58,.37,1.35,"888d7a",3);
+  for(const [x,z] of [[-3.45,-8.27],[3.43,-8.29],[-3.2,-2.6]]){
+    worldBox(x-.10,.0,z-.10,.22,1.88,.22,"6b5339",4,true);
+    worldBox(x-.24,1.86,z-.23,.48,.09,.46,"4e5142");
+    worldBox(x-.15,1.95,z-.14,.30,.27,.28,"ecc876");
+    worldBox(x-.21,2.21,z-.20,.42,.10,.40,"535544");
+  }
+  for(const [x,z] of [[-10.7,3.1],[-12,0.3],[-11.8,-5.2],[-14.4,-6.0],[-17.6,-15.1],[-17,-10.8],[12.5,1.6],[13.6,-4.1],[16,-8],[14,-16],[8,-20],[12,-25],[-11,-18],[-8,-20],[-5,-22],[2,-27],[5,-28],[-14,10],[12.4,8.4],[17,5.8],[-19,-27],[19,-26]]){
+    const leaf=["486b3f","557746","5c7e45","4d6a3e"][Math.floor(rand(x|0,z|0,2)*4)];
+    tree(x,z,2.6+rand(x|0,z|0,1)*1.9,leaf);
+  }
+  for(let i=0;i<12;i++){
+    const x=-30+i*5.1,z=-38-rand(i,4)*5,w=5.6;
+    const base=3+rand(i,3)*4;
+    worldBox(x,0,z,w,base,7,"627660",3);
+    worldBox(x+.4,base,z+.55,w-1.1,2.8+rand(i,2)*3,4.6,"738675",3);
+  }
+  for(const [x,y,z,w,d] of [[-29,15,-33,10,4],[-16,12.4,-35,8,3],[1,16,-43,11,5],[19,14,-35,11,4],[25,18,-29,7,3]]){
+    worldBox(x,y,z,w,.35,d,"deebe4");
+    worldBox(x+w*.19,y+.31,z-.8,w*.55,.35,d+1.2,"eaf1e7");
+  }
+  for(let i=0;i<180;i++){
+    const x=-25+rand(i,14)*50,z=-32+rand(i,0,5)*50;
+    if(Math.abs(x)<2.05||blockedAt(x,z,.2))continue;
+    const col=rand(i,5)>.89?"d4c887":"718a4c";
+    worldBox(x,0,z,.065,.1+rand(i,7)*.13,.065,col);
+    if(rand(i,2)>.57)worldBox(x+.1,0,z+.12,.055,.12,.055,"627d48");
+  }
+}
+
+const vertexCode=[
+  "attribute vec3 aP; attribute vec3 aC; attribute vec2 aUV; attribute float aTile;",
+  "uniform vec3 uEye; uniform vec3 uRight; uniform vec3 uUp; uniform vec3 uForward;",
+  "uniform vec2 uScale; uniform float uNear;",
+  "varying vec3 vC; varying vec2 vUV; varying float vTile; varying float vZ;",
+  "void main(){ vec3 r=aP-uEye; float z=dot(r,uForward);",
+  "  gl_Position=vec4(dot(r,uRight)*uScale.x,dot(r,uUp)*uScale.y,((112.0+uNear)/(112.0-uNear))*z-224.0*uNear/(112.0-uNear),z);",
+  "  vC=aC; vUV=aUV; vTile=aTile; vZ=z; }"
+].join("\n");
+const fragmentCode=[
+  "precision mediump float;",
+  "uniform sampler2D uAtlas; uniform float uFog;",
+  "varying vec3 vC; varying vec2 vUV; varying float vTile; varying float vZ;",
+  "void main(){ vec2 px=floor(fract(vUV*0.9999)*16.0)+0.5;",
+  "  float detail=texture2D(uAtlas,vec2((floor(vTile+0.5)*16.0+px.x)/128.0,px.y/16.0)).r;",
+  "  vec3 lit=vC*(0.71+0.35*detail);",
+  "  float fog=smoothstep(20.0,74.0,vZ)*uFog;",
+  "  gl_FragColor=vec4(mix(lit,vec3(0.61,0.72,0.75),fog),1.0); }"
+].join("\n");
+
+function shader(type,code){
+  const s=gl.createShader(type);
+  gl.shaderSource(s,code);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  return s;
+}
+
+function texture(){
+  const data=new Uint8Array(128*16*4);
+  for(let t=0;t<8;t++)for(let y=0;y<16;y++)for(let x=0;x<16;x++){
+    const noise=rand(x+t*13,y,t);
+    let v=t===0?252:195+noise*58;
+    if(t===1&&noise<.17)v-=28;
+    if(t===2&&noise<.13)v-=38;
+    if(t===3&&(y===0||y===8||((x+(y>=8?5:0))%12===0)))v-=33;
+    if(t===4&&(y%4===0||noise<.10))v-=32;
+    if(t===5&&(y%4===0||((x+((y>>2)%2)*4)%8===0)))v-=37;
+    if(t===6&&noise<.25)v-=48;
+    const i=((t*16+x)+y*128)*4;
+    data.set([v,v,v,255],i);
+  }
+  const target=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,target);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,16,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+}
+
+let renderer=null;
+
+function setupRenderer(){
+  if(!gl)return false;
+  const p=gl.createProgram();
+  gl.attachShader(p,shader(gl.VERTEX_SHADER,vertexCode));
+  gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragmentCode));
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+  gl.useProgram(p);
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0,0,0,0);
+  texture();
+  buildWorld();
+  const scene=gl.createBuffer(), actors=gl.createBuffer(), prop=gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER,scene);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(terrainMesh),gl.STATIC_DRAW);
+  renderer={scene,actors,prop,count:terrainMesh.length/9,a:["aP","aC","aUV","aTile"].map(k=>gl.getAttribLocation(p,k)),
+    u:Object.fromEntries(["Eye","Right","Up","Forward","Scale","Near","Fog"].map(k=>[k,gl.getUniformLocation(p,"u"+k)]))};
+  terrainMesh.length=0;
+  return true;
+}
+
+function setView(eye,v,scale,near,fog){
+  const u=renderer.u;
+  gl.uniform3fv(u.Eye,eye);
+  gl.uniform3fv(u.Right,v.right);
+  gl.uniform3fv(u.Up,v.up);
+  gl.uniform3fv(u.Forward,v.forward);
+  gl.uniform2fv(u.Scale,scale);
+  gl.uniform1f(u.Near,near);
+  gl.uniform1f(u.Fog,fog);
+}
+
+function drawMesh(buffer,count,data=null){
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  if(data)gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
+  for(let i=0;i<4;i++){
+    gl.enableVertexAttribArray(renderer.a[i]);
+    gl.vertexAttribPointer(renderer.a[i],[3,3,2,1][i],gl.FLOAT,false,36,[0,12,24,32][i]);
+  }
+  gl.drawArrays(gl.TRIANGLES,0,count);
+}
+
+function blockedAt(x,z,pad=.26){
+  return obstacles.some(o=>o.y0<1.6&&o.y1>.30&&x>o.x0-pad&&x<o.x1+pad&&z>o.z0-pad&&z<o.z1+pad);
+}
+
+function hitBox(origin,dir,o,maxDistance){
+  let near=0,far=maxDistance;
+  const mins=[o.x0,o.y0,o.z0],maxs=[o.x1,o.y1,o.z1];
+  for(let i=0;i<3;i++){
+    if(Math.abs(dir[i])<1e-7){
+      if(origin[i]<mins[i]||origin[i]>maxs[i])return Infinity;
+    }else{
+      let t0=(mins[i]-origin[i])/dir[i],t1=(maxs[i]-origin[i])/dir[i];
+      if(t0>t1)[t0,t1]=[t1,t0];
+      near=Math.max(near,t0);far=Math.min(far,t1);
+      if(far<near)return Infinity;
+    }
+  }
+  return near;
+}
+
+function directions(){
+  const cy=Math.cos(player.yaw),sy=Math.sin(player.yaw);
+  const cp=Math.cos(player.pitch),sp=Math.sin(player.pitch);
+  return {right:[cy,0,sy],up:[-sy*sp,cp,cy*sp],forward:[sy*cp,sp,-cy*cp]};
+}
+
+function eye(){return [player.x,1.68,player.z];}
+
+function aim(){
+  const o=eye(),d=directions().forward;
+  const groundDist=d[1]<-0.0001?-o[1]/d[1]:Infinity;
+  const barrier=obstacles.reduce((min,b)=>Math.min(min,hitBox(o,d,b,Math.min(36,groundDist))),Infinity);
+  if(barrier<Infinity)return {kind:"blocked",label:"障碍物，指向旁边地面"};
+  if(groundDist===Infinity)return {kind:"air",label:"空中"};
+  const p={x:o[0]+d[0]*groundDist,z:o[2]+d[2]*groundDist};
+  if(groundDist>28||!inBounds(p))return {kind:"far",label:"落点太远"};
+  if(blockedAt(p.x,p.z))return {kind:"blocked",label:"落点受阻"};
+  const near=Object.values(landmarks).find(q=>length(p,q)<1.20);
+  return {kind:"ground",point:{...p,label:near?.label||"准星所指地面"},label:near?.label||"可达地面"};
+}
+
+function inBounds(p){return p.x>-16&&p.x<16&&p.z>-24&&p.z<19;}
+
+function canSeeSignal(npc){
+  if(length(npc,player)>26)return false;
+  const o=eye(),d=[npc.x-o[0],(npc.crouch?1.1:1.59)-o[1],npc.z-o[2]];
+  return obstacles.every(b=>hitBox(o,d,b,1)===Infinity);
+}
+
+function straight(a,b){
+  const steps=Math.max(1,Math.ceil(length(a,b)/.3));
+  for(let i=1;i<=steps;i++){
+    const t=i/steps,x=lerp(a.x,b.x,t),z=lerp(a.z,b.z,t);
+    if(blockedAt(x,z))return false;
+  }
+  return true;
+}
+
+function route(from,to){
+  if(!inBounds(to)||blockedAt(to.x,to.z))return null;
+  if(straight(from,to))return [to];
+  const unit=.75,sol=Math.round(from.x/unit),soz=Math.round(from.z/unit);
+  const ex=Math.round(to.x/unit),ez=Math.round(to.z/unit);
+  const key=(x,z)=>(z+40)*100+x+40;
+  const queue=[[sol,soz]],seen=new Map([[key(sol,soz),null]]);
+  let found=null;
+  for(let i=0;i<queue.length;i++){
+    const [x,z]=queue[i];
+    if(x===ex&&z===ez){found=[x,z];break;}
+    for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const a=x+dx,b=z+dz,id=key(a,b),p={x:a*unit,z:b*unit};
+      if(seen.has(id)||!inBounds(p)||blockedAt(p.x,p.z,.31))continue;
+      if(!straight({x:x*unit,z:z*unit},p))continue;
+      seen.set(id,[x,z]);queue.push([a,b]);
+    }
+  }
+  if(!found)return null;
+  const raw=[to];
+  for(let cell=found;cell;cell=seen.get(key(...cell)))raw.push({x:cell[0]*unit,z:cell[1]*unit});
+  raw.reverse();
+  const result=[];
+  for(let i=0,base=from;i<raw.length;){
+    let j=raw.length-1;
+    while(j>i&&!straight(base,raw[j]))j--;
+    if(!straight(base,raw[j]))return null;
+    base=raw[j];result.push(base);i=j+1;
+  }
+  return result;
+}
+
+const startPose={x:0,z:11.8,yaw:0,pitch:-.15,travelX:0,travelZ:-1};
+const player={...startPose};
+const bases=[[-2.2,4.3],[3.1,4.25],[-5.2,1.50],[5.1,1.7],[-5.7,6.8],[5.55,7.1],[-5.3,-2],[8,4.4]];
+const flagsEl=$("flags"),motionsEl=$("motions"),teamCount=$("team-count"),use=$("use");
+const keys=new Set();
+const focal=Math.tan(55*Math.PI/360);
+let squads=[],selected=0,held=-1,chosen=0,queued=null,wave=null;
+let marker=null,drag=null,wheelDraft=null,lastFrame=0,lastPaint=0,aimCache="";
+let navTick=0,visibleLabels=[];
+
+function heldFlag(){return held<0?white:flags[held];}
+
+function miniFlag(flag){
+  return '<span aria-hidden="true" class="mini-flag" style="--cloth:'+flag.color+';--mark:'+flag.ink+'">'+flag.symbol+'</span>';
+}
+
+function say(text,error=false){
+  $("event").textContent=text;
+  $("event").dataset.error=String(error);
+}
+
+function ui(){
+  const team=selected<0?"未选部队":names[selected]+(squads.length===1?" · 默认":"");
+  const flag=heldFlag(),order=motions[chosen];
+  $("recipient").textContent=team;
+  $("hud-team").querySelector("b").textContent=selected<0?"未选部队":names[selected];
+  $("hud-flag").querySelector("b").textContent=flag.name+(held<0?" · "+order.name:"");
+  flagsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.flag)===held)));
+  motionsEl.querySelectorAll("button").forEach(b=>{
+    b.disabled=held>=0;
+    b.setAttribute("aria-pressed",String(Number(b.dataset.motion)===chosen));
+  });
+  use.textContent=held>=0?"举"+flag.name+"选"+names[held]:order.id==="follow"?"朝空中挥白旗":"挥白旗 · "+order.name;
+  use.disabled=Boolean(queued)||!renderer;
+  $("instruction").textContent=held>=0?"举队旗只选队。":selected<0?"先举队旗选队。":order.id==="follow"?"以你为跟随目标。":"准星定位后发令。";
+  $("squad-state").innerHTML=squads.map(p=>'<li style="--team:'+p.flag.color+'" aria-current="'+(p.index===selected)+'"><strong>'+p.name+'</strong>'+p.summary+'</li>').join("");
+  visibleLabels.forEach((label,i)=>{
+    const team=squads[i];
+    label.innerHTML="<span>"+team.name+"</span> · "+team.summary;
+    label.classList.toggle("selected",selected===i);
+  });
+}
+
+function positions(center,count,spacing,yaw=0){
+  const cols=Math.ceil(Math.sqrt(count)),rows=Math.ceil(count/cols);
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  return Array.from({length:count},(_,i)=>{
+    const x=(i%cols-(cols-1)/2)*spacing,z=(Math.floor(i/cols)-(rows-1)/2)*spacing;
+    return {x:center.x+x*c-z*s,z:center.z+x*s+z*c};
+  });
+}
+
+function reset(){
+  Object.assign(player,startPose);
+  const count=Number(teamCount.value),size=count===1?4:6;
+  held=-1;chosen=0;selected=count===1?0:-1;
+  queued=null;wave=null;marker=null;navTick=0;aimCache="";
+  closeWheel(false);
+  squads=Array.from({length:count},(_,index)=>{
+    const [x,z]=count===1?[-.9,4.25]:bases[index];
+    return {index,name:names[index],flag:flags[index],order:null,summary:"待命",following:false,
+      members:positions({x,z},size,.74).map((p,i)=>({...p,x:p.x+(i<Math.ceil(Math.sqrt(size))?-.20:.20),yaw:Math.PI,path:[],walk:0,crouch:false,ready:false}))};
+  });
+  flagsEl.innerHTML='<button class="flag-btn" data-flag="-1" type="button" aria-label="拿白色通令旗">'+miniFlag(white)+"通令</button>"+
+    (count===1?"":flags.slice(0,count).map((f,i)=>'<button class="flag-btn" data-flag="'+i+'" type="button" aria-label="拿'+f.name+' · '+names[i]+'">'+miniFlag(f)+names[i]+"</button>").join(""));
+  $("world-labels").innerHTML=squads.map(s=>'<div class="unit-label" style="--team:'+s.flag.color+'"></div>').join("");
+  visibleLabels=[...$("world-labels").children];
+  $("flag-count").textContent=count===1?"1 面白旗":(count+1)+" 面 · 1 面白旗 + "+count+" 面队旗";
+  $("headcount").textContent=count+" 队 · "+count*size+" 名 NPC";
+  say(count===1?"试试「坚守」：看向村口，再挥白旗。":"换到蓝盾旗并举旗选一队，再换白旗。");
+  ui();
+}
+
+function lookAt(where){
+  if(where==="air"){player.pitch=.115;return;}
+  const p=landmarks[where];
+  if(!p)return;
+  const dx=p.x-player.x,dz=p.z-player.z;
+  player.yaw=Math.atan2(dx,-dz);
+  player.pitch=Math.atan2(-1.68,Math.hypot(dx,dz));
+}
+
+function movePlayer(dx,dz){
+  const x=player.x,z=player.z,nx=x+dx,nz=z+dz;
+  if(inBounds({x:nx,z:player.z})&&!blockedAt(nx,player.z,.35))player.x=nx;
+  if(inBounds({x:player.x,z:nz})&&!blockedAt(player.x,nz,.35))player.z=nz;
+  const moved=Math.hypot(player.x-x,player.z-z);
+  if(moved>.0001){
+    player.travelX=(player.x-x)/moved;
+    player.travelZ=(player.z-z)/moved;
+  }
+}
+
+function stepPlayer(){
+  const d=directions().forward;
+  for(let i=0;i<5;i++)movePlayer(d[0]*.27,d[2]*.27);
+}
+
+function changeFlag(index){
+  if(queued)return;
+  if(index!==held)wave=null;
+  held=index;
+  closeWheel(false);
+  ui();
+}
+
+function orderTrajectories(squad,p,id){
+  const spacing=id==="rally" ? .51 : .68;
+  const heading=id==="follow" ? Math.atan2(player.travelX,-player.travelZ) : 0;
+  const slots=positions(p,squad.members.length,spacing,heading);
+  const paths=squad.members.map((npc,i)=>route(npc,slots[i]));
+  return paths.some(p=>!p)?null:paths;
+}
+
+function followDestination(squad){
+  const side=squad.index%3-1;
+  return {
+    x:player.x-player.travelX*2.1-player.travelZ*side*.85,
+    z:player.z-player.travelZ*2.1+player.travelX*side*.85
+  };
+}
+
+function applyPaths(squad,paths,target){
+  squad.members.forEach((npc,i)=>{
+    npc.path=paths[i];
+    npc.crouch=false;npc.ready=false;
+  });
+  squad.target=target;
+}
+
+function useFlag(fromButton=false){
+  if(!renderer||queued)return;
+  const order=motions[chosen],needsAir=held>=0||order.id==="follow";
+  if(fromButton&&needsAir)lookAt("air");
+  const target=aim();
+  if(needsAir&&target.kind!=="air"){
+    say("请抬高准星，朝空中举旗。",true);return;
+  }
+  if(held>=0){
+    const index=held,flag=heldFlag();
+    wave={flag,angle:0,start:performance.now()};
+    queued={until:performance.now()+(reduce?45:380),commit:()=>{
+      selected=index;
+      say("已选 "+names[index]+"。各队行动照旧，换白旗发令。");
+    }};
+    say("已举 "+flag.name);
+    ui();return;
+  }
+  if(selected<0){say("多队时先举一面队旗，再挥白旗。",true);return;}
+  if(!needsAir&&target.kind!=="ground"){say("未发令 · "+target.label+"。",true);return;}
+  const squad=squads[selected];
+  const point=needsAir?followDestination(squad):target.point;
+  const angle=-chosen*Math.PI/4;
+  wave={flag:white,angle:angle<=-Math.PI?angle+2*Math.PI:angle,start:performance.now()};
+  queued={until:performance.now()+(reduce?45:430),commit:()=>{
+    if(!squad.members.some(canSeeSignal)){
+      say("未接旗 · "+squad.name+"太远或被障碍挡住，原军令继续。",true);return;
+    }
+    const paths=orderTrajectories(squad,point,order.id);
+    if(!paths){
+      say("未接旗 · 找不到足够的落脚点，原军令继续。",true);return;
+    }
+    squad.order=order;
+    squad.summary=order.name+" · 执行中";
+    squad.following=order.id==="follow";
+    squad.settled=false;
+    applyPaths(squad,paths,point);
+    if(!needsAir)marker={...point,color:squad.flag.color};else marker=null;
+    say("已接旗 · "+squad.name+"收到「"+order.name+"」"+(needsAir?"，移动后可观察跟随。":" → "+point.label+"。"));
+  }};
+  say("已挥白旗 · "+squad.name+"「"+order.name+"」");
+  ui();
+}
+
+function update(now,dt){
+  if(queued&&now>=queued.until){
+    const command=queued;
+    queued=null;
+    command.commit();
+    ui();
+  }
+
+  if(!wheelDraft){
+    const forward=Number(keys.has("w")||keys.has("arrowup"))-Number(keys.has("s")||keys.has("arrowdown"));
+    const strafe=Number(keys.has("d")||keys.has("arrowright"))-Number(keys.has("a")||keys.has("arrowleft"));
+    if(forward||strafe){
+      const pace=3.4*dt/(forward&&strafe?Math.SQRT2:1),s=Math.sin(player.yaw),c=Math.cos(player.yaw);
+      movePlayer((s*forward+c*strafe)*pace,(-c*forward+s*strafe)*pace);
+    }
+  }
+  const updateFollow=now>navTick;
+  if(updateFollow)navTick=now+440;
+  let dirty=false;
+  for(const squad of squads){
+    if(squad.following&&updateFollow){
+      const target=followDestination(squad);
+      if(length(target,squad.target)>1.12){
+        const paths=orderTrajectories(squad,target,"follow");
+        if(paths)applyPaths(squad,paths,target);
+      }
+    }
+    for(const npc of squad.members){
+      const next=npc.path[0];
+      if(!next)continue;
+      const d=length(npc,next);
+      const speed=(reduce?26:squad.order?.id==="attack"?4.75:3.8)*dt;
+      if(d<=speed||d<.03){
+        npc.x=next.x;npc.z=next.z;npc.path.shift();
+      }else{
+        const dx=next.x-npc.x,dz=next.z-npc.z,targetYaw=Math.atan2(dx,-dz);
+        npc.x+=dx/d*speed;npc.z+=dz/d*speed;
+        const turn=Math.atan2(Math.sin(targetYaw-npc.yaw),Math.cos(targetYaw-npc.yaw));
+        npc.yaw+=turn*Math.min(1,dt*11);
+      }
+      npc.walk+=speed*5.9;
+    }
+    if(squad.order&&!squad.settled&&squad.members.every(npc=>!npc.path.length)){
+      squad.settled=true;
+      squad.summary=squad.order.done;
+      for(const npc of squad.members){
+        npc.crouch=squad.order.id==="hide";
+        npc.ready=squad.order.id==="attack";
+      }
+      if(squad.index===selected&&!queued)say(squad.name+" · "+squad.order.done+(squad.following?"。现在走动，队伍会跟上。":"。"));
+      dirty=true;
+    }
+  }
+  if(dirty)ui();
+}
+
+function npcMesh(mesh,npc,team,time){
+  const c=Math.cos(npc.yaw),s=Math.sin(npc.yaw);
+  const tr=([x,y,z])=>[npc.x+x*c-z*s,y,npc.z+x*s+z*c];
+  const part=(x,y,z,w,h,d,col,tile=0)=>box(mesh,x,y,z,w,h,d,col,tile,tr);
+  const moving=Boolean(npc.path.length),stride=moving?Math.sin(npc.walk)*.16:0;
+  const crouch=npc.crouch;
+  const bodyY=crouch ? .37 : .64, headY=crouch ? .91 : 1.23;
+  const cloth=rgb(team.flag.color);
+  const shadow=rgb("344b37");
+  const x=npc.x,z=npc.z,y=.011;
+  quad(mesh,[x-.33,y,z-.22],[x+.33,y,z-.22],[x+.33,y,z+.22],[x-.33,y,z+.22],shadow,0);
+  for(const i of [-1,1]){
+    const dx=i===-1?-.23:.02, offset=stride*i;
+    part(dx,.09,-.12+offset,.20,crouch ? .32 : .58,.22,"534b42",4);
+    part(dx-.015,0,-.19+offset,.23,.13,.32,"3d4237",0);
+    const ready=npc.ready?-.18-.06*Math.sin(time*.007):0;
+    part(i===-1?-.42:.27,bodyY+.06,offset*.5+ready,.155,.47,.23,shade(cloth,.78),4);
+    part(i===-1?-.42:.27,bodyY+.015,offset*.5+ready,.155,.14,.23,"ccab84",0);
+  }
+  part(-.27,bodyY,-.175,.54,.59,.35,cloth,4);
+  part(-.267,bodyY+.12,-.185,.534,.065,.37,"615844");
+  part(-.22,bodyY+.32,-.185,.44,.18,.38,shade(cloth,1.04));
+  part(-.235,headY,-.222,.47,.43,.44,"d4b48b");
+  part(-.25,headY+.28,-.25,.50,.18,.50,shade(cloth,.7),3);
+  part(-.253,headY+.236,-.255,.506,.060,.512,"6b6752");
+  for(const x of [-.144,.077])part(x,headY+.169,-.228,.066,.035,.013,"45413b");
+  if(npc.ready){
+    part(.34,bodyY+.20,-.59,.057,.073,.54,"ced0ba");
+    part(.276,bodyY+.18,-.25,.19,.108,.058,"ac8959");
+  }
+}
+
+function heldMesh(time,aspect){
+  const mesh=[];
+  const alive=wave&&time-wave.start<790;
+  if(!alive)wave=null;
+  const p=alive?clamp((time-wave.start)/790,0,1):0;
+  const swing=alive?Math.sin(p*Math.PI):0;
+  const walk=Math.sin(time*.009)*(keys.size ? .014 : .005);
+  const yaw=-.20+(.20+(alive?wave.angle:0))*swing;
+  const cz=.71,cx=Math.min(.34,cz*aspect*focal-.328)-.075*swing;
+  const cy=-.288+.144*swing+walk;
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  const pose=([x,y,z])=>[cx+x*c-y*s,cy+x*s+y*c,cz+z];
+  const part=(x,y,z,w,h,d,col,tile=0)=>box(mesh,x,y,z,w,h,d,col,tile,pose);
+  const flag=alive?wave.flag:heldFlag();
+  part(-.015,-.23,-.012,.030,.620,.040,"8b6946",4);
+  part(-.026,.374,-.016,.052,.045,.049,"c9aa67");
+  part(-.012,.353,-.006,.029,.037,.027,"dcc386");
+  part(.017,.132,-.018,.184,.241,.018,flag.color,4);
+  part(.201,.132,-.018,.053,.205,.018,flag.color,4);
+  part(.018,.341,-.020,.234,.033,.022,shade(rgb(flag.color),.91));
+  part(.020,.132,-.020,.181,.021,.022,shade(rgb(flag.color),.83));
+  for(let j=0;j<flag.pixels.length;j++)for(let i=0;i<flag.pixels[j].length;i++){
+    if(flag.pixels[j][i]==="1")part(.063+i*.024,.300-j*.027,-.021,.024,.027,.003,flag.ink);
+  }
+  part(.001,-.225,-.002,.125,.17,.115,"716d52",4);
+  part(-.032,-.062,-.042,.105,.11,.092,"c4a27d");
+  part(-.041,-.019,-.039,.023,.045,.077,"d0ad86");
+  part(.013,-.139,-.006,.091,.045,.097,"898268",3);
+  return mesh;
+}
+
+function resize(){
+  const rect=canvas.getBoundingClientRect(),density=Math.min(devicePixelRatio||1,1.45);
+  const width=Math.min(1200,Math.max(2,Math.round(rect.width*density)));
+  const height=Math.max(2,Math.round(rect.height*width/Math.max(1,rect.width)));
+  if(canvas.width!==width||canvas.height!==height){
+    canvas.width=width;canvas.height=height;
+    gl.viewport(0,0,width,height);
+  }
+  return width/height;
+}
+
+function project(p,origin,basis,scale){
+  const r=[p[0]-origin[0],p[1]-origin[1],p[2]-origin[2]];
+  const dot=v=>v[0]*r[0]+v[1]*r[1]+v[2]*r[2];
+  const depth=dot(basis.forward);
+  if(depth<.25)return null;
+  return {x:50+50*dot(basis.right)*scale[0]/depth,y:50-50*dot(basis.up)*scale[1]/depth,depth};
+}
+
+function labels(origin,basis,scale){
+  squads.forEach((s,i)=>{
+    const n=s.members.length, x=s.members.reduce((a,p)=>a+p.x,0)/n,z=s.members.reduce((a,p)=>a+p.z,0)/n;
+    const label=visibleLabels[i],y=s.members.every(p=>p.crouch)?1.46:1.98;
+    const q=project([x,y,z],origin,basis,scale);
+    let show=q&&q.x>6&&q.x<94&&q.y>8&&q.y<91;
+    if(show){
+      const ray=[x-origin[0],y-origin[1],z-origin[2]];
+      show=!obstacles.some(o=>hitBox(origin,ray,o,1)!==Infinity);
+    }
+    label.hidden=!show;
+    if(show){
+      label.style.left=q.x+"%";
+      label.style.top=q.y+"%";
+    }
+  });
+}
+
+function paint(time){
+  const aspect=resize(),origin=eye(),basis=directions(),scale=[1/(focal*aspect),1/focal];
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  setView(origin,basis,scale,.09,1);
+  drawMesh(renderer.scene,renderer.count);
+  const mesh=[];
+  if(marker)floorMark(mesh,marker,.54,marker.color);
+  const target=aim();
+  if(target.kind==="ground")floorMark(mesh,target.point,.15,"e3e4ad");
+  for(const squad of squads){
+    for(const npc of squad.members){
+      const p=project([npc.x,.95,npc.z],origin,basis,scale);
+      if(p&&p.x>-20&&p.x<120&&p.y>-20&&p.y<130)npcMesh(mesh,npc,squad,time);
+    }
+  }
+  drawMesh(renderer.actors,mesh.length/9,mesh);
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+  setView([0,0,0],{right:[1,0,0],up:[0,1,0],forward:[0,0,1]},scale,.035,0);
+  const hand=heldMesh(time,aspect);
+  drawMesh(renderer.prop,hand.length/9,hand);
+  labels(origin,basis,scale);
+  if(aimCache!==target.label){
+    aimCache=target.label;
+    $("aim-line").textContent="准星 · "+target.label;
+    $("crosshair").classList.toggle("valid",target.kind==="ground");
+  }
+}
+
+function loop(now){
+  const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0;
+  lastFrame=now;
+  update(now,dt);
+  if(now-lastPaint>=22){
+    paint(now);
+    lastPaint=now;
+  }
+  requestAnimationFrame(loop);
+}
+
+function drawWheel(){
+  $("wheel").querySelectorAll("[data-wheel]").forEach(b=>b.classList.toggle("current",Number(b.dataset.wheel)===wheelDraft.index));
+}
+
+function openWheel(){
+  if(held>=0||wheelDraft||queued)return;
+  wheelDraft={x:0,y:0,index:chosen};
+  $("wheel").hidden=false;
+  drawWheel();
+}
+
+function closeWheel(commit){
+  if(!wheelDraft)return;
+  if(commit)chosen=wheelDraft.index;
+  wheelDraft=null;
+  $("wheel").hidden=true;
+  if(commit)ui();
+}
+
+function useWheel(dx,dy){
+  wheelDraft.x=clamp(wheelDraft.x+dx,-88,88);
+  wheelDraft.y=clamp(wheelDraft.y+dy,-88,88);
+  if(Math.hypot(wheelDraft.x,wheelDraft.y)<9)return;
+  const index=(Math.round(Math.atan2(wheelDraft.x,-wheelDraft.y)/(Math.PI/4))+8)%8;
+  if(index<motions.length&&index!==wheelDraft.index){wheelDraft.index=index;drawWheel();}
+}
+
+motionsEl.innerHTML=motions.map((m,i)=>'<button class="motion" type="button" data-motion="'+i+'"><b>'+m.arrow+'</b>'+m.name+"</button>").join("");
+$("order-table").innerHTML=motions.map(m=>"<tr><td>"+m.arrow+" "+m.name+"</td><td>"+m.aim+"</td><td>"+m.note+"</td></tr>").join("");
+$("wheel").innerHTML+=motions.map((m,i)=>{
+  const a=i*Math.PI/4;
+  return '<div data-wheel="'+i+'" style="left:'+(50+37*Math.sin(a))+'%;top:'+(50-37*Math.cos(a))+'%"><b>'+m.arrow+"</b> "+m.name+"</div>";
+}).join("");
+
+flagsEl.addEventListener("click",event=>{
+  const b=event.target.closest("[data-flag]");
+  if(b)changeFlag(Number(b.dataset.flag));
+});
+motionsEl.addEventListener("click",event=>{
+  const b=event.target.closest("[data-motion]");
+  if(!b||held>=0||queued)return;
+  chosen=Number(b.dataset.motion);ui();
+});
+document.querySelectorAll("[data-aim]").forEach(b=>b.addEventListener("click",()=>lookAt(b.dataset.aim)));
+teamCount.addEventListener("change",reset);
+$("reset").addEventListener("click",reset);
+$("step").addEventListener("click",stepPlayer);
+$("turn").addEventListener("click",()=>{player.yaw+=Math.PI;player.pitch=-.24;});
+use.addEventListener("click",()=>useFlag(true));
+canvas.addEventListener("contextmenu",event=>{event.preventDefault();useFlag();});
+canvas.addEventListener("pointerdown",event=>{
+  if(event.button!==0)return;
+  canvas.focus({preventScroll:true});
+  canvas.setPointerCapture(event.pointerId);
+  drag={id:event.pointerId,x:event.clientX,y:event.clientY};
+});
+window.addEventListener("pointermove",event=>{
+  if(wheelDraft){useWheel(event.movementX,event.movementY);return;}
+  if(drag?.id!==event.pointerId)return;
+  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+  player.yaw+=dx*.005;
+  player.pitch=clamp(player.pitch-dy*.0047,-1.46,1.30);
+  drag.x=event.clientX;
+  drag.y=event.clientY;
+});
+for(const type of ["pointerup","pointercancel"])window.addEventListener(type,event=>{if(drag?.id===event.pointerId)drag=null;});
+window.addEventListener("keydown",event=>{
+  if(!renderer||event.ctrlKey||event.altKey||event.metaKey||event.target instanceof HTMLSelectElement)return;
+  const key=event.key.toLowerCase();
+  if(!["v","g","e","w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(key))return;
+  event.preventDefault();keys.add(key);
+  if(event.repeat)return;
+  if(key==="e")useFlag();
+  if(key==="v")openWheel();
+});
+window.addEventListener("keyup",event=>{
+  const key=event.key.toLowerCase();
+  keys.delete(key);
+  if(key==="v")closeWheel(true);
+});
+window.addEventListener("blur",()=>{keys.clear();closeWheel(false);drag=null;});
+window.addEventListener("wheel",event=>{
+  if(!keys.has("g")||squads.length===1)return;
+  event.preventDefault();
+  if(event.deltaY===0)return;
+  const slots=squads.length+1,slot=held+1;
+  changeFlag((slot+Math.sign(event.deltaY)+slots)%slots-1);
+},{passive:false});
+
+try{
+  const ok=setupRenderer();
+  reset();
+  $("fallback").hidden=ok;
+  if(ok)requestAnimationFrame(loop);
+}catch(error){
+  console.error(error);
+  $("fallback").hidden=false;
+  use.disabled=true;
+  reset();
+}
+</script>
+</body>
+</html>

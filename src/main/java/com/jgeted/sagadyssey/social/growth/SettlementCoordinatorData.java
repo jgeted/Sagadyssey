@@ -4,7 +4,9 @@ import com.jgeted.sagadyssey.core.MinecraftApi;
 import net.minecraft.core.UUIDUtil;
 
 import com.jgeted.sagadyssey.core.structure.NaturalFarmRules;
+import com.jgeted.sagadyssey.core.structure.AtlasSettlementLayout;
 import com.jgeted.sagadyssey.core.structure.NaturalVillageBuilding;
+import com.jgeted.sagadyssey.core.structure.DartmoorLayout;
 import com.jgeted.sagadyssey.core.structure.NaturalVillageLayout;
 import com.jgeted.sagadyssey.core.structure.NaturalVillageLifeData;
 import com.jgeted.sagadyssey.npc.brain.execution.NpcBrainRuntime;
@@ -140,6 +142,26 @@ public final class SettlementCoordinatorData extends NbtSavedData {
             task.putString("HouseStage", job.equals("HOUSE") ? "BUILD" : job);
             row.getCompoundOrEmpty("Jobs").put(job, task);
         }
+        if (DartmoorLayout.matches(village)) {
+            // Old first-house tasks address a founding bed deficit. A's
+            // original three residents already have verified beds.
+            for (String kind : row.getCompoundOrEmpty("Jobs").keySet()) {
+                var pending=job(row,kind);
+                pending.putString("State","NOT_NEEDED");
+                pending.putString("Reason","A 原住户已有住房；新房由真实迁入需求触发");
+            }
+        }
+        if (DartmoorLayout.matches(village)) {
+            var task=new CompoundTag();
+            String id=key+":private-overflow";
+            task.put("Village",row.getCompoundOrEmpty("Village").copy());
+            task.putString("Kind","OVERFLOW");
+            task.putString("State","WAITING");
+            task.putString("Id",id);
+            task.putString("ProjectKey",id);
+            task.putLong("Created",now);
+            row.getCompoundOrEmpty("Jobs").put("OVERFLOW",task);
+        }
         job(row, "BED").putString("DependsOn", "PLANKS");
         job(row, "TEMP_BED").putString("DependsOn", "BED");
         job(row, "RELOCATE").putString("DependsOn", "TEMP_BED,HOUSE:56");
@@ -172,9 +194,10 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         var resolver = new RightsService(rights);
         int count = 0;
         long now = server.overworld().getGameTime();
+        var fingerprint = item(type);
         for (int slot = 0; slot < box.getContainerSize(); slot++) {
             var stack = box.getItem(slot);
-            if (stack.is(type) && resolver.can(owner, AssetRight.TRANSFER, id, slot, item(type), now)
+            if (fingerprint.matches(stack) && resolver.can(owner, AssetRight.TRANSFER, id, slot, fingerprint, now)
                     .status() == RightsVerdict.Status.ALLOW) count += stack.getCount();
         }
         // 这里没有同用途播种预留的证明，不能把运输承诺和留种保护误作重叠。
@@ -186,8 +209,9 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         if(SettlementDevelopmentLayout.supports(building(row))) { int extra=SettlementDevelopmentData.materialDeficit(server,building(row)); if(extra>0)return extra; }
         if (houseMaterial(row) != Items.COBBLESTONE) return 0;
         var village = building(row);
+        if (DartmoorLayout.matches(building(row))) return 0;
         int placed = Math.min(55, job(row, "HOUSE").getIntOr("Placed", 0));
-        int carried = job(row, "HOUSE").getBooleanOr("MaterialCarried", false) && placed < 55 ? 1 : 0;
+        int carried = placed < 55 ? SettlementGrowthData.heldMaterials(job(row, "HOUSE")) : 0;
         int donation = job(row, "STONE").getBooleanOr("Cargo", false) ? job(row, "STONE").getIntOr("Quantity", 0) : 0;
         return SettlementPolicy.materialDeficit(55, placed, SettlementMaterials.available(server,village,1)
                 + SettlementMaterials.available(server,village,3) + SettlementMaterials.available(server,village,2), carried + donation);
@@ -205,8 +229,9 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         var growth = SettlementGrowthData.get(server);
         if (!growth.authority(server, village)) { row.putString("Reason", "NO_AUTHORITY"); return; }
         var house = job(row, "HOUSE");
+        boolean dartmoor=DartmoorLayout.matches(village);
         // 未领料、未施工才可采用已有合法木板的有限替代蓝图，不拆换旧半成品。
-        if (!house.contains("WallMaterial") && house.getIntOr("Placed", 0) == 0 && !house.getBooleanOr("MaterialCarried", false)) {
+        if (!dartmoor && !house.contains("WallMaterial") && house.getIntOr("Placed", 0) == 0 && !house.getBooleanOr("MaterialCarried", false)) {
             int planks = available(server, village, 1, Items.OAK_PLANKS) + available(server, village, 3, Items.OAK_PLANKS);
             int parts = (done(row, "BED") ? 0 : 3) + (done(row, "DOOR") ? 0 : 6);
             if (planks >= 55 + parts) {
@@ -236,12 +261,13 @@ public final class SettlementCoordinatorData extends NbtSavedData {
             if (now - row.getLongOr("LowFoodSince", 0L) >= 24000) row.putBoolean("ExpandFields", true);
         } else row.remove("LowFoodSince");
         row.putLong("Observed", now);
+        if (dartmoor) {setDirty(); return;}
         var owner = SubjectRef.household(NaturalVillageLifeData.home(village));
         var flows = SupplyFlowData.get(server);
         int remaining = Math.max(0, 55 - Math.min(55, job(row, "HOUSE").getIntOr("Placed", 0))
                 - available(server, village, 3, houseMaterial(row))
                 - (job(row, "STONE").getBooleanOr("Cargo", false) ? job(row, "STONE").getIntOr("Quantity", 0) : 0)
-                - (job(row, "HOUSE").getBooleanOr("MaterialCarried", false) ? 1 : 0));
+                - (job(row, "HOUSE").getIntOr("Placed", 0) < 55 ? SettlementGrowthData.heldMaterials(job(row, "HOUSE")) : 0));
         updateMaterialPolicy(server, village, "growth-stone:", Items.COBBLESTONE,
                 0, now); // Functional masonry is supplied locally; retain existing committed routes, stop new concrete-only requests.
         if (houseMaterial(row) == Items.OAK_PLANKS) updateMaterialPolicy(server, village,
@@ -306,6 +332,8 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         var row = data == null ? null : data.resident(npc.getCharacterId());
         if (row == null) return true;
         if (npc.getProfession() == NpcProfession.FARMER) return row.getBooleanOr("Harvest", false);
+        if (DartmoorLayout.matches(building(row))) return npc.getProfession()==NpcProfession.WORKER
+                && SettlementDevelopmentData.residentVillage(MinecraftApi.server(npc),npc.getCharacterId())!=null;
         return npc.getProfession() == NpcProfession.WORKER
                 && (!done(row, "LOGS") || data.stoneDeficit(MinecraftApi.server(npc), row) > 0);
     }
@@ -323,6 +351,8 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         // Admitted households use the same physical obstacle planner as founders.
         // This is routing only; work sites and item rights retain separate checks.
         if(SettlementDevelopmentData.residentVillage(MinecraftApi.server(npc),npc.getCharacterId())!=null)return true;
+        var atlasVillage=NaturalFarmRules.forResident(npc);
+        if(atlasVillage!=null&&AtlasSettlementLayout.forBuilding(atlasVillage)!=null)return true;
         var data = existing(MinecraftApi.server(npc));
         var row = data == null ? null : data.resident(npc.getCharacterId());
         if (row == null) return false;
@@ -348,8 +378,12 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         var row = resident(npc.getCharacterId());
         if (row == null || row.getBooleanOr("Review", false)) return Optional.empty();
         var work = FieldworkData.get(MinecraftApi.server(npc));
+        var overflow=job(row,"OVERFLOW");
+        boolean canExpand=DartmoorLayout.matches(building(row))&&overflow.getBooleanOr("Requested",false)
+                && !done(row,"OVERFLOW") && !overflow.getBooleanOr("Review",false)
+                && now>=overflow.getLongOr("RetryAt",0L) && DartmoorStorage.feasible(npc,row,overflow);
         // 原携货先沿旧交付计划安置；不能被新项目抢走。
-        if (FieldworkDepositTaskExecutor.hasDeliverableCargo(npc, work) && work.deliveryRetryAt(npc.getUUID()) <= now) return Optional.of(
+        if (!canExpand && FieldworkDepositTaskExecutor.hasDeliverableCargo(npc, work) && work.deliveryRetryAt(npc.getUUID()) <= now) return Optional.of(
                 FieldworkPlanFactory.deposit(npc.getUUID(), now));
         if (!SettlementGrowthData.get(MinecraftApi.server(npc)).eligible(npc, row)) return Optional.empty();
         if (npc.getProfession() == NpcProfession.FARMER && row.getBooleanOr("Harvest", false)) return Optional.empty();
@@ -388,7 +422,7 @@ public final class SettlementCoordinatorData extends NbtSavedData {
     }
 
     private boolean feasible(NpcBase npc, CompoundTag row, CompoundTag task) {
-        if (task.getStringOr("State", "").equals("DONE")) return false;
+        if (List.of("DONE","NOT_NEEDED").contains(task.getStringOr("State", ""))) return false;
         if (task.getBooleanOr("Cargo", false) || task.getBooleanOr("MaterialCarried", false)) return true;
         var server = MinecraftApi.server(npc);
         var village = building(row);
@@ -410,6 +444,7 @@ public final class SettlementCoordinatorData extends NbtSavedData {
                 yield index >= 57 || index < 55 && (houseMaterial(row)==Items.COBBLESTONE?SettlementMaterials.available(server,village,3):available(server,village,3,houseMaterial(row))) > 0
                         || index == 55 && done(row, "DOOR") || index == 56 && done(row, "RELOCATE");
             }
+            case "OVERFLOW" -> DartmoorStorage.feasible(npc,row,task);
             case "RELOCATE" -> done(row, "TEMP_BED") && job(row, "HOUSE").getIntOr("Placed", 0) >= 56;
             case "SURVEY" -> npc.getProfession() == NpcProfession.WORKER && done(row, "LOGS")
                     && (stoneDeficit(server,row)>0||SettlementResourceStock.applies(npc)&&SettlementResourceStock.needsAny(npc)) && SettlementResourceSurvey.needsSurvey(npc,row);
@@ -443,6 +478,7 @@ public final class SettlementCoordinatorData extends NbtSavedData {
                 result = growth.build(npc, task);
                 if (task.getStringOr("HouseStage", "").equals("DONE")) complete(task, now);
             }
+            case "OVERFLOW" -> result = DartmoorStorage.work(npc,row,task,now);
             case "RELOCATE" -> result = SettlementBedRelocation.work(npc, row, task, now);
             case "SURVEY" -> result = SettlementResourceSurvey.work(npc, row, task, now);
             default -> result = "YIELD";
@@ -483,6 +519,9 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         if (row == null) return;
         var task = job(row, kind);
         if (!task.read("Plan", UUIDUtil.CODEC).isPresent() || !task.read("Plan", UUIDUtil.CODEC).orElseThrow().equals(plan) || done(row, kind)) return;
+        if (kind.equals("OVERFLOW")&&!task.getBooleanOr("MaterialCarried",false)&&task.getCompoundOrEmpty("Craft").isEmpty()) {
+            task.remove("Person"); task.remove("Body"); task.remove("Plan");
+        }
         task.putString("State", "WAITING");
         task.putLong("LastYield", now);
         setDirty();
@@ -509,7 +548,7 @@ public final class SettlementCoordinatorData extends NbtSavedData {
             else if (type != Items.OAK_LOG) quantity = Math.min(quantity,
                     Math.max(0, 55 - Math.min(55, job(row, "HOUSE").getIntOr("Placed", 0))
                             - (houseMaterial(row)==Items.COBBLESTONE?SettlementMaterials.available(MinecraftApi.server(npc),village,3):available(MinecraftApi.server(npc),village,3,type))
-                            - (job(row, "HOUSE").getBooleanOr("MaterialCarried", false) ? 1 : 0)));
+                            - SettlementGrowthData.heldMaterials(job(row, "HOUSE"))));
             if (quantity == 0) return "YIELD";
             UUID source = NaturalVillageEconomyData.storeId(village, sourceIndex);
             UUID transaction = ContainerIds.named(task.getStringOr("Id", "") + ":pickup:" + task.getIntOr("Cycle", 0));
@@ -553,7 +592,8 @@ public final class SettlementCoordinatorData extends NbtSavedData {
         for (var row : data.sites.values()) {
             if (building(row).dimension().equals(level.dimension().identifier().toString())
                     && (SettlementResourceSurvey.inParcel(row, position)
-                    || SettlementResourceSurvey.exitClearanceCell(building(row), position))) {
+                    || SettlementResourceSurvey.exitClearanceCell(building(row), position)
+                    || DartmoorLayout.matches(building(row)) && NaturalVillageLayout.at(building(row),DartmoorLayout.OVERFLOW).equals(position))) {
                 row.getCompoundOrEmpty("ProtectedEdits").putLong(Long.toString(position.asLong()), level.getGameTime());
                 data.setDirty();
             }

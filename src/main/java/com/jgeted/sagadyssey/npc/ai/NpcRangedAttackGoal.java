@@ -13,6 +13,8 @@ import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.EnumSet;
 
@@ -131,7 +133,21 @@ public class NpcRangedAttackGoal extends Goal {
         }
 
         npc.getLookControl().setLookAt(target, 45.0F, 45.0F);
+        tickWeapon(target, distSqr, canSee);
+    }
 
+    /** A flag order owns movement at the post, and only delegates aiming and shooting here. */
+    public void tickAtPost(LivingEntity target) {
+        if (target == null || !npc.getSensing().hasLineOfSight(target) || friendlyInShot(target)) {
+            if (npc.getUseItem().getItem() instanceof BowItem) npc.stopUsingItem();
+            crossbowChargeTicks = 0;
+            return;
+        }
+        npc.getLookControl().setLookAt(target, 45.0F, 45.0F);
+        tickWeapon(target, npc.distanceToSqr(target), true);
+    }
+
+    private void tickWeapon(LivingEntity target, double distSqr, boolean canSee) {
         // 远程武器蓄力/射击
         ItemStack weapon = getRangedWeapon();
         if (weapon.getItem() instanceof BowItem) {
@@ -140,6 +156,14 @@ public class NpcRangedAttackGoal extends Goal {
         } else if (weapon.getItem() instanceof CrossbowItem) {
             tickCrossbow(weapon, target, distSqr, canSee);
         }
+    }
+
+    private boolean friendlyInShot(LivingEntity target) {
+        Vec3 start = npc.getEyePosition();
+        Vec3 end = target.position().add(0, target.getBbHeight() * 0.5, 0);
+        return !npc.level().getEntitiesOfClass(LivingEntity.class, new AABB(start, end).inflate(0.5),
+                ally -> ally != npc && npc.isCombatAlly(ally)
+                        && ally.getBoundingBox().inflate(0.2).clip(start, end).isPresent()).isEmpty();
     }
 
     private void tickBow(ItemStack bow, LivingEntity target, double distSqr, boolean canSee) {

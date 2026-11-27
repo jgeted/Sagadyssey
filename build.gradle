@@ -58,6 +58,11 @@ neoForge {
 
             // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            if (providers.gradleProperty('frontlineSandbox').orElse('false').get() == 'true') {
+                gameDirectory = project.file('run/frontline-sandbox')
+                systemProperty 'sagadyssey.frontlineSandbox', 'true'
+                programArguments.addAll '--quickPlaySingleplayer', 'frontline-training'
+            }
             def copyWorld = providers.gradleProperty('phase10ClientWorld').orNull
             if (copyWorld != null) {
                 if (!(copyWorld ==~ /phase10-client-[a-f0-9]{32}/)
@@ -133,20 +138,43 @@ neoForge {
                 systemProperty 'sagadyssey.gametest.restartFrom', stoppedWorld.absolutePath
             }
             systemProperty 'sagadyssey.phase4.requireRestart', providers.gradleProperty('phase4RequireRestart').orElse('false').get()
+            systemProperty 'sagadyssey.npc.social.checkpoint', providers.gradleProperty('npcSocialCheckpoint').orElse('').get()
             systemProperty 'sagadyssey.nearCycle.phase', providers.gradleProperty('nearCyclePhase').orElse('baseline').get()
             systemProperty 'sagadyssey.phase9.soak', providers.gradleProperty('phase9Soak').orElse('false').get()
             systemProperty 'sagadyssey.safety.phase', providers.gradleProperty('safetyPhase').orElse('baseline').get()
             systemProperty 'sagadyssey.playability.phase', providers.gradleProperty('playabilityPhase').orElse('all').get()
             systemProperty 'sagadyssey.redesign.guardOnly', providers.gradleProperty('redesignGuardOnly').orElse('false').get()
             systemProperty 'sagadyssey.phase10.profile', providers.gradleProperty('phase10Profile').orElse('false').get()
+            systemProperty 'sagadyssey.phase10.profileOnly', providers.gradleProperty('phase10ProfileOnly').orElse('false').get()
+            systemProperty 'sagadyssey.phase10.profile.actors', providers.gradleProperty('phase10ProfileActors').orElse('100').get()
+            systemProperty 'sagadyssey.phase10.profile.social', providers.gradleProperty('phase10ProfileSocial').orElse('').get()
+            systemProperty 'sagadyssey.phase10.profile.sampleTicks', providers.gradleProperty('phase10ProfileSampleTicks').orElse('2000').get()
             systemProperty 'sagadyssey.phase10.soak', providers.gradleProperty('phase10Soak').orElse('false').get()
             systemProperty 'sagadyssey.society.phase', providers.gradleProperty('societyPhase').orElse('r1-init').get()
             systemProperty 'sagadyssey.handoff.phase', providers.gradleProperty('handoffPhase').orElse('disabled').get()
             systemProperty 'sagadyssey.tools.phase', providers.gradleProperty('toolsPhase').orElse('disabled').get()
             systemProperty 'sagadyssey.seeds.phase', providers.gradleProperty('seedsPhase').orElse('disabled').get()
             systemProperty 'sagadyssey.naturalRegistration.phase', providers.gradleProperty('naturalRegistrationPhase').orElse('baseline').get()
+            if (providers.gradleProperty('buildingToolOnly').orElse('false').get() == 'true') {
+                def recoveryPhase = providers.gradleProperty('buildingRecoveryPhase').orElse('').get()
+                if (recoveryPhase && !(recoveryPhase in ['prepare', 'verify'])) {
+                    throw new GradleException('buildingRecoveryPhase must be prepare or verify')
+                }
+                systemProperty 'sagadyssey.buildingRecoveryPhase', recoveryPhase
+                programArguments.addAll '--tests', recoveryPhase
+                        ? 'sagadyssey_building_tool:warnsbeforereplacingacross1024blocks' : 'sagadyssey_building_tool:*'
+            }
+            if (providers.gradleProperty('squadSignalsOnly').orElse('false').get() == 'true') {
+                programArguments.addAll '--tests', 'sagadyssey:flag*'
+            }
+            def warMapOnly = providers.gradleProperty('warMapOnly').orElse('false').get() == 'true'
+            if (warMapOnly) {
+                systemProperty 'sagadyssey.war.m4b2.test', 'true'
+                programArguments.addAll '--tests', 'sagadyssey_war_m4b2:*'
+            }
             // Opt-in isolated regression run; normal runs also discover the new tests.
             systemProperty 'neoforge.enabledGameTestNamespaces',
+                    warMapOnly ? 'sagadyssey_war_m4b2' :
                     providers.gradleProperty('completionOnly').orElse('false').get() == 'true' ? 'sagadyssey_industries_completion' :
                     providers.gradleProperty('pickaxeBatchOnly').orElse('false').get() == 'true' ? 'sagadyssey_pickaxe_batches' :
                     providers.gradleProperty('cancelRecoveryOnly').orElse('false').get() == 'true' ? 'sagadyssey_cancelled_recovery' :
@@ -160,6 +188,8 @@ neoForge {
                             ? 'sagadyssey_redesign' :
                     providers.gradleProperty('seedsOnly').orElse('false').get() == 'true'
                             ? 'sagadyssey_seeds' :
+                    providers.gradleProperty('buildingToolOnly').orElse('false').get() == 'true'
+                            ? 'sagadyssey_building_tool' :
                     providers.gradleProperty('toolsOnly').orElse('false').get() == 'true'
                             ? 'sagadyssey_tools' :
                     providers.gradleProperty('handoffOnly').orElse('false').get() == 'true'
@@ -396,8 +426,9 @@ tasks.register('verifySocialSystem') {
         }
 
         def networking = networkingFile.getText('UTF-8')
-        if (!networking.contains('PROTOCOL_VERSION = "13"'))
-            throw new GradleException('Network protocol was not bumped for the current payload schema')
+        def protocol = networking =~ /PROTOCOL_VERSION\s*=\s*"([0-9]+)"/
+        if (!protocol.find() || protocol.group(1).toInteger() < 17)
+            throw new GradleException('NPC conversation packets require network protocol 17 or later')
 
         boundedPacketFiles.each { packetFile ->
             def text = packetFile.getText('UTF-8')

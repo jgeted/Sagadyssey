@@ -67,7 +67,7 @@ public final class NaturalVillageEconomyData extends NbtSavedData {
         }
         return false;
     }
-    public static UUID storeId(NaturalVillageBuilding b,int index){return ContainerIds.block(NaturalVillageLayout.storageRole(index),b.dimension(),NaturalVillageLayout.at(b,NaturalVillageLayout.stores(b).get(index)));}
+    public static UUID storeId(NaturalVillageBuilding b,int index){return ContainerIds.block(NaturalVillageLayout.storageRole(b,index),b.dimension(),NaturalVillageLayout.at(b,NaturalVillageLayout.stores(b).get(index)));}
     public static ListTag items(Container c,HolderLookup.Provider lookup){var out=new ListTag();for(int i=0;i<c.getContainerSize();i++)if(!c.getItem(i).isEmpty()){
         var t=new CompoundTag();t.putInt("Slot",i);t.put("Stack",MinecraftApi.saveItem(c.getItem(i), lookup));out.add(t);}return out;}
     public static SimpleContainer inventory(ListTag items,HolderLookup.Provider lookup){var c=new SimpleContainer(27);for(var e:items){var t=(CompoundTag)e;int slot=t.getIntOr("Slot", 0);if(slot<0||slot>=27||!c.getItem(slot).isEmpty())throw new IllegalArgumentException("Invalid region inventory slot");c.setItem(slot,MinecraftApi.parseItemOptional(lookup,t.getCompoundOrEmpty("Stack")));}return c;}
@@ -80,18 +80,34 @@ public final class NaturalVillageEconomyData extends NbtSavedData {
     private static boolean alive(MinecraftServer s,UUID person){var c=CharacterRegistryData.get(s).byId(person);return c!=null&&c.alive();}
     public void enroll(MinecraftServer s){var life=NaturalVillageLifeData.existing(s);if(life==null)return;
         for(var v:life.villages()){
-            if(rows.size()>=REGION_LIMIT)return;if(!v.getBooleanOr("Ready", false))continue;var b=NaturalVillageLifeData.decode(v);if(rows.containsKey(b.buildingKey()))continue;
+            if(!v.getBooleanOr("Ready",false))continue;
+            var b=NaturalVillageLifeData.decode(v);
+            // Atlas profiles have varied household sizes and container layouts.
+            // This mirror is authoritative only for the enrolled legacy farms.
+            if(com.jgeted.sagadyssey.core.structure.AtlasSettlementLayout.forBuilding(b)!=null)continue;
+            if(rows.containsKey(b.buildingKey()))continue;
+            long limit=com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(b) ? 8 : REGION_LIMIT;
+            long count=rows.values().stream().map(row->NaturalVillageLifeData.decode(row.getCompoundOrEmpty("Village")))
+                    .filter(site->com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(site)==com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(b)).count();
+            if(count>=limit)continue;
             var r=new CompoundTag();r.put("Village",v.copy());r.putString("Phase","NEAR");r.putLong("Epoch",0);r.putString("Reason","实体层独占生产与库存");rows.put(b.buildingKey(),r);index(b);setDirty();
         }
     }
     /** Called before the first original entity/footprint chunk leaves; never loads a missing chunk. */
     public boolean handoff(MinecraftServer s,String key,LevelChunk leaving,NpcBase departing){
-        var r=rows.get(key);if(r==null||!r.getStringOr("Phase", "").equals("NEAR"))return false;var b=NaturalVillageLifeData.decode(r.getCompoundOrEmpty("Village"));var l=SupplyFlowService.level(s,b.dimension());if(l==null)return false;
+        var r=rows.get(key);if(r==null||!r.getStringOr("Phase", "").equals("NEAR"))return false;var b=NaturalVillageLifeData.decode(r.getCompoundOrEmpty("Village"));
+        // The new physical layout and overflow stores resume when loaded. Keep
+        // vanilla crop ticks and the near ledger authoritative for this site.
+        if(com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(b)
+                ||com.jgeted.sagadyssey.core.structure.AtlasSettlementLayout.forBuilding(b)!=null)return false;
+        var l=SupplyFlowService.level(s,b.dimension());if(l==null)return false;
         long began=System.nanoTime();var stores=new ListTag();var plants=new ListTag();var ages=new int[12];int i=0;
         for(var p:NaturalVillageLayout.stores(b)){var at=NaturalVillageLayout.at(b,p);var c=snapshotChunk(l,at,leaving);if(c==null||!(c.getBlockEntity(at) instanceof Container inventory))return false;
-            var t=new CompoundTag();t.putLong("Position",at.asLong());t.store("Id", UUIDUtil.CODEC,storeId(b,i++));t.putString("Block",BuiltInRegistries.BLOCK.getKey(c.getBlockState(at).getBlock()).toString());var original=items(inventory,s.registryAccess());t.put("Before",original.copy());t.put("Items",original);stores.add(t);
+            var t=new CompoundTag();t.putLong("Position",at.asLong());t.store("Id", UUIDUtil.CODEC,storeId(b,i++));t.putString("Block",BuiltInRegistries.BLOCK.getKey(c.getBlockState(at).getBlock()).toString());var original=items(inventory,s.registryAccess());t.put("Before",original.copy());t.put("Items",original);
+            if (com.jgeted.sagadyssey.social.religion.life.IntestateEstateService.locked(c.getBlockEntity(at))) t.putBoolean("EstateSealed", true);
+            stores.add(t);
         }
-        i=0;for(var p:NaturalVillageLayout.crops()){
+        i=0;for(var p:NaturalVillageLayout.crops(b)){
             var at=NaturalVillageLayout.at(b,p);var c=snapshotChunk(l,at,leaving);if(c==null)return false;var state=c.getBlockState(at);var soil=c.getBlockState(at.below());
             var t=new CompoundTag();t.putLong("Position",at.asLong());t.put("Before",NbtUtils.writeBlockState(state));t.put("GroundBefore",NbtUtils.writeBlockState(soil));
             t.putBoolean("Growing",soil.is(Blocks.FARMLAND)&&(state.isAir()||state.is(Blocks.CARROTS))&&l.getRawBrightness(at,0)>=9);plants.add(t);ages[i++]=state.is(Blocks.CARROTS)?state.getValue(CropBlock.AGE):-1;
@@ -121,12 +137,13 @@ public final class NaturalVillageEconomyData extends NbtSavedData {
         Port(MinecraftServer s,CompoundTag r){server=s;row=r;village=NaturalVillageLifeData.decode(r.getCompoundOrEmpty("Village"));stores=MinecraftApi.listOfType(r, "Stores",Tag.TAG_COMPOUND);plants=MinecraftApi.listOfType(r, "Plants",Tag.TAG_COMPOUND);rights=RightsStateData.get(s);inventories=new SimpleContainer[stores.size()];for(int i=0;i<stores.size();i++)inventories[i]=inventory(MinecraftApi.listOfType(stores.getCompoundOrEmpty(i), "Items",Tag.TAG_COMPOUND),s.registryAccess());}
         UUID id(int i){return stores.getCompoundOrEmpty(i).read("Id", UUIDUtil.CODEC).orElseThrow();}
         SubjectRef owner(int i){return rights.context(id(i)).defaultBeneficialOwner();}
+        boolean estateSealed(int i){return stores.getCompoundOrEmpty(i).getBooleanOr("EstateSealed", false);}
         void persist(int i){stores.getCompoundOrEmpty(i).put("Items",items(inventories[i],server.registryAccess()));setDirty();}
         boolean worker(){var person=NaturalVillageLifeData.person(village,0);var home=HouseholdData.get(server).forMember(person);var life=NpcLifeData.get(server).record(person);if(life==null||com.jgeted.sagadyssey.social.work.WorkCommitmentRuntime.blocksCivil(server,person)||!Objects.equals(life.activeWorkplaceSettlementId(),village.settlementId()))return false;return owner(0).equals(SubjectRef.character(person))&&row.getBooleanOr("Farmer", false)&&!com.jgeted.sagadyssey.social.politics.NaturalPolityData.paused(server,person)&&!com.jgeted.sagadyssey.social.household.NaturalHouseholdMigrationData.moving(server,person)&&alive(server,person)&&home!=null&&Objects.equals(home.settlementId(),village.settlementId());}
         public boolean growing(int i){return plants.getCompoundOrEmpty(i).getBooleanOr("Growing", false);}
         /** Local production/consumption preserves owner metadata and cannot spend an encumbered stack. */
         boolean change(int index,int delta,SubjectRef actor,long at){
-            var c=inventories[index];UUID id=id(index);if(rights.context(id)==null)return false;
+            var c=inventories[index];UUID id=id(index);if(estateSealed(index)||rights.context(id)==null)return false;
             if(delta<0&&SupplyFlowService.count(c,CARROT)-rights.reservedQuantity(id,CARROT,null,at)<-delta)return false;
             for(int slot=0;slot<c.getContainerSize();slot++){
                 var stack=c.getItem(slot);boolean empty=stack.isEmpty();if(!empty&&!CARROT.matches(stack))continue;
@@ -161,12 +178,13 @@ public final class NaturalVillageEconomyData extends NbtSavedData {
             deliver(until);deliverArrival(until);
         }
         void deliverArrival(long at){
-            if(inventories.length<5||!row.getBooleanOr("ArrivalCarrier", false))return;
+            if(inventories.length<5||estateSealed(0)||estateSealed(4)||!row.getBooleanOr("ArrivalCarrier", false))return;
             var household=HouseholdData.get(server).households().stream().filter(h->Objects.equals(h.settlementId(),village.settlementId())&&Objects.equals(h.sharedStorage(),NaturalVillageLayout.at(village,NaturalVillageLayout.ARRIVAL_PANTRY))).findFirst().orElse(null);if(household==null)return;var principal=SubjectRef.household(household.id());
             if(row.contains("ArrivalBatch")){var batch=row.getCompoundOrEmpty("ArrivalBatch");if(batch.getLongOr("Due", 0L)>at)return;var tx=batch.read("Id", UUIDUtil.CODEC).orElseThrow();if(batch.getBooleanOr("Submitting", false)||TransferLedgerData.get(server).receipt(tx)!=null){review(row,"迁入户供给转移中断，保留回执与库存核对，不重放");return;}batch.putBoolean("Submitting",true);setDirty();var request=new TransferRequest(tx,principal,TransferIntent.DELIVERY,List.of(new TransferLeg(id(0),id(4),CARROT,batch.getIntOr("Quantity", 0))),List.of(new ExpectedRevision(id(0),rights.context(id(0)).revision()),new ExpectedRevision(id(4),rights.context(id(4)).revision())),batch.getStringOr("Token", ""),at);var result=new TransferService(rights,TransferLedgerData.get(server)).submit(request,Map.of(id(0),new TransferEndpoint(id(0),inventories[0]),id(4),new TransferEndpoint(id(4),inventories[4])),at);persist(0);persist(4);rights.releaseReservations(batch.getStringOr("Token", ""));row.remove("ArrivalBatch");var proof=receipt(row,result.successful()?"ARRIVAL_SUPPLY_DELIVERED":"ARRIVAL_SUPPLY_REJECTED",at,null,0,0);proof.store("Transaction", UUIDUtil.CODEC,tx);proof.putInt("Quantity",batch.getIntOr("Quantity", 0));return;}
             int missing=Math.max(0,16-SupplyFlowService.count(inventories[4],CARROT));int available=Math.max(0,SupplyFlowService.count(inventories[0],CARROT)-8-rights.reservedQuantity(id(0),CARROT,null,at));int amount=Math.min(missing,available);if(amount==0)return;boolean permitted=false;for(int slot=0;slot<27;slot++)if(CARROT.matches(inventories[0].getItem(slot))&&new RightsService(rights).can(principal,AssetRight.TRANSFER,id(0),slot,CARROT,at).status()==RightsVerdict.Status.ALLOW){permitted=true;break;}if(!permitted)return;var tx=ContainerIds.named("remote-arrival-batch:"+village.buildingKey()+":"+row.getLongOr("Epoch", 0L)+":"+at);String token="remote-arrival:"+tx;var batch=new CompoundTag();batch.store("Id", UUIDUtil.CODEC,tx);batch.putLong("Due",at+1200);batch.putInt("Quantity",amount);batch.putString("Token",token);if(rights.reserve(new AssetReservation(tx,id(0),CARROT,amount,principal,token,"consented same-building supply to actual arriving household",at,Math.max(at+26000,server.overworld().getGameTime()+26000)),SupplyFlowService.count(inventories[0],CARROT),at))row.put("ArrivalBatch",batch);
         }
         void deliver(long at){
+            if(estateSealed(0)||estateSealed(1))return;
             var record=HouseholdData.get(server).byId(NaturalVillageLifeData.home(village));if(record==null||!Objects.equals(record.settlementId(),village.settlementId()))return;var home=SubjectRef.household(record.id());if(!row.getBooleanOr("Carrier", false))return;
             if(row.contains("Batch")){
                 var batch=row.getCompoundOrEmpty("Batch");if(batch.getLongOr("Due", 0L)>at)return;
@@ -247,7 +265,7 @@ public final class NaturalVillageEconomyData extends NbtSavedData {
     }
     @Override public CompoundTag save(CompoundTag t,HolderLookup.Provider lookup){t.putInt("Schema",1);var list=new ListTag();rows.values().forEach(r->list.add(r.copy()));t.put("Regions",list);return t;}
     public static NaturalVillageEconomyData load(CompoundTag t,HolderLookup.Provider lookup){
-        if(t.getIntOr("Schema", 0)!=1||!(t.get("Regions") instanceof ListTag)||MinecraftApi.listOfType(t, "Regions",Tag.TAG_COMPOUND).size()>REGION_LIMIT)throw new IllegalArgumentException("Invalid regional authority schema");
+        if(t.getIntOr("Schema", 0)!=1||!(t.get("Regions") instanceof ListTag)||MinecraftApi.listOfType(t, "Regions",Tag.TAG_COMPOUND).size()>REGION_LIMIT+8)throw new IllegalArgumentException("Invalid regional authority schema");
         var d=new NaturalVillageEconomyData();for(var e:MinecraftApi.listOfType(t, "Regions",Tag.TAG_COMPOUND)){var r=((CompoundTag)e).copy();var b=NaturalVillageLifeData.decode(r.getCompoundOrEmpty("Village"));
             if(!Set.of("NEAR","REMOTE","RETURNING","REVIEW").contains(r.getStringOr("Phase", ""))||d.rows.putIfAbsent(b.buildingKey(),r)!=null)throw new IllegalArgumentException("Conflicting regional authority");
             if(r.contains("Clock")){RemoteCropClock.load(r.getCompoundOrEmpty("Clock"));if(MinecraftApi.listOfType(r, "Plants",Tag.TAG_COMPOUND).size()!=12||MinecraftApi.listOfType(r, "Stores",Tag.TAG_COMPOUND).size()!=NaturalVillageLayout.stores(b).size())throw new IllegalArgumentException("Invalid regional inventory or land snapshot");for(int i=0;i<NaturalVillageLayout.stores(b).size();i++)if(!storeId(b,i).equals(MinecraftApi.listOfType(r, "Stores",Tag.TAG_COMPOUND).getCompoundOrEmpty(i).read("Id", UUIDUtil.CODEC).orElseThrow()))throw new IllegalArgumentException("Changed canonical inventory identity");}
@@ -266,7 +284,7 @@ public final class NaturalVillageEconomyData extends NbtSavedData {
             if(n.getRemovalReason()==null||n.getRemovalReason()==net.minecraft.world.entity.Entity.RemovalReason.UNLOADED_TO_CHUNK)d.handoff(l.getServer(),key,null,n);
         }
     }
-    @SubscribeEvent(priority=EventPriority.HIGHEST) public static void unload(net.neoforged.neoforge.event.level.ChunkEvent.Unload e){if(e.getLevel() instanceof ServerLevel l&&e.getChunk() instanceof LevelChunk c){var d=existing(l.getServer());if(d==null)return;for(String key:List.copyOf(d.rows.keySet())){var b=NaturalVillageLifeData.decode(d.rows.get(key).getCompoundOrEmpty("Village"));if(!b.dimension().equals(l.dimension().identifier().toString()))continue;boolean inside=java.util.stream.Stream.concat(NaturalVillageLayout.stores(b).stream(),NaturalVillageLayout.crops().stream()).anyMatch(p->new ChunkPos(NaturalVillageLayout.at(b,p)).equals(c.getPos()));if(inside){d.handoff(l.getServer(),key,c,null);var r=d.rows.get(key);r.putBoolean("ObservedAway",true);d.setDirty();}}}}
+    @SubscribeEvent(priority=EventPriority.HIGHEST) public static void unload(net.neoforged.neoforge.event.level.ChunkEvent.Unload e){if(e.getLevel() instanceof ServerLevel l&&e.getChunk() instanceof LevelChunk c){var d=existing(l.getServer());if(d==null)return;for(String key:List.copyOf(d.rows.keySet())){var b=NaturalVillageLifeData.decode(d.rows.get(key).getCompoundOrEmpty("Village"));if(!b.dimension().equals(l.dimension().identifier().toString()))continue;boolean inside=java.util.stream.Stream.concat(NaturalVillageLayout.stores(b).stream(),NaturalVillageLayout.crops(b).stream()).anyMatch(p->new ChunkPos(NaturalVillageLayout.at(b,p)).equals(c.getPos()));if(inside){d.handoff(l.getServer(),key,c,null);var r=d.rows.get(key);r.putBoolean("ObservedAway",true);d.setDirty();}}}}
     @SubscribeEvent public static void chunkLoaded(net.neoforged.neoforge.event.level.ChunkEvent.Load e){if(e.getLevel() instanceof ServerLevel l){var d=existing(l.getServer());if(d==null)return;for(var r:d.rows.values())if(r.getBooleanOr("ObservedAway", false)&&!r.getStringOr("Phase", "").equals("NEAR")){var b=NaturalVillageLifeData.decode(r.getCompoundOrEmpty("Village"));if(b.dimension().equals(l.dimension().identifier().toString())&&NaturalVillageLayout.stores(b).stream().anyMatch(p->new ChunkPos(NaturalVillageLayout.at(b,p)).equals(e.getChunk().getPos()))){r.putBoolean("ReturnRequested",true);d.setDirty();}}}}
     @SubscribeEvent public static void stopping(net.neoforged.neoforge.event.server.ServerStoppingEvent e){var d=existing(e.getServer());if(d!=null)for(String key:List.copyOf(d.rows.keySet()))d.handoff(e.getServer(),key,null,null);}
     @SubscribeEvent public static void interact(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e){if(e.getLevel() instanceof ServerLevel l&&protects(l.getServer(),l.dimension().identifier().toString(),e.getPos())){e.setCanceled(true);e.getEntity().displayClientMessage(net.minecraft.network.chat.Component.literal("聚落正在核对保存的物资，请稍候"),true);}}

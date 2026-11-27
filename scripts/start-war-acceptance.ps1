@@ -6,6 +6,7 @@ param(
     [switch]$Setup,
     [switch]$Check,
     [switch]$ServerSmoke,
+    [switch]$Frontline,
     [switch]$OnlineBuild
 )
 
@@ -204,6 +205,9 @@ function Stage-Battle($Game, [string]$Path) {
 
 if ($Resume -and $SeedWorld) { throw '-Resume already identifies a test world. Omit -SeedWorld.' }
 if ($Setup -and $Players -notmatch 'B') { throw '-Setup requires CampaignB in -Players.' }
+if ($Frontline -and ($Scenario -ne 'Skirmish' -or $Resume -or $SeedWorld -or $Players -ne 'B' -or $Setup)) {
+    throw 'Frontline uses a new Skirmish fixture and the CampaignB player.'
+}
 
 $javaHome = Find-Java21
 foreach ($path in @((Join-Path $root 'run'), $work, $sessions, (Join-Path $work 'build'), (Join-Path $work 'project-cache'))) {
@@ -249,6 +253,8 @@ New-Item -ItemType Directory -Force -Path $sessions | Out-Null
 $launchLock = $null
 $server = $null
 $clients = [Collections.Generic.List[object]]::new()
+$frontlineReset = $false
+$resetRequest = Join-Path $worldPath 'frontline-reset.request'
 try {
     try { $launchLock = [IO.File]::Open((Join-Path $work 'launcher.lock'), 'OpenOrCreate', 'ReadWrite', 'None') }
     catch [IO.IOException] { throw 'A foreground military session is already running in this checkout.' }
@@ -281,7 +287,8 @@ try {
         "server-port=$port", 'server-ip=127.0.0.1', 'online-mode=false', 'enforce-secure-profile=false',
         'level-name=world', 'gamemode=survival', 'difficulty=normal', 'spawn-protection=0',
         'view-distance=5', 'simulation-distance=3', 'max-players=3', 'max-tick-time=120000',
-        'allow-flight=true', 'enable-status=true', 'enable-rcon=false', 'enable-query=false', 'enable-command-block=false'
+        'allow-flight=true', 'enable-status=true', 'enable-rcon=false', 'enable-query=false',
+        "enable-command-block=$($Frontline.IsPresent.ToString().ToLowerInvariant())"
     )
     [IO.File]::WriteAllLines((Join-Path $serverPath 'server.properties'), $serverProperties)
     $operators = @()
@@ -309,6 +316,7 @@ try {
     $gradleArgs = @('--no-configuration-cache', '--no-daemon', '--console=plain', '--max-workers=2',
         '--project-cache-dir', (Join-Path $work 'project-cache'), '-I', (Join-Path $PSScriptRoot 'war-foreground.init.gradle'),
         "-PwarForegroundRun=$label", "-PwarForegroundPlayers=$roleSet", "-PwarForegroundPort=$port", 'prepareWarForeground')
+    if ($Frontline) { $gradleArgs += '-PwarForegroundFrontline=true' }
     $initialArgs = if ($OnlineBuild) { $gradleArgs } else { @('--offline') + $gradleArgs }
     $buildLog = Join-Path $session 'build.log'
     Write-Host "Preparing $label. Build log: $buildLog"
@@ -329,24 +337,41 @@ try {
 
     $server = Start-Game 'Server' $serverPath $java
     Wait-Server $server $serverPath $port
-    if ($Scenario -eq 'Skirmish' -and -not $Resume) { Stage-Battle $server $serverPath }
+    if ($Scenario -eq 'Skirmish' -and -not $Resume -and -not $Frontline) { Stage-Battle $server $serverPath }
     Write-Host "Isolated server ready on 127.0.0.1:$port"
     Write-Host "Session: $label"
     Write-Host "Logs and save: $session"
+    if ($Frontline -and $ServerSmoke) {
+        $server.Process.StandardInput.WriteLine('setblock 10 80 30 minecraft:redstone_block')
+        $server.Process.StandardInput.Flush()
+        $deadline = [datetime]::UtcNow.AddSeconds(20)
+        while (-not (Test-Path -LiteralPath $resetRequest -PathType Leaf) -and [datetime]::UtcNow -lt $deadline) {
+            if ($server.Process.HasExited) { break }
+            Start-Sleep -Milliseconds 300
+        }
+        if (-not (Test-Path -LiteralPath $resetRequest -PathType Leaf)) {
+            throw "The command block did not request reset. See $serverPath\logs\latest.log."
+        }
+        Write-Host 'Physical redstone activated the frontline reset command block.'
+    }
     if (-not $ServerSmoke) {
         foreach ($role in $roleSet.ToCharArray()) {
             $clients.Add((Start-Game $role.ToString() (Join-Path $session $role.ToString()) $java))
         }
         Write-Host 'Quit Minecraft in all opened clients to save and stop the server.'
         while (@($clients | Where-Object { -not $_.Process.HasExited }).Count -gt 0) {
+            if ($Frontline -and (Test-Path -LiteralPath $resetRequest -PathType Leaf)) {
+                $frontlineReset = $true
+                break
+            }
             if ($server.Process.HasExited) { throw "The server stopped while the clients were running. See $serverPath\logs\latest.log." }
             Start-Sleep -Seconds 1
         }
-        foreach ($client in $clients) {
+        if (!$frontlineReset) { foreach ($client in $clients) {
             if ($client.Process.ExitCode -ne 0) {
                 throw "Campaign$($client.Role) exited with code $($client.Process.ExitCode). See $session\$($client.Role)\logs\latest.log and stderr.log."
             }
-        }
+        } }
     }
 } finally {
     try {
@@ -367,3 +392,4 @@ try {
     } finally { if ($launchLock) { $launchLock.Dispose() } }
 }
 if ($ServerSmoke) { Write-Host 'Server smoke passed: loaded the test copy, listened on loopback, saved and stopped.' }
+if ($frontlineReset) { exit 75 }

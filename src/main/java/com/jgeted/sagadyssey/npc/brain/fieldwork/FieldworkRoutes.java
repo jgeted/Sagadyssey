@@ -12,6 +12,7 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /** 站位、分段长途寻路和实体阶梯规划；仅规划，不批量搭建。 */
 public final class FieldworkRoutes {
@@ -24,10 +25,15 @@ public final class FieldworkRoutes {
         return plan(npc, target, allowScaffold, false);
     }
     public static Route plan(NpcBase npc, BlockPos target, boolean allowScaffold, boolean avoidTargetSupport) {
+        return plan(npc, target, allowScaffold, avoidTargetSupport, stand -> true);
+    }
+
+    public static Route plan(NpcBase npc, BlockPos target, boolean allowScaffold, boolean avoidTargetSupport,
+                             Predicate<BlockPos> standFilter) {
         List<BlockPos> stands = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(target.offset(-2, -4, -2), target.offset(2, 1, 2))) {
             if ((!avoidTargetSupport || !p.below().equals(target))
-                    && walkable(npc, p) && reachableFrom(npc, p, target)) stands.add(p.immutable());
+                    && standFilter.test(p) && walkable(npc, p) && reachableFrom(npc, p, target)) stands.add(p.immutable());
         }
         stands.sort(Comparator.comparingDouble(npc.blockPosition()::distSqr));
         for (BlockPos stand : stands) {
@@ -41,7 +47,7 @@ public final class FieldworkRoutes {
         for (int dy = -4; dy <= -1; dy++) {
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
                 BlockPos stand = target.offset(dx, dy, dz);
-                if (!reachableFrom(npc, stand, target) || !clear(npc, stand)) continue;
+                if (!standFilter.test(stand) || !reachableFrom(npc, stand, target) || !clear(npc, stand)) continue;
                 for (int height = 1; height <= 3; height++) {
                     if (material.getCount() < height * (height + 1) / 2) continue;
                     BlockPos base = stand.below(height);

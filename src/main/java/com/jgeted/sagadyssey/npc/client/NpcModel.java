@@ -185,6 +185,9 @@ public class NpcModel extends HumanoidModel<NpcRenderState> {
         }
         if (entity.isUsingItem() && entity.getUsedItemHand() == hand) {
             ItemUseAnimation useAnim = stack.getUseAnimation();
+            if (useAnim == ItemUseAnimation.BLOCK) {
+                return HumanoidModel.ArmPose.BLOCK;
+            }
             if (useAnim == ItemUseAnimation.BOW) {
                 return HumanoidModel.ArmPose.BOW_AND_ARROW;
             }

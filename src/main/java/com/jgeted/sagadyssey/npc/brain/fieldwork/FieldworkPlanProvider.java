@@ -148,7 +148,7 @@ public final class FieldworkPlanProvider {
         String dimension=npc.level().dimension().identifier().toString();
         var cells=com.jgeted.sagadyssey.social.growth.SettlementDevelopmentData.residentVillage(MinecraftApi.server(npc),npc.getCharacterId())!=null
                 ?com.jgeted.sagadyssey.social.growth.SettlementDevelopmentData.farmCells(npc)
-                :com.jgeted.sagadyssey.core.structure.NaturalVillageLayout.crops().stream().map(local->com.jgeted.sagadyssey.core.structure.NaturalVillageLayout.at(b,local)).toList();
+                :com.jgeted.sagadyssey.core.structure.NaturalVillageLayout.crops(b).stream().map(local->com.jgeted.sagadyssey.core.structure.NaturalVillageLayout.at(b,local)).toList();
         for(var pos:cells){
             if(!npc.level().hasChunkAt(pos)||data.unreachable(npc.getUUID(),dimension,pos,now).isPresent())continue;
             var target=FieldworkDiscovery.inspect(npc,pos);

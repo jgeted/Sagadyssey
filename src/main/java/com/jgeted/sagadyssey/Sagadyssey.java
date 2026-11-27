@@ -2,6 +2,7 @@ package com.jgeted.sagadyssey;
 
 import com.jgeted.sagadyssey.client.TestScreen;
 import com.jgeted.sagadyssey.core.LegacyFeatureFlags;
+import com.jgeted.sagadyssey.core.command.BuildingCommand;
 import com.jgeted.sagadyssey.core.command.NpcSpawnCommand;
 import com.jgeted.sagadyssey.core.command.ResearchCommand;
 import com.jgeted.sagadyssey.core.command.StructureDiagnosticCommand;
@@ -109,6 +110,7 @@ public class Sagadyssey {
 
         // 注册独立的玩家社会阶层与职务数据
         PlayerIdentityAttachments.ATTACHMENT_TYPES.register(modEventBus);
+        com.jgeted.sagadyssey.core.structure.BuildingSelection.ATTACHMENTS.register(modEventBus);
 
         // 注册 NPC 实体 + 生成蛋
         NpcEntityTypes.REGISTRY.register(modEventBus);
@@ -145,6 +147,7 @@ public class Sagadyssey {
             PlayerIdentityCommand.register(event.getDispatcher());
             StructureDiagnosticCommand.register(event.getDispatcher());
             StructurePreviewCommand.register(event.getDispatcher());
+            BuildingCommand.register(event.getDispatcher(), event.getBuildContext());
             FactionCommand.register(event.getDispatcher());
             MountCommand.register(event.getDispatcher());
             WorldStateCommand.register(event.getDispatcher());

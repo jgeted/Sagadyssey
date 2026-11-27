@@ -22,6 +22,7 @@ public final class WarMobilizationRuntime implements AutoCloseable {
     private final Function<UUID, Optional<WarUnit>> units;
     private final BiFunction<UUID, UUID, WarCommandService.Permission> authority;
     private final BooleanSupplier accepting;
+    private final WarRosterData roster;
     private final Map<UUID, UnitIdentity> verifiedUnits = new HashMap<>();
     private final LinkedHashSet<UUID> ready = new LinkedHashSet<>();
     private final Map<UUID, WarMobilization> activePeople = new HashMap<>();
@@ -38,6 +39,7 @@ public final class WarMobilizationRuntime implements AutoCloseable {
                                   BiFunction<UUID, UUID, WarCommandService.Permission> authority, BooleanSupplier accepting) {
         this.server = Objects.requireNonNull(server); this.units = Objects.requireNonNull(units);
         this.authority = Objects.requireNonNull(authority); this.accepting = Objects.requireNonNull(accepting);
+        this.roster = WarRosterData.get(server);
     }
     public static Set<WarKey> sharedMissing() {
         Set<WarKey> missing = new TreeSet<>(Bindings.unavailable().missing()); missing.remove(WarMobilizationPorts.JOURNAL);
@@ -149,6 +151,8 @@ public final class WarMobilizationRuntime implements AutoCloseable {
                 .ifPresent(record -> indexActive(record));
         result.record().filter(record -> record.stage() != WarMobilization.Stage.ACTIVE || record.demobilizeRequested() || !record.reviewReason().isEmpty())
                 .ifPresent(record -> removeActive(record.request().characterId()));
+        result.record().filter(record -> record.stage() == WarMobilization.Stage.RELEASED)
+                .ifPresent(record -> roster.release(record.request().id()));
         if (result.outcome() == WarMobilizationService.Outcome.WAITING || result.outcome() == WarMobilizationService.Outcome.PROGRESSED) ready.add(id);
         // REVIEW/BLOCKED保留已落盘的前置意图；显式核对后按原操作号重新排队。
     }
@@ -160,10 +164,24 @@ public final class WarMobilizationRuntime implements AutoCloseable {
         checkThread(); if (stopping || service == null || !service.recoveryReady()) return List.of();
         return List.copyOf(activeUnits.getOrDefault(unit,Collections.emptyNavigableMap()).values());
     }
+    public UUID fieldUnit(WarMilitiaRequest request) {
+        checkThread();
+        return request.role() == WarMilitiaRequest.Role.COMBATANT ? roster.unit(request.id(), request.unitId()) : request.unitId();
+    }
+
+    void transferCombatants(List<WarMobilization> records, UUID destination) {
+        checkThread();
+        for (var record : records) {
+            var request = record.request();
+            removeActive(request.characterId());
+            roster.assign(request.id(), request.unitId(), destination);
+            indexActive(record);
+        }
+    }
     public void stopping() { checkThread(); stopping = true; }
     @Override public void close() { checkThread(); stopping = true; ready.clear(); verifiedUnits.clear(); activePeople.clear(); activeUnits.clear(); progress.clear(); candidates = null; if (journal != null) journal.close(); }
-    private void indexActive(WarMobilization record){removeActive(record.request().characterId());activePeople.put(record.request().characterId(),record);activeUnits.computeIfAbsent(record.request().unitId(),ignored->new TreeMap<>()).put(record.request().characterId(),record);}
-    private void removeActive(UUID person){var old=activePeople.remove(person);if(old==null)return;var unit=activeUnits.get(old.request().unitId());if(unit!=null){unit.remove(person);if(unit.isEmpty())activeUnits.remove(old.request().unitId());}}
+    private void indexActive(WarMobilization record){removeActive(record.request().characterId());activePeople.put(record.request().characterId(),record);activeUnits.computeIfAbsent(fieldUnit(record.request()),ignored->new TreeMap<>()).put(record.request().characterId(),record);}
+    private void removeActive(UUID person){var old=activePeople.remove(person);if(old==null)return;UUID id=fieldUnit(old.request());var unit=activeUnits.get(id);if(unit!=null){unit.remove(person);if(unit.isEmpty())activeUnits.remove(id);}}
     private boolean durableUnit(WarMilitiaRequest request) {
         var live = units.apply(request.unitId()); if (live.isEmpty() || !matches(live.get(), request)) return false;
         var identity = new UnitIdentity(live.get().armyId(), live.get().troopType(), live.get().definitionVersion());

@@ -8,9 +8,11 @@ import com.jgeted.sagadyssey.npc.brain.fieldwork.FieldworkRoutes;
 import com.jgeted.sagadyssey.npc.entity.NpcBase;
 import com.jgeted.sagadyssey.npc.profession.NpcProfession;
 import com.jgeted.sagadyssey.social.combat.InjuryData;
+import com.jgeted.sagadyssey.social.life.NpcSleepSafety;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.level.LightLayer;
@@ -25,19 +27,36 @@ public final class SettlementSafetyRuntime {
         return target.distSqr(centre)<=SettlementSafetyPolicy.DEFENCE_RADIUS*SettlementSafetyPolicy.DEFENCE_RADIUS;
     }
     public static boolean allowedTarget(NpcBase n,LivingEntity target) {
+        if (target instanceof Mob mob && NpcSleepSafety.isHostile(n, mob)
+                && SettlementSelfProtectionGoal.protects(n)) return false;
         if(!SettlementSafetyData.enabled(n)||!(target instanceof Zombie))return true;
         if(target.getClass()!=Zombie.class)return false;
         var z=(Zombie)target;
         boolean threatened=z.getTarget() instanceof NpcBase victim&&SettlementSafetyData.enabled(victim)
                 &&sameSite(n,victim)||n.getLastHurtByMob()==z;
-        var role=n.getProfession();boolean trained=role==NpcProfession.WARRIOR||role==NpcProfession.HEAVY;
-        boolean equipment=n.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)||n.getMainHandItem().getItem() instanceof AxeItem;
+        boolean trained = isGuard(n);
         var needs=com.jgeted.sagadyssey.social.life.NpcLifeData.get(MinecraftApi.server(n)).needs(n.getCharacterId());
         var life=com.jgeted.sagadyssey.social.life.NpcLifeData.get(MinecraftApi.server(n)).record(n.getCharacterId());
         boolean exhausted=needs!=null&&needs.hunger()>=800||life!=null&&life.fatigue()>=800;
         return !exhausted&&insideDefence(n,z.blockPosition())&&insideDefence(n,n.blockPosition())
-                &&SettlementSafetyPolicy.defend(trained,equipment,n.getHealth(),n.getMaxHealth(),
+                &&SettlementSafetyPolicy.defend(trained,armed(n),n.getHealth(),n.getMaxHealth(),
                 InjuryData.get(MinecraftApi.server(n)).triage(n.getCharacterId(),n.level().getGameTime()).incapacitated(),threatened,0);
+    }
+
+    static boolean isGuard(NpcBase npc) {
+        var role = npc.getProfession();
+        return role == NpcProfession.WARRIOR || role == NpcProfession.HEAVY;
+    }
+
+    static boolean armed(NpcBase npc) {
+        return npc.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)
+                || npc.getMainHandItem().getItem() instanceof AxeItem;
+    }
+
+    static void observeLocalThreat(NpcBase npc, long now) {
+        var data = SettlementSafetyData.existing(MinecraftApi.server(npc));
+        var resident = data == null ? null : data.resident(npc);
+        if (resident != null) data.observedThreat(resident, now);
     }
     private static boolean sameSite(NpcBase a,NpcBase b) {
         var d=SettlementSafetyData.existing(MinecraftApi.server(a));
@@ -57,6 +76,14 @@ public final class SettlementSafetyRuntime {
     static BlockPos refuge(NpcBase n) {
         var d=SettlementSafetyData.existing(MinecraftApi.server(n));var r=d==null?null:d.resident(n);if(r==null)return null;
         var b=SettlementCoordinatorData.building(r);
+        if(com.jgeted.sagadyssey.core.structure.DartmoorLayout.matches(b)){
+            var life=com.jgeted.sagadyssey.social.life.NpcLifeData.get(MinecraftApi.server(n)).record(n.getCharacterId());
+            if(life!=null&&life.bedPosition()!=null){
+                var bed=life.bedPosition();
+                for(var p:BlockPos.betweenClosed(bed.offset(-2,0,-2),bed.offset(2,0,2)))
+                    if(sheltered(n,p)&&FieldworkRoutes.plan(n,p,false)!=null)return p.immutable();
+            }
+        }
         if(SettlementDevelopmentLayout.supports(b)){
             var home=com.jgeted.sagadyssey.social.household.HouseholdData.get(MinecraftApi.server(n)).forMember(n.getCharacterId());
             if(home!=null&&home.homeAnchor()!=null)for(int dx=0;dx<=2;dx++){

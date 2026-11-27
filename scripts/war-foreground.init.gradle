@@ -25,6 +25,9 @@ gradle.rootProject { project ->
                 if (role == 'Server') {
                     server()
                     programArgument '--nogui'
+                    if (project.findProperty('warForegroundFrontline') == 'true') {
+                        systemProperty 'sagadyssey.frontlineWarSandbox', 'true'
+                    }
                     jvmArguments.addAll(['-XX:ActiveProcessorCount=2', '-Xms512m', '-Xmx2560m'])
                 } else {
                     client()

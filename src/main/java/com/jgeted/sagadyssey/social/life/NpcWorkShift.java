@@ -4,7 +4,8 @@ package com.jgeted.sagadyssey.social.life;
 public enum NpcWorkShift {
     DAY,
     NIGHT,
-    FLEXIBLE;
+    FLEXIBLE,
+    MORNING;
 
     public static NpcWorkShift parse(String value) {
         if (value == null || value.isBlank()) return DAY;

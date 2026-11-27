@@ -1,0 +1,4 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "sagadyssey:item/blank_building_paper" }
+}

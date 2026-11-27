@@ -50,6 +50,8 @@ public final class WarMapScreen12111 extends Screen {
         for(int i=0;i<view.units().size();i++){
             var u=view.units().get(i);var b=button((u.id().equals(selected)?"› ":"")+(view.page()*WarMapView.PAGE_SIZE+i+1)+" "+(u.name().isBlank()?loadout(u.loadout()):u.name()),left+10,top+48+i*rowHeight,listW,rowHeight>=24?16:rowHeight-2,()->{selected=u.id();message="点击地图选择目标，确认后才会发令。";rebuildWidgets();});
             b.active=!waiting;
+            u.currentOrder().ifPresent(kind -> b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                    Component.literal("已收军令 · " + com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.orderLabel(kind)))));
         }
         var previous=button("上一页",left+10,top+panelH-83,57,18,()->request(Action.REFRESH,view.page()-1,0,0));previous.active=view.page()>0&&!waiting;
         var next=button("下一页",left+listW-47,top+panelH-83,57,18,()->request(Action.REFRESH,view.page()+1,0,0));next.active=(view.page()+1)*WarMapView.PAGE_SIZE<view.totalUnits()&&!waiting;
@@ -91,7 +93,8 @@ public final class WarMapScreen12111 extends Screen {
         }
         int detailY=top+48+view.units().size()*rowHeight+8;
         if(detailY+48<top+panelH-90)view.units().stream().filter(u->u.id().equals(selected)).findFirst().ifPresent(u->{
-            text(g,"所选部队 · "+u.members()+" 人",left+12,detailY,0xFFD9C590,listW-4);
+            String order=u.currentOrder().map(com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions::orderLabel).orElse("待命");
+            text(g,order+" · "+u.members()+" 人",left+12,detailY,0xFFD9C590,listW-4);
             if(u.observation().isPresent()){var o=u.observation().get();text(g,state(o.state())+" · 约 "+Math.max(0,(now()-o.observedAt())/20)+" 秒前",left+12,detailY+14,0xFFB4C4BD,listW-4);text(g,"报告点 "+o.position().x()+", "+o.position().z(),left+12,detailY+28,0xFF8EA6A6,listW-4);}
             else text(g,"尚无这张地图上的新近报告",left+12,detailY+14,0xFF8EA6A6,listW-4);
         });

@@ -21,6 +21,25 @@ import java.util.List;
 public final class HouseholdCareEvents {
     private HouseholdCareEvents() { }
 
+    public static boolean hasVisibleCareDuty(NpcBase caregiver) {
+        if (!(caregiver.level() instanceof ServerLevel level)) return false;
+        var server = level.getServer();
+        var home = HouseholdData.get(server).forMember(caregiver.getCharacterId());
+        if (home == null || !home.dimension().equals(level.dimension().identifier().toString())) return false;
+        var role = home.roleOf(caregiver.getCharacterId());
+        if (role != HouseholdRole.HEAD && role != HouseholdRole.KIN) return false;
+        for (var member : home.members()) {
+            if (member.characterId().equals(caregiver.getCharacterId())) continue;
+            var patient = com.jgeted.sagadyssey.social.religion.ReligionService.body(server, member.characterId());
+            if (patient == null || patient.level() != level || !patient.isAlive() || caregiver.distanceToSqr(patient) > 64
+                    || !caregiver.hasLineOfSight(patient)) continue;
+            if (patient.getHealth() <= patient.getMaxHealth() * .45
+                    || com.jgeted.sagadyssey.social.combat.InjuryData.get(server).triage(member.characterId(),
+                            level.getGameTime()).incapacitated()) return true;
+        }
+        return false;
+    }
+
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         MinecraftServer server = event.getServer();
@@ -76,7 +95,7 @@ public final class HouseholdCareEvents {
                     level.getGameTime() + 96_000L), level.getGameTime());
             HouseholdRole role = household.roleOf(npc.getCharacterId());
             if (updated.shortageDays() % 3 == 0
-                    && (role == HouseholdRole.CHILD || role == HouseholdRole.DEPENDENT)) {
+                    && (role == HouseholdRole.CHILD || role == HouseholdRole.MINOR_CHILD || role == HouseholdRole.DEPENDENT)) {
                 lives.adjustRelationship(npc.getCharacterId(), household.headCharacterId(),
                         NpcRelationKind.DEPENDENT, -4, "连续缺粮削弱对户主供养能力的信心");
             }

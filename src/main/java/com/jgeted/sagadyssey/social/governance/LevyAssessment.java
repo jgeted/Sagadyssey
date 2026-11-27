@@ -40,6 +40,13 @@ public record LevyAssessment(UUID id, UUID institutionId, UUID settlementId,
         return copy(total, next, "已实体缴纳 " + quantity, revision + 1);
     }
 
+    LevyAssessment deferred(long newDue, long now) {
+        if (!status.payable() || newDue <= Math.max(dueAt, now)) throw new IllegalStateException("会费缓缴条件已变化");
+        LevyStatus next = paidQuantity == 0 ? LevyStatus.ASSESSED : LevyStatus.PARTIALLY_PAID;
+        return new LevyAssessment(id, institutionId, settlementId, debtor, type, asset, assessedQuantity,
+                paidQuantity, assessedAt, newDue, next, basis, revision + 1);
+    }
+
     private LevyAssessment copy(int paid, LevyStatus next, String nextBasis, int nextRevision) {
         return new LevyAssessment(id, institutionId, settlementId, debtor, type, asset,
                 assessedQuantity, paid, assessedAt, dueAt, next, nextBasis, nextRevision);

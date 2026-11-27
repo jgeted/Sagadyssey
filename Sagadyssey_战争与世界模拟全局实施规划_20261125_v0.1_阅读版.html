@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagadyssey 战争与世界模拟全局实施规划</title>
+<style>
+:root { color-scheme:light; color:#25372c; background:#f2f0e8; font:16px/1.75 "Microsoft YaHei",sans-serif }
+* { box-sizing:border-box } body { margin:0 } a { color:#276046; text-underline-offset:.2em }
+main { width:min(1120px,100%); margin:auto; padding:28px 24px 60px }
+header { background:#254937; color:#f5f2e8; border-radius:16px; padding:32px clamp(18px,5vw,56px) }
+header p { margin:10px 0 16px; color:#d9e8da } header a { color:#fff }
+h1 { font-size:clamp(24px,4vw,40px); margin:0; line-height:1.4 }
+nav { display:flex; flex-wrap:wrap; gap:8px 20px; padding:14px 4px }
+nav a { padding:4px 0; font-weight:600 }
+section { margin:14px 0 22px; padding:clamp(14px,3vw,32px); border:1px solid #dce3d7; border-radius:12px; background:#fffefa }
+h2 { font-size:clamp(19px,3vw,27px); margin:0 0 14px }
+.table-scroll { overflow:auto } table { width:100%; border-collapse:collapse; font-size:.94rem }
+th,td { vertical-align:top; text-align:left; border-bottom:1px solid #dce3d7; padding:12px }
+th { background:#e9f0e6 } td:first-child { width:13em; font-weight:600 } tr:nth-child(even) { background:#f7f8f3 }
+code { font-size:.86em; background:#edf2e9; border-radius:3px; padding:.13em .3em; overflow-wrap:anywhere } li { margin:.4em 0 }
+:focus-visible { outline:3px solid #a66821; outline-offset:3px }
+@media(max-width:640px) { main { padding:12px 10px 35px } table { min-width:620px } td:first-child { width:9em } }
+@media print { main { padding:0 } header { background:white; color:#18261c; padding:0 } header p { color:#35453a } header a,nav { display:none } section { border:0; margin:0; padding:15px 0 } table { min-width:0 } tr { break-inside:avoid } }
+td:first-child { width:11em } td { overflow-wrap:anywhere }
+@media (max-width:640px) { .table-scroll { margin:0 -2px } table { min-width:560px } td:first-child { width:8em } }
+</style>
+</head>
+<body><main>
+<header><h1>Sagadyssey 战争与世界模拟全局实施规划</h1><p>2026-11-25 &#183; v0.1 &#183; Minecraft 1.21.11 &#183; 项目合流、分期开发与整体验收</p><a href="Sagadyssey_战争与世界模拟全局实施规划_20261125_v0.1.md">查看 Markdown 原稿</a></header>
+<nav aria-label="章节目录"><a href="#section-1">目标和规划边界</a><a href="#section-2">当前基线与目标版本</a><a href="#section-3">系统之间怎样合作</a><a href="#section-4">总体路线图</a><a href="#section-5">阶段 0–1 &#183; 先把世界合在一起</a><a href="#section-6">阶段 2–3 &#183; 战争产生持续的社会后果</a><a href="#section-7">阶段 4–5 &#183; 扩展到长期运行</a><a href="#section-8">联合验收与发布规则</a><a href="#section-9">风险与推进决策</a></nav>
+<section aria-labelledby="section-1"><h2 id="section-1">目标和规划边界</h2><p><strong>把战争放进一个平时就能运转的世界。</strong> 首个完整版本要在同一份构建和同一个普通生存世界中看到如下过程：聚落生产和交易，合法主体基于已知事件作决定，居民携着自己的身份和职责参军，部队从真实库存取得补给，战事影响村里的劳力和物价，停战以后原人物、物资、伤病和债务各有去向，聚落在此基础上恢复。A21 是这条链上的复员验收项。</p>
+<p>本规划覆盖世界模拟底座、A–S 聚落、生产与经济、建筑、治理与外交、战争、NPC 社会生活和多代延续。首个统一版本的目标是有界的跨聚落闭环。首轮由玩家或有权机构明确发起行动，自主结盟与长期人口演化排在后续阶段。先做出的可玩闭环继续沿用原战争设计和用户修订中的配装、指挥、工程、规模及远场要求。<a href="A-Idea_%E5%85%A8%E9%A1%B9%E7%9B%AE%E8%BF%9B%E5%BA%A6%E4%B8%8E%E5%BE%85%E5%8A%9E_20261124_v1.0.md">全项目现状盘点</a> · <a href="Sagadyssey_%E6%88%98%E4%BA%89%E6%A8%A1%E5%9D%97%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E_20261107_v0.1.md">战争原设计</a> · <a href="outputs/Sagadyssey_%E6%88%98%E4%BA%89%E6%A8%A1%E5%9D%97_%E8%AE%BE%E8%AE%A1%E4%BF%AE%E8%AE%A2%E6%84%8F%E8%A7%81.md">战争设计修订</a></p>
+</section>
+<section aria-labelledby="section-2"><h2 id="section-2">当前基线与目标版本</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-2"><table>
+<thead>
+<tr>
+<th>源码或候选</th>
+<th>可使用的成果</th>
+<th>合流必须解决的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.21.11 日常开发工作区</td>
+<td>NPC 生活、家庭、对话、文书、义务、生产物流与建筑工具。11 月 19 日社会修复复验已有独立证据。</td>
+<td>以此处为开发基线。保留协议 28 的行为和存档兼容性。将社交、建筑与战争对共享类的变动逐处合并。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/gradle.properties">版本配置</a> · <a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB_%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A_20261119_v0.2.md">社会验收</a></td>
+</tr>
+<tr>
+<td>战争 PR #5 本地检出 338bf53</td>
+<td>军役、军籍、军饷、装备、军令与地图、任命、军需、联合计划、战斗和工程。</td>
+<td>日常工作区缺战争源码包。战争 PR 改动中有 49 个两边都存在且文本不同的 Java 文件。联合构建、普通世界多人权限和跨域交接仍待验。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarMusterRuntime.java">军籍与军役入口</a> · <a href="increments/github-sync-20261118/workspace/docs/war-design/Sagadyssey_%E6%88%98%E4%BA%89%E5%AE%9E%E6%9C%BA%E5%89%8D%E5%8F%B0%E6%B5%8B%E8%AF%95.md">前台战争验收</a></td>
+</tr>
+<tr>
+<td>A–S 独立候选</td>
+<td>A 试点的实际扩建与迁入证据。B–S 自然生成、部分首户与生产入库证据。</td>
+<td>合入模板、登记、生活和测试，以同一候选重新验证。同类布局按其用途验收，常驻村与短期作业点使用各自的通过条件。<a href="A-Idea_19%E5%A5%97%E5%B8%83%E5%B1%80%E6%8E%A5%E5%85%A5%E4%B8%8ENPC%E8%81%9A%E8%90%BD%E8%BF%90%E8%A1%8C%E8%AE%BE%E8%AE%A1_v1.0.md">A–S 接入设计</a> · <a href="increments/settlement-layouts-20261119/evidence/README.md">候选证据</a></td>
+</tr>
+<tr>
+<td>历史完整实现和原计划</td>
+<td>七类产业、人口模型、建筑正式施工、战争设计和 NPC 社会化验收矩阵。</td>
+<td>历史证据用于选测试样本和定位兼容点。统一 JAR 重新核对真实产消、生产规模、施工恢复和社交余项。<a href="deliverables/A-Idea-Seven-Industries-Final-20261109/COVERAGE.md">产业覆盖表</a> · <a href="Sagadyssey_%E5%BB%BA%E7%AD%91%E5%B7%A5%E5%85%B7%E4%B8%8B%E4%B8%80%E9%98%B6%E6%AE%B5%E5%AE%9E%E6%96%BD%E8%AE%A1%E5%88%92_20261119_v0.1.md">建筑计划</a> · <a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB%E5%AE%9E%E6%96%BD%E8%AE%A1%E5%88%92_20261112_v0.1.md">社会化原计划</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>开发、构建和游戏测试都以指定 1.21.11 工作区为准。冻结三份输入的源码和资源指纹，在受控的合流变更中记录每一项来源。旧工作树和历史测试存档作为对照保存。版本兼容与 GameTest 结果以同一份候选的实际证据为准。</p>
+</section>
+<section aria-labelledby="section-3"><h2 id="section-3">系统之间怎样合作</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-3"><table>
+<thead>
+<tr>
+<th>业务</th>
+<th>事实由谁记录</th>
+<th>其他模块如何使用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>人物、家庭、健康</td>
+<td>人物登记及身体绑定、家庭户籍、生活档案、伤病和死亡记录。</td>
+<td>军籍引用原人物及身体。卸载或重启不换人。现有生活、照料、迁居及继承业务读取原伤病或死亡记录。失联先待核，正式死亡再接原丧葬和继承。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/combat/InjuryData.java">伤病记录</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/household/NaturalHouseholdMigrationData.java">家庭迁居</a></td>
+</tr>
+<tr>
+<td>民事劳动与军役</td>
+<td>民事工单由原业务维护。战争复用共享劳动占用，军籍和军令由战争侧维护。</td>
+<td>统一判断主工作占用。原工单有实物、预留、工程步骤或任职时，先由原业务完工或合法交接。军权释放、实际到家、恢复民事工作分别验收。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarLaborAdapter.java">劳动适配</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarCivilResponsibilities.java">民事职责查询</a></td>
+</tr>
+<tr>
+<td>库存、贸易、承运、财政</td>
+<td>原库存、物权和转移服务记录实物。生产、民用物流、军需各保有任务。军饷沿用供给服务的原账。</td>
+<td>军队能通过授权采购、调拨、领用或征收得到物资。军方和民用请求竞争同一可用量，民用保留量与已承诺货物受到保护。缺货、无权、受阻和未到货分别显示。欠饷沿原账处理，和平与退役无权免除欠款。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/worldsim/transfer/TransferService.java">物资转移</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/needs/SupplyFlowService.java">民事运输</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarProvisionAdapter.java">军需与军饷</a></td>
+</tr>
+<tr>
+<td>治理、阵营关系与战争</td>
+<td>地方机构和政治记录决策、授权和协议。战争记录军籍、命令、部队行动和战果。有限冲突保有原协议。</td>
+<td>既有关系可成为决策依据，军队行动须通过现行职权及适用的战争状态。停战只撤销受其约束的行动授权，贸易债务按原协议处理。阶段内增加代表撤职、授权到期和双边同意回归。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/politics/PoliticalStateData.java">政治状态</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/politics/LimitedConflictGovernance.java">有限冲突治理</a></td>
+</tr>
+<tr>
+<td>地图、军报、文书和社交</td>
+<td>军报保留观测范围与时间。知识记录保留人物的实际来源。文书负责查阅授权、读写能力和译读。</td>
+<td>游戏里分别显示己方已确认报告、转述和延迟情况。允许发布的战事消息经见闻或公告传播。家属得知离岗、遇阻、归来须有来源。无权查看者拿不到受限军籍、伤情、欠款和原文。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/knowledge/KnowledgeStateData.java">来源与转述</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/religion/life/ChurchLifeService.java">文书与语言</a></td>
+</tr>
+<tr>
+<td>建筑、设施与工程</td>
+<td>模板及手稿定义方案。民用施工与工兵维护各自工单，方块、物资、预留及占地按共享接口核对。</td>
+<td>用实际地块和设施判定可用据点、容量、仓储、道路和居住条件。现场工程改动通行条件。撤回留下已建结果，释放未用料。发生重叠时由施工和权利记录核对责任。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/core/structure/BlueprintWork.java">生存施工</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarEngineeringRuntime.java">战争工程</a></td>
+</tr>
+<tr>
+<td>保存、区块与性能</td>
+<td>各领域持久化自己的原记录，共享操作使用原操作号或稳定去重键。</td>
+<td>用已持久化的业务回执交接。实体事件可刷新界面。近处由真实 NPC 履约，远场仅推进已验证能由记录确认的工作。重载时核对原人物、货物、权限和阶段。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/worldsim/lod/NpcLodRuntime.java">近远接续</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarDutyChangedEvent.java">军务界面刷新</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>战事产生的第二轮影响从现有事实推导。例如，磨坊少人导致合同延误时，雇主可以解释交付变化。沿线封闭且原货确实未到时，仓库才出现短缺。家庭有足额储备时继续原作息。第一轮优先连接可测试的直接影响，后续再引入经真实供需验证的市场与迁移反馈。</p>
+</section>
+<section aria-labelledby="section-4"><h2 id="section-4">总体路线图</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-4"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主要交付</th>
+<th>晋级条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 · 三路源码合流</td>
+<td>同一 1.21.11 提交、同一生产 JAR、共享接口和资源清单。</td>
+<td>干净检出可打包。普通世界、建筑手稿、NPC 对话、战争入口可用。现有系统各自的基准回归通过。</td>
+</tr>
+<tr>
+<td>1 · 平时的聚落和经济</td>
+<td>A 及选定布局的连续产消，七类产业的同版回归，生存建筑工单。</td>
+<td>玩家离开再返回，原人物、家庭、库存和工单都可核对。</td>
+</tr>
+<tr>
+<td>2 · 区域战争与恢复</td>
+<td>两地一条补给路线，真实军役、军权、补给、工程、停战、到家和复工。</td>
+<td>一个普通世界能完整跑完跨系统场景，关闭 A21，并保留失败或受阻的有据状态。</td>
+</tr>
+<tr>
+<td>3 · 多方政治和完整战争玩法</td>
+<td>三方外交、军报和指挥权限，用户修订的兵种与军务，工程完整回归。</td>
+<td>多人真实客户端能完成自己的权限范围，授权撤回和对手不可见性均有证据。</td>
+</tr>
+<tr>
+<td>4 · A–S 扩展、远场与生产发布</td>
+<td>19 套布局用途验收、规模测试、多人连续运行、存档保全与版本发布。</td>
+<td>达到发布门槛和本阶段实测规模，形成可重建、可归档、可回滚的发布包。</td>
+</tr>
+<tr>
+<td>5 · 跨代与地区长期演化</td>
+<td>实机出生、照料、成年、就业、知识传播及跨地区交换和制度演化。</td>
+<td>新一代可延续实际技能和义务，来源、库存和人口统计在多个种子与独立重启中可核查。</td>
+</tr>
+</tbody>
+</table></div>
+<p>关键路径是 <strong>合流 → 平时运转 → 区域战争 → 多人与远场 → 发布</strong>。阶段 1 跑通首个稳定聚落、产业供给和施工后，阶段 2 可推进首场闭环。其余布局的资产审校、社会化剩余实测、战争配装测试可同时准备，各自在对应阶段验收。阶段 5 属于全局路线的后续版本，独立设门槛。</p>
+</section>
+<section aria-labelledby="section-5"><h2 id="section-5">阶段 0–1 &#183; 先把世界合在一起</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-5"><table>
+<thead>
+<tr>
+<th>工作包</th>
+<th>实施内容与完成定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1 · 冻结与比对</td>
+<td>归档日常开发、战争和 A–S 三方来源。制作共享文件逐项清单，登记保留逻辑、合并方式和回归归属。模板、物品、结构和资源 ID 做冲突检查。</td>
+</tr>
+<tr>
+<td>0.2 · 先合共享依赖</td>
+<td>人物和 LOD、主工作调度、现有服务授权、物权转移及保存分批合入。保留教区抄写、生活计划、实物生产和原职责规则，纳入战争的劳动占用与服务供给。各批先过定向回归再合下一批。</td>
+</tr>
+<tr>
+<td>0.3 · 接入功能与构建</td>
+<td>加战争包、所需渲染和资源、A–S 布局登记和建筑资产。逐项核对混入、网络、统一语言资源、测试注册和服务端启动。注册协议与实际载荷一起冻结，客户端和服务端使用同一候选。</td>
+</tr>
+<tr>
+<td>0.4 · 首个共同检查点</td>
+<td>输出源码标识、JAR 指纹、兼容表、启动入口与恢复基线。跑单元测试、生产包检查、现有 GameTest 和两个真实客户端的对话、讲台、手稿和军令入口。现有主流程回归失败时修在该批。</td>
+</tr>
+<tr>
+<td>1.1 · 普通世界生产与居住</td>
+<td>用 A 验第二户、三轮真实产消；B、C、D、E、I 验首轮和独立重启。记录天然生成、床位、食粮、设施、权限、路线及每次入库。按原覆盖表回归七类产业。保留现有默认配置，测试副本按场景显式启用产业。</td>
+</tr>
+<tr>
+<td>1.2 · 正式民用工程</td>
+<td>在生存提交一个多部件建筑工单，按合法地块和材料预留执行。中途缺料补齐、保存重开、部分撤回各有实测。核对原工人、已建方块、剩余材料、容器权限和扩建用途。</td>
+</tr>
+<tr>
+<td>1.3 · 社会化前置回归</td>
+<td>对照原计划 A01、A14、A24、B03、B08、B10、B12。覆盖真实重连与实体更换、完整劳动会话、中文和缺数据回退、睡眠跳时、功能关闭再启用。A21 移入阶段 2 联合验收。</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="section-6"><h2 id="section-6">阶段 2–3 &#183; 战争产生持续的社会后果</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-6"><table>
+<thead>
+<tr>
+<th>工作包</th>
+<th>实施内容与完成定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.1 · 权限与原人物动员</td>
+<td>两处普通聚落和一个实际贸易或防务争议。由有权角色提议，原服务关系及本人决定落盘。可用工人参加，携货人等独立业务交接后参加。核对原人物、家庭、职业和期限。</td>
+</tr>
+<tr>
+<td>2.2 · 部队与真实军需</td>
+<td>小规模以每方 3–10 名原人物验证。现有地图、军令、旗号、近处报告与军队动作共用原数据。用村庄原库存、领用记录、实际承运人和接收点完成一笔军需。缺货、改派、承运中断和支付不足有明确状态。</td>
+</tr>
+<tr>
+<td>2.3 · 场地、停战与后果</td>
+<td>在测试渡口串起道路、补给、受限地块、工兵提交，以及两方战事和代表停战。对照原劳力、市场订单、原住户粮食和实物损耗。停战后旧战令失效，确认已消耗与未收回的物资。</td>
+</tr>
+<tr>
+<td>2.4 · A21 复员与归家</td>
+<td>军籍使用已确认的劳动释放、装备归还及复员记录。实际行至原有效住所再完成归家，受伤按原状态休养，原任务合法续办。中途卸载与重启，欠饷、原家庭身份、原技能和工单持续。完成失败分支及家属消息权限。</td>
+</tr>
+<tr>
+<td>3.1 · 多人外交与治理</td>
+<td>使用 A、B、C 三名真实生存玩家。A/C 有限共享，B 维持独立视图。依次验联合计划、各自部队归属、授权撤回、区域贸易及停战边界。查看过时报告、失败原因和待核对状态。</td>
+</tr>
+<tr>
+<td>3.2 · 兵种、军职和信息</td>
+<td>按修订覆盖 48 种配装分类，实机测试各有差异的核心行为及装备边界。覆盖步骑、骑手与马铠、盾甲、远程副武器、射击规则、组织与士气、实际饱食度、功能军职、任用和撤职。军情继续使用真实观测与传递。</td>
+</tr>
+<tr>
+<td>3.3 · 后勤、工程与战后重建</td>
+<td>货舱容量按实际空间，验证不同装载、换班与原货物归属。完成原战争计划中的工程、陷阱、地下通路与反制验收。战后修路、扩仓和返工使用现有生存施工与库存。军需和民事工程同时存在时逐笔对账。</td>
+</tr>
+</tbody>
+</table></div>
+<p>对接细节以原业务为准。军务面谈继续通过现有服役入口，NPC 社会系统只依据持久化事实更新社会状态。历史有限冲突也需在统一版回归；正式军役与有限冲突同时争用同一人物时，由劳动与实际义务检查拒绝第二次接管。<a href="Sagadyssey_%E6%88%98%E4%BA%89%E6%A8%A1%E5%9D%97%E4%B8%8ENPC%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB%E6%8E%A5%E5%85%A5%E6%96%B9%E6%A1%88_20261125_v0.1.md">军役与 NPC 接入细案</a> · <a href="Sagadyssey_%E6%88%98%E4%BA%89%E6%A8%A1%E5%9D%97%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E_20261107_v0.1.md">战争设计第 24–25 章</a></p>
+</section>
+<section aria-labelledby="section-7"><h2 id="section-7">阶段 4–5 &#183; 扩展到长期运行</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-7"><table>
+<thead>
+<tr>
+<th>工作包</th>
+<th>实施内容与完成定义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4.1 · A–S 全布局</td>
+<td>逐套记录自然生成、用途、地形、工作设施和占用。常住区验入住、首轮食物与工作、保存恢复，作业点验本职产出或服务、废弃与补货条件。扩大到缺地、满仓、跨区块扩建。</td>
+</tr>
+<tr>
+<td>4.2 · 远场与规模</td>
+<td>先测小场，逐级压到 64、128 名活动 NPC，分别记录民用、军用、混合样本的硬件、加载距离、队列、网络和刻耗。混合档加入运输、战后复工和两地交替卸载。先将 p95 服务器刻耗 50 ms 内设为发布目标，按阶段 0 冻结的机器和场景实测，按通过的档位声明容量。长跑核对旧债、货物和任务无凭空增加或丢失。</td>
+</tr>
+<tr>
+<td>4.3 · 候选与发布</td>
+<td>同一 JAR 在新普通世界、旧社会档副本、旧战争档副本和 A–S 样本验证。对确有支持的存档列出迁移路径。出包检查去除验收夹具及开发资源。交付可玩启动入口、单机/联机步骤、实际支持范围和复验报告。</td>
+</tr>
+<tr>
+<td>5.1 · 人口和代际</td>
+<td>先一户再多户。稳定粮食、床位、照料和身份登记后才接实机出生。儿童经过持续照料、成长与学习，成年后接一次原工作，财物和技能留有来源和权利记录。</td>
+</tr>
+<tr>
+<td>5.2 · 地区差异和长期社会</td>
+<td>多地交换和迁入按真实地理、运输和需求推进。由新一代延续或改变一项前人技能、交易协议或地方规则。在对照条件下统计人口、产出、知识源与义务，检查战争后的恢复差异。</td>
+</tr>
+<tr>
+<td>5.3 · NPC 自主外交</td>
+<td>从争议核对、求援、通商和停战提议做起，再验证授权范围内的自主结盟与冲突决定。用有粮与断粮、可信消息与单方传闻、在位与撤职的对照世界验证。每次决定可追溯到机构、已知事件和可承担成本。</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="section-8"><h2 id="section-8">联合验收与发布规则</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-8"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>必须留下的证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新普通世界和持续日常</td>
+<td>原人物与设施、至少三轮产消样本、同一库存和回执、缺料或路径受阻时的明确原因。</td>
+</tr>
+<tr>
+<td>完整战前到战后</td>
+<td>同一存档内，从合法决定、原人物动员和领装，到派单、实际交付、停战、复员、实际到家与复工。记录活动主体、合同、原库存、军权前后、欠款与原家庭。</td>
+</tr>
+<tr>
+<td>故障与数据兼容</td>
+<td>对同意、取货、交付、结算、劳动释放和归家保存后各做重启。对承诺支持的写盘中断窗口执行独立故障注入。核对余额、原物资、阶段和幂等回执。未支持的跨文件部分落盘在发布范围中明确。</td>
+</tr>
+<tr>
+<td>权限和知识</td>
+<td>对话、讲台、地图、军籍、工单和联合计划用真实客户端对照。普通陌生人、原家属、原任命者、撤权后的同一账号所见与所能操作的范围可核查。</td>
+</tr>
+<tr>
+<td>长跑、跳时和开关</td>
+<td>同货、同人、同职的实物核对。日夜跳变不得完成未经执行的生产、运输和移动。功能关闭期间保留原义务，再开后续办并对账。</td>
+</tr>
+<tr>
+<td>出包与回滚</td>
+<td>从可重建源码打生产包。记录源版本、产物指纹、测试树、日志和客户端截图。发布前备份实际世界。必要时回滚为原构建加原兼容世界快照。</td>
+</tr>
+</tbody>
+</table></div>
+<p>每个工作包交付代码或资产、运行入口、测试证据和未通过条件。自动测试验证状态和守恒，真实客户端验证普通玩家的权限和操作。高风险数据问题保持待核状态，当前军需、物品归属和原人物优先保全。接口责任按领域安排，战争侧维护军务，社会侧维护家庭与民事业务，共享代码由合流负责人逐处审核；验收复查相同候选。具体完成日期以阶段 0 的合并量与回归结果为依据。</p>
+</section>
+<section aria-labelledby="section-9"><h2 id="section-9">风险与推进决策</h2><div class="table-scroll" tabindex="0" role="region" aria-labelledby="section-9"><table>
+<thead>
+<tr>
+<th>遇到的情况</th>
+<th>推进决定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>合流覆盖原调度、网络或存档字段</td>
+<td>阶段 0 先修共享入口。失败的那批保留对比和复现记录，其他领域继续准备资产和验收样本。</td>
+</tr>
+<tr>
+<td>人和货被两个系统同时认领</td>
+<td>暂停受影响的派工或取货，按原劳动、物权、转移回执核对。职责及物资只能由合法交接解除。</td>
+</tr>
+<tr>
+<td>市场或家庭影响无法由实际变化解释</td>
+<td>首轮只展示可观测的离岗、缺货、待交接和已发生损失。自动价格、迁入和救济放到对应原系统闭环后验收。</td>
+</tr>
+<tr>
+<td>普通世界闭环通过，规模或完整多人仍受阻</td>
+<td>阶段 2 可形成内部可玩样本。多人、全布局与远场按阶段 3–4 继续验收。正式版本依据发布门槛和已通过档位定范围。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>当前可以启动阶段 0。</strong> 第一批按三方输入清单、共享类合并顺序、联合构建和回归测试四个交付推进。全文是实施规划，截至本次未执行合并或联合测试。</p>
+</section>
+</main></body>
+</html>

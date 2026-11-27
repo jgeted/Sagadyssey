@@ -34,6 +34,10 @@ public final class SagadysseyStructures {
             "sagadyssey_structure",
             () -> () -> SagadysseyStructure.CODEC);
 
+    public static final Supplier<StructureType<DartmoorStructure>> DARTMOOR_TYPE = STRUCTURE_TYPE_REGISTRY.register(
+            "dartmoor_a", () -> () -> DartmoorStructure.CODEC);
+    public static final Supplier<StructureType<AtlasSettlementStructure>> ATLAS_TYPE = STRUCTURE_TYPE_REGISTRY.register(
+            "atlas_settlement", () -> () -> AtlasSettlementStructure.CODEC);
     public static final Supplier<StructurePieceType> STRUCTURE_PIECE_TYPE = PIECE_TYPE_REGISTRY.register(
             "sagadyssey_piece",
             () -> (StructurePieceType.ContextlessType) SagadysseyStructurePiece::new);

@@ -1,0 +1,6752 @@
+{
+  "world": "A-Idea-Original-Architecture",
+  "minecraft": "1.21.11",
+  "spawn": [
+    0,
+    -51,
+    1
+  ],
+  "regions": 8,
+  "chunks": 1379,
+  "decorations": 190,
+  "counts": {
+    "项目模板": 41,
+    "ZIP 原蓝图": 32
+  },
+  "exhibits": [
+    {
+      "number": 1,
+      "ref": "house_cottage_small",
+      "name": "小民居 · 原版",
+      "function": "家庭居住",
+      "scene": "村落住宅区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        11
+      ],
+      "source_sha256": "f85014404d86979ab893f7bc5aa0f0d1a96925ef62dbe7fc5c0d5f97d658471b",
+      "lines": [
+        "001",
+        "小民居",
+        "功能 家庭居住",
+        "场景 村落住宅区"
+      ],
+      "sign": [
+        33,
+        -51,
+        32
+      ],
+      "view": [
+        33,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          30,
+          -52,
+          39
+        ],
+        [
+          36,
+          -44,
+          49
+        ]
+      ],
+      "size": [
+        8,
+        11,
+        9
+      ],
+      "entrance": [
+        33,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            31,
+            -51,
+            40
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            31,
+            -50,
+            48
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            32,
+            -48,
+            49
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            33,
+            -44,
+            48
+          ],
+          "block": "oak_trapdoor"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 2,
+      "ref": "house_cottage_small_birch",
+      "name": "小民居 · 白桦",
+      "function": "家庭居住",
+      "scene": "村落住宅区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        11
+      ],
+      "source_sha256": "5ba775c5846533d81e3691e0ae80ae2011ae07b5b977636884b4129438669d5e",
+      "lines": [
+        "002",
+        "小民居 白桦",
+        "功能 家庭居住",
+        "场景 村落住宅区"
+      ],
+      "sign": [
+        67,
+        -51,
+        32
+      ],
+      "view": [
+        67,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          64,
+          -52,
+          39
+        ],
+        [
+          70,
+          -44,
+          49
+        ]
+      ],
+      "size": [
+        8,
+        11,
+        9
+      ],
+      "entrance": [
+        67,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            65,
+            -51,
+            40
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            65,
+            -50,
+            48
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            66,
+            -48,
+            49
+          ],
+          "block": "dark_oak_slab"
+        },
+        {
+          "pos": [
+            67,
+            -44,
+            48
+          ],
+          "block": "birch_trapdoor"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 3,
+      "ref": "house_cottage_small_spruce",
+      "name": "小民居 · 云杉",
+      "function": "家庭居住",
+      "scene": "村落住宅区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        11
+      ],
+      "source_sha256": "292812264c970a233cda68e1e26ef97e4475ee39d0ff911c990d1e8b1778f5ec",
+      "lines": [
+        "003",
+        "小民居 云杉",
+        "功能 家庭居住",
+        "场景 村落住宅区"
+      ],
+      "sign": [
+        101,
+        -51,
+        32
+      ],
+      "view": [
+        101,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          98,
+          -52,
+          39
+        ],
+        [
+          104,
+          -44,
+          49
+        ]
+      ],
+      "size": [
+        8,
+        11,
+        9
+      ],
+      "entrance": [
+        101,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            99,
+            -51,
+            40
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            99,
+            -50,
+            48
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            100,
+            -48,
+            49
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            101,
+            -44,
+            48
+          ],
+          "block": "spruce_trapdoor"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 4,
+      "ref": "house_cottage_small_acacia",
+      "name": "小民居 · 金合欢",
+      "function": "家庭居住",
+      "scene": "村落住宅区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        11
+      ],
+      "source_sha256": "a8a85a32b50df2bf4b605992afb548ff50cc090fad2d19428107475f8e690cfc",
+      "lines": [
+        "004",
+        "小民居 金合欢",
+        "功能 家庭居住",
+        "场景 村落住宅区"
+      ],
+      "sign": [
+        135,
+        -51,
+        32
+      ],
+      "view": [
+        135,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          132,
+          -52,
+          39
+        ],
+        [
+          138,
+          -44,
+          49
+        ]
+      ],
+      "size": [
+        8,
+        11,
+        9
+      ],
+      "entrance": [
+        135,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            133,
+            -51,
+            40
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            133,
+            -50,
+            48
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            134,
+            -48,
+            49
+          ],
+          "block": "dark_oak_slab"
+        },
+        {
+          "pos": [
+            135,
+            -44,
+            48
+          ],
+          "block": "acacia_trapdoor"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 5,
+      "ref": "house_cottage_medium",
+      "name": "中民居 · 原版",
+      "function": "家庭居住",
+      "scene": "村镇住宅区",
+      "category": "项目模板",
+      "estimate": [
+        13,
+        17
+      ],
+      "source_sha256": "0764a7c7bf8eb0c9066b35e55a7c86d790d73c1a07c928b04740566c68cf742a",
+      "lines": [
+        "005",
+        "中民居",
+        "功能 家庭居住",
+        "场景 村镇住宅区"
+      ],
+      "sign": [
+        169,
+        -51,
+        32
+      ],
+      "view": [
+        169,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          162,
+          -52,
+          39
+        ],
+        [
+          174,
+          -39,
+          54
+        ]
+      ],
+      "size": [
+        13,
+        17,
+        14
+      ],
+      "entrance": [
+        168,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            168,
+            -52,
+            41
+          ],
+          "block": "bricks"
+        },
+        {
+          "pos": [
+            171,
+            -49,
+            44
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            169,
+            -47,
+            54
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            167,
+            -39,
+            52
+          ],
+          "block": "flower_pot"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 6,
+      "ref": "house_cottage_medium_birch",
+      "name": "中民居 · 白桦",
+      "function": "家庭居住",
+      "scene": "村镇住宅区",
+      "category": "项目模板",
+      "estimate": [
+        13,
+        17
+      ],
+      "source_sha256": "f2df951616b307d3a5a30ad3837add18ed0e19f51d7ca040386a366a3d76aeb7",
+      "lines": [
+        "006",
+        "中民居 白桦",
+        "功能 家庭居住",
+        "场景 村镇住宅区"
+      ],
+      "sign": [
+        203,
+        -51,
+        32
+      ],
+      "view": [
+        203,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          196,
+          -52,
+          39
+        ],
+        [
+          208,
+          -39,
+          54
+        ]
+      ],
+      "size": [
+        13,
+        17,
+        14
+      ],
+      "entrance": [
+        202,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            202,
+            -52,
+            41
+          ],
+          "block": "bricks"
+        },
+        {
+          "pos": [
+            205,
+            -49,
+            44
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            203,
+            -47,
+            54
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            201,
+            -39,
+            52
+          ],
+          "block": "flower_pot"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 7,
+      "ref": "house_cottage_medium_spruce",
+      "name": "中民居 · 云杉",
+      "function": "家庭居住",
+      "scene": "村镇住宅区",
+      "category": "项目模板",
+      "estimate": [
+        13,
+        17
+      ],
+      "source_sha256": "8f6b0974ce6534397ca726be6d93deb8c32c6f6cbe662474c6497a351e811db9",
+      "lines": [
+        "007",
+        "中民居 云杉",
+        "功能 家庭居住",
+        "场景 村镇住宅区"
+      ],
+      "sign": [
+        237,
+        -51,
+        32
+      ],
+      "view": [
+        237,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          230,
+          -52,
+          39
+        ],
+        [
+          242,
+          -39,
+          54
+        ]
+      ],
+      "size": [
+        13,
+        17,
+        14
+      ],
+      "entrance": [
+        236,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            236,
+            -52,
+            41
+          ],
+          "block": "bricks"
+        },
+        {
+          "pos": [
+            239,
+            -49,
+            44
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            237,
+            -47,
+            54
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            235,
+            -39,
+            52
+          ],
+          "block": "flower_pot"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 8,
+      "ref": "house_cottage_medium_acacia",
+      "name": "中民居 · 金合欢",
+      "function": "家庭居住",
+      "scene": "村镇住宅区",
+      "category": "项目模板",
+      "estimate": [
+        13,
+        17
+      ],
+      "source_sha256": "335b8fcd5c0b70e254506a558fd93cc638280f207f2153ca1e380ff12b53da89",
+      "lines": [
+        "008",
+        "中民居 金合欢",
+        "功能 家庭居住",
+        "场景 村镇住宅区"
+      ],
+      "sign": [
+        271,
+        -51,
+        32
+      ],
+      "view": [
+        271,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          264,
+          -52,
+          39
+        ],
+        [
+          276,
+          -39,
+          54
+        ]
+      ],
+      "size": [
+        13,
+        17,
+        14
+      ],
+      "entrance": [
+        270,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            270,
+            -52,
+            41
+          ],
+          "block": "bricks"
+        },
+        {
+          "pos": [
+            273,
+            -49,
+            44
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            271,
+            -47,
+            54
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            269,
+            -39,
+            52
+          ],
+          "block": "flower_pot"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 9,
+      "ref": "house_cottage_large",
+      "name": "大宅 · 原版",
+      "function": "大户住宅",
+      "scene": "集镇大户宅地",
+      "category": "项目模板",
+      "estimate": [
+        30,
+        30
+      ],
+      "source_sha256": "9e38210e1c6d961f2868a7c84e534c367b8abd0e7aa2eb29cda29bfba7ed8cde",
+      "lines": [
+        "009",
+        "大宅",
+        "功能 大户住宅",
+        "场景 集镇大户宅地"
+      ],
+      "sign": [
+        311,
+        -51,
+        32
+      ],
+      "view": [
+        311,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          297,
+          -52,
+          40
+        ],
+        [
+          325,
+          -23,
+          68
+        ]
+      ],
+      "size": [
+        30,
+        30,
+        30
+      ],
+      "entrance": [
+        311,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            313,
+            -51,
+            49
+          ],
+          "block": "polished_andesite"
+        },
+        {
+          "pos": [
+            308,
+            -45,
+            60
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            319,
+            -37,
+            49
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            322,
+            -23,
+            55
+          ],
+          "block": "stone_brick_wall"
+        }
+      ],
+      "display_entities": 4
+    },
+    {
+      "number": 10,
+      "ref": "house_cottage_large_birch",
+      "name": "大宅 · 白桦",
+      "function": "大户住宅",
+      "scene": "集镇大户宅地",
+      "category": "项目模板",
+      "estimate": [
+        30,
+        30
+      ],
+      "source_sha256": "d91299475ab0aaabb7632ce4ada19d3624b6f10853f33348464c9e24beabd8a9",
+      "lines": [
+        "010",
+        "大宅 白桦",
+        "功能 大户住宅",
+        "场景 集镇大户宅地"
+      ],
+      "sign": [
+        357,
+        -51,
+        32
+      ],
+      "view": [
+        357,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          343,
+          -52,
+          40
+        ],
+        [
+          371,
+          -23,
+          68
+        ]
+      ],
+      "size": [
+        30,
+        30,
+        30
+      ],
+      "entrance": [
+        357,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            359,
+            -51,
+            49
+          ],
+          "block": "polished_andesite"
+        },
+        {
+          "pos": [
+            354,
+            -45,
+            60
+          ],
+          "block": "birch_planks"
+        },
+        {
+          "pos": [
+            365,
+            -37,
+            49
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            368,
+            -23,
+            55
+          ],
+          "block": "stone_brick_wall"
+        }
+      ],
+      "display_entities": 4
+    },
+    {
+      "number": 11,
+      "ref": "house_cottage_large_spruce",
+      "name": "大宅 · 云杉",
+      "function": "大户住宅",
+      "scene": "集镇大户宅地",
+      "category": "项目模板",
+      "estimate": [
+        30,
+        30
+      ],
+      "source_sha256": "13226ef3fd52e6d2b307478678143ade0b9805535caf72f884173ebba69f691e",
+      "lines": [
+        "011",
+        "大宅 云杉",
+        "功能 大户住宅",
+        "场景 集镇大户宅地"
+      ],
+      "sign": [
+        403,
+        -51,
+        32
+      ],
+      "view": [
+        403,
+        -51,
+        28
+      ],
+      "bounds": [
+        [
+          389,
+          -52,
+          40
+        ],
+        [
+          417,
+          -23,
+          68
+        ]
+      ],
+      "size": [
+        30,
+        30,
+        30
+      ],
+      "entrance": [
+        403,
+        -51,
+        38
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            405,
+            -51,
+            49
+          ],
+          "block": "polished_andesite"
+        },
+        {
+          "pos": [
+            400,
+            -45,
+            60
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            411,
+            -37,
+            49
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            414,
+            -23,
+            55
+          ],
+          "block": "stone_brick_wall"
+        }
+      ],
+      "display_entities": 4
+    },
+    {
+      "number": 12,
+      "ref": "house_cottage_large_acacia",
+      "name": "大宅 · 金合欢",
+      "function": "大户住宅",
+      "scene": "集镇大户宅地",
+      "category": "项目模板",
+      "estimate": [
+        30,
+        30
+      ],
+      "source_sha256": "1ef5d885bc275f594c37587f383b7ad1e00a735648cdbbb15831e20b4488a4de",
+      "lines": [
+        "012",
+        "大宅 金合欢",
+        "功能 大户住宅",
+        "场景 集镇大户宅地"
+      ],
+      "sign": [
+        39,
+        -51,
+        92
+      ],
+      "view": [
+        39,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          25,
+          -52,
+          100
+        ],
+        [
+          53,
+          -23,
+          128
+        ]
+      ],
+      "size": [
+        30,
+        30,
+        30
+      ],
+      "entrance": [
+        39,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            41,
+            -51,
+            109
+          ],
+          "block": "polished_andesite"
+        },
+        {
+          "pos": [
+            36,
+            -45,
+            120
+          ],
+          "block": "acacia_planks"
+        },
+        {
+          "pos": [
+            47,
+            -37,
+            109
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            50,
+            -23,
+            115
+          ],
+          "block": "stone_brick_wall"
+        }
+      ],
+      "display_entities": 4
+    },
+    {
+      "number": 13,
+      "ref": "forge",
+      "name": "铁匠铺 · 原版",
+      "function": "冶炼制具",
+      "scene": "村镇工匠街",
+      "category": "项目模板",
+      "estimate": [
+        12,
+        15
+      ],
+      "source_sha256": "176f37bcb16e00f45f7bb75263f9e45d1b859ef8be91bb4d8f4e87db3826dac4",
+      "lines": [
+        "013",
+        "铁匠铺",
+        "功能 冶炼制具",
+        "场景 村镇工匠街"
+      ],
+      "sign": [
+        79,
+        -51,
+        92
+      ],
+      "view": [
+        79,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          73,
+          -52,
+          99
+        ],
+        [
+          84,
+          -41,
+          113
+        ]
+      ],
+      "size": [
+        12,
+        15,
+        12
+      ],
+      "entrance": [
+        79,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            81,
+            -52,
+            99
+          ],
+          "block": "brick_wall"
+        },
+        {
+          "pos": [
+            80,
+            -50,
+            112
+          ],
+          "block": "stripped_oak_log"
+        },
+        {
+          "pos": [
+            81,
+            -47,
+            110
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            77,
+            -41,
+            113
+          ],
+          "block": "spruce_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 14,
+      "ref": "forge_birch",
+      "name": "铁匠铺 · 白桦",
+      "function": "冶炼制具",
+      "scene": "村镇工匠街",
+      "category": "项目模板",
+      "estimate": [
+        12,
+        15
+      ],
+      "source_sha256": "59eff837ed006c699822cb5424b1b946414574afe87f8dfee659f15abab2f296",
+      "lines": [
+        "014",
+        "铁匠铺 白桦",
+        "功能 冶炼制具",
+        "场景 村镇工匠街"
+      ],
+      "sign": [
+        113,
+        -51,
+        92
+      ],
+      "view": [
+        113,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          107,
+          -52,
+          99
+        ],
+        [
+          118,
+          -41,
+          113
+        ]
+      ],
+      "size": [
+        12,
+        15,
+        12
+      ],
+      "entrance": [
+        113,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            115,
+            -52,
+            99
+          ],
+          "block": "brick_wall"
+        },
+        {
+          "pos": [
+            114,
+            -50,
+            112
+          ],
+          "block": "stripped_birch_log"
+        },
+        {
+          "pos": [
+            115,
+            -47,
+            110
+          ],
+          "block": "dark_oak_slab"
+        },
+        {
+          "pos": [
+            111,
+            -41,
+            113
+          ],
+          "block": "dark_oak_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 15,
+      "ref": "forge_spruce",
+      "name": "铁匠铺 · 云杉",
+      "function": "冶炼制具",
+      "scene": "村镇工匠街",
+      "category": "项目模板",
+      "estimate": [
+        12,
+        15
+      ],
+      "source_sha256": "2d65e1b178ba305d8b2225ff057edf0be0a9c2f2885f9798e3529abd42480cae",
+      "lines": [
+        "015",
+        "铁匠铺 云杉",
+        "功能 冶炼制具",
+        "场景 村镇工匠街"
+      ],
+      "sign": [
+        147,
+        -51,
+        92
+      ],
+      "view": [
+        147,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          141,
+          -52,
+          99
+        ],
+        [
+          152,
+          -41,
+          113
+        ]
+      ],
+      "size": [
+        12,
+        15,
+        12
+      ],
+      "entrance": [
+        147,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            149,
+            -52,
+            99
+          ],
+          "block": "brick_wall"
+        },
+        {
+          "pos": [
+            148,
+            -50,
+            112
+          ],
+          "block": "stripped_spruce_log"
+        },
+        {
+          "pos": [
+            149,
+            -47,
+            110
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            145,
+            -41,
+            113
+          ],
+          "block": "spruce_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 16,
+      "ref": "forge_acacia",
+      "name": "铁匠铺 · 金合欢",
+      "function": "冶炼制具",
+      "scene": "村镇工匠街",
+      "category": "项目模板",
+      "estimate": [
+        12,
+        15
+      ],
+      "source_sha256": "6a2137405db3e290e92397651ea1dd6e921d04cb1407df6a4e4db859d65a0283",
+      "lines": [
+        "016",
+        "铁匠铺 金合欢",
+        "功能 冶炼制具",
+        "场景 村镇工匠街"
+      ],
+      "sign": [
+        181,
+        -51,
+        92
+      ],
+      "view": [
+        181,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          175,
+          -52,
+          99
+        ],
+        [
+          186,
+          -41,
+          113
+        ]
+      ],
+      "size": [
+        12,
+        15,
+        12
+      ],
+      "entrance": [
+        181,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            183,
+            -52,
+            99
+          ],
+          "block": "brick_wall"
+        },
+        {
+          "pos": [
+            182,
+            -50,
+            112
+          ],
+          "block": "stripped_acacia_log"
+        },
+        {
+          "pos": [
+            183,
+            -47,
+            110
+          ],
+          "block": "dark_oak_slab"
+        },
+        {
+          "pos": [
+            179,
+            -41,
+            113
+          ],
+          "block": "dark_oak_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 17,
+      "ref": "stable",
+      "name": "马厩 · 原版",
+      "function": "养马储草",
+      "scene": "庄园与驿道",
+      "category": "项目模板",
+      "estimate": [
+        48,
+        40
+      ],
+      "source_sha256": "a829df7ea6091cef470971bad52c05b79d748201be983e4c4423eaef8812764e",
+      "lines": [
+        "017",
+        "马厩",
+        "功能 养马储草",
+        "场景 庄园与驿道"
+      ],
+      "sign": [
+        230,
+        -51,
+        92
+      ],
+      "view": [
+        230,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          206,
+          -52,
+          99
+        ],
+        [
+          253,
+          -38,
+          138
+        ]
+      ],
+      "size": [
+        48,
+        40,
+        15
+      ],
+      "entrance": [
+        230,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            208,
+            -52,
+            100
+          ],
+          "block": "moss_block"
+        },
+        {
+          "pos": [
+            206,
+            -51,
+            132
+          ],
+          "block": "spruce_fence"
+        },
+        {
+          "pos": [
+            234,
+            -44,
+            99
+          ],
+          "block": "oak_log"
+        },
+        {
+          "pos": [
+            242,
+            -38,
+            113
+          ],
+          "block": "spruce_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 18,
+      "ref": "stable_birch",
+      "name": "马厩 · 白桦",
+      "function": "养马储草",
+      "scene": "庄园与驿道",
+      "category": "项目模板",
+      "estimate": [
+        48,
+        40
+      ],
+      "source_sha256": "1bd425e37619b47a6fe3f94eba515dcc0d462c7143db0bd1cb68f6cef7d4eb14",
+      "lines": [
+        "018",
+        "马厩 白桦",
+        "功能 养马储草",
+        "场景 庄园与驿道"
+      ],
+      "sign": [
+        294,
+        -51,
+        92
+      ],
+      "view": [
+        294,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          270,
+          -52,
+          99
+        ],
+        [
+          317,
+          -38,
+          138
+        ]
+      ],
+      "size": [
+        48,
+        40,
+        15
+      ],
+      "entrance": [
+        294,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            272,
+            -52,
+            100
+          ],
+          "block": "moss_block"
+        },
+        {
+          "pos": [
+            270,
+            -51,
+            132
+          ],
+          "block": "birch_fence"
+        },
+        {
+          "pos": [
+            298,
+            -44,
+            99
+          ],
+          "block": "stripped_birch_log"
+        },
+        {
+          "pos": [
+            306,
+            -38,
+            113
+          ],
+          "block": "dark_oak_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 19,
+      "ref": "stable_spruce",
+      "name": "马厩 · 云杉",
+      "function": "养马储草",
+      "scene": "庄园与驿道",
+      "category": "项目模板",
+      "estimate": [
+        48,
+        40
+      ],
+      "source_sha256": "9dbcf24037e8dfa30fe2373489fa4708af0696546918de95c8fbb6a4864c6fa9",
+      "lines": [
+        "019",
+        "马厩 云杉",
+        "功能 养马储草",
+        "场景 庄园与驿道"
+      ],
+      "sign": [
+        358,
+        -51,
+        92
+      ],
+      "view": [
+        358,
+        -51,
+        88
+      ],
+      "bounds": [
+        [
+          334,
+          -52,
+          99
+        ],
+        [
+          381,
+          -38,
+          138
+        ]
+      ],
+      "size": [
+        48,
+        40,
+        15
+      ],
+      "entrance": [
+        358,
+        -51,
+        98
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            336,
+            -52,
+            100
+          ],
+          "block": "moss_block"
+        },
+        {
+          "pos": [
+            334,
+            -51,
+            132
+          ],
+          "block": "spruce_fence"
+        },
+        {
+          "pos": [
+            362,
+            -44,
+            99
+          ],
+          "block": "spruce_log"
+        },
+        {
+          "pos": [
+            370,
+            -38,
+            113
+          ],
+          "block": "spruce_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 20,
+      "ref": "stable_acacia",
+      "name": "马厩 · 金合欢",
+      "function": "养马储草",
+      "scene": "庄园与驿道",
+      "category": "项目模板",
+      "estimate": [
+        48,
+        40
+      ],
+      "source_sha256": "a71e15841660e652da19513d86eb9d3a7143f6c634cdc9f688c6cdc6f139f78c",
+      "lines": [
+        "020",
+        "马厩 金合欢",
+        "功能 养马储草",
+        "场景 庄园与驿道"
+      ],
+      "sign": [
+        48,
+        -51,
+        162
+      ],
+      "view": [
+        48,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          24,
+          -52,
+          169
+        ],
+        [
+          71,
+          -38,
+          208
+        ]
+      ],
+      "size": [
+        48,
+        40,
+        15
+      ],
+      "entrance": [
+        48,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            26,
+            -52,
+            170
+          ],
+          "block": "moss_block"
+        },
+        {
+          "pos": [
+            24,
+            -51,
+            202
+          ],
+          "block": "acacia_fence"
+        },
+        {
+          "pos": [
+            52,
+            -44,
+            169
+          ],
+          "block": "acacia_log"
+        },
+        {
+          "pos": [
+            60,
+            -38,
+            183
+          ],
+          "block": "dark_oak_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 21,
+      "ref": "vilg_1",
+      "name": "旧村工屋 · 原版",
+      "function": "炉作工屋",
+      "scene": "村落作业区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        9
+      ],
+      "source_sha256": "7eab619d10df8952985e35d3d2616cf8e36159a5c4c730ee20b2faea0f3560eb",
+      "lines": [
+        "021",
+        "旧村工屋",
+        "功能 炉作工屋",
+        "场景 村落作业区"
+      ],
+      "sign": [
+        97,
+        -51,
+        162
+      ],
+      "view": [
+        97,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          93,
+          -52,
+          169
+        ],
+        [
+          100,
+          -44,
+          177
+        ]
+      ],
+      "size": [
+        8,
+        9,
+        9
+      ],
+      "entrance": [
+        97,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            94,
+            -51,
+            170
+          ],
+          "block": "oak_log"
+        },
+        {
+          "pos": [
+            97,
+            -50,
+            176
+          ],
+          "block": "oak_door"
+        },
+        {
+          "pos": [
+            94,
+            -47,
+            169
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            99,
+            -44,
+            173
+          ],
+          "block": "cobblestone_wall"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 22,
+      "ref": "vilg_1_birch",
+      "name": "旧村工屋 · 白桦",
+      "function": "炉作工屋",
+      "scene": "村落作业区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        9
+      ],
+      "source_sha256": "91d1c3cb71f00ad5bfc272e5fcb31ef706b9d22637383591e94058bd616b09a7",
+      "lines": [
+        "022",
+        "旧村工屋 白桦",
+        "功能 炉作工屋",
+        "场景 村落作业区"
+      ],
+      "sign": [
+        131,
+        -51,
+        162
+      ],
+      "view": [
+        131,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          127,
+          -52,
+          169
+        ],
+        [
+          134,
+          -44,
+          177
+        ]
+      ],
+      "size": [
+        8,
+        9,
+        9
+      ],
+      "entrance": [
+        131,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            128,
+            -51,
+            170
+          ],
+          "block": "stripped_birch_log"
+        },
+        {
+          "pos": [
+            131,
+            -50,
+            176
+          ],
+          "block": "birch_door"
+        },
+        {
+          "pos": [
+            128,
+            -47,
+            169
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            133,
+            -44,
+            173
+          ],
+          "block": "cobblestone_wall"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 23,
+      "ref": "vilg_1_spruce",
+      "name": "旧村工屋 · 云杉",
+      "function": "炉作工屋",
+      "scene": "村落作业区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        9
+      ],
+      "source_sha256": "381f33f07aeebec0aebbbbc897043fc0b37838ab3b0636ca0cb35550842b3bb7",
+      "lines": [
+        "023",
+        "旧村工屋 云杉",
+        "功能 炉作工屋",
+        "场景 村落作业区"
+      ],
+      "sign": [
+        165,
+        -51,
+        162
+      ],
+      "view": [
+        165,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          161,
+          -52,
+          169
+        ],
+        [
+          168,
+          -44,
+          177
+        ]
+      ],
+      "size": [
+        8,
+        9,
+        9
+      ],
+      "entrance": [
+        165,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            162,
+            -51,
+            170
+          ],
+          "block": "spruce_log"
+        },
+        {
+          "pos": [
+            165,
+            -50,
+            176
+          ],
+          "block": "spruce_door"
+        },
+        {
+          "pos": [
+            162,
+            -47,
+            169
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            167,
+            -44,
+            173
+          ],
+          "block": "cobblestone_wall"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 24,
+      "ref": "vilg_1_acacia",
+      "name": "旧村工屋 · 金合欢",
+      "function": "炉作工屋",
+      "scene": "村落作业区",
+      "category": "项目模板",
+      "estimate": [
+        8,
+        9
+      ],
+      "source_sha256": "1c126b87b91e27ef157d14dac7f8eacb4b0fd61fa83e395294ab608ef8cb1729",
+      "lines": [
+        "024",
+        "旧村工屋 金合欢",
+        "功能 炉作工屋",
+        "场景 村落作业区"
+      ],
+      "sign": [
+        199,
+        -51,
+        162
+      ],
+      "view": [
+        199,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          195,
+          -52,
+          169
+        ],
+        [
+          202,
+          -44,
+          177
+        ]
+      ],
+      "size": [
+        8,
+        9,
+        9
+      ],
+      "entrance": [
+        199,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            196,
+            -51,
+            170
+          ],
+          "block": "acacia_log"
+        },
+        {
+          "pos": [
+            199,
+            -50,
+            176
+          ],
+          "block": "acacia_door"
+        },
+        {
+          "pos": [
+            196,
+            -47,
+            169
+          ],
+          "block": "dark_oak_stairs"
+        },
+        {
+          "pos": [
+            201,
+            -44,
+            173
+          ],
+          "block": "cobblestone_wall"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 25,
+      "ref": "vilg_2",
+      "name": "旧村住屋 · 原版",
+      "function": "居住储物",
+      "scene": "村落宅院",
+      "category": "项目模板",
+      "estimate": [
+        9,
+        8
+      ],
+      "source_sha256": "c48fd9baf8a4e156af7644fb6d654a78863e263fe7fb7a2a2e4867c8eff9d1b7",
+      "lines": [
+        "025",
+        "旧村住屋",
+        "功能 居住储物",
+        "场景 村落宅院"
+      ],
+      "sign": [
+        233,
+        -51,
+        162
+      ],
+      "view": [
+        233,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          228,
+          -52,
+          169
+        ],
+        [
+          236,
+          -43,
+          176
+        ]
+      ],
+      "size": [
+        9,
+        8,
+        10
+      ],
+      "entrance": [
+        232,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            230,
+            -52,
+            171
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            233,
+            -48,
+            170
+          ],
+          "block": "spruce_log"
+        },
+        {
+          "pos": [
+            231,
+            -46,
+            174
+          ],
+          "block": "spruce_door"
+        },
+        {
+          "pos": [
+            232,
+            -43,
+            176
+          ],
+          "block": "dark_oak_button"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 26,
+      "ref": "vilg_2_birch",
+      "name": "旧村住屋 · 白桦",
+      "function": "居住储物",
+      "scene": "村落宅院",
+      "category": "项目模板",
+      "estimate": [
+        9,
+        8
+      ],
+      "source_sha256": "9698fd4045af612d3d9a2ec43283670edcc84605dd491d2ec6e37fe6866d54b3",
+      "lines": [
+        "026",
+        "旧村住屋 白桦",
+        "功能 居住储物",
+        "场景 村落宅院"
+      ],
+      "sign": [
+        267,
+        -51,
+        162
+      ],
+      "view": [
+        267,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          262,
+          -52,
+          169
+        ],
+        [
+          270,
+          -43,
+          176
+        ]
+      ],
+      "size": [
+        9,
+        8,
+        10
+      ],
+      "entrance": [
+        266,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            264,
+            -52,
+            171
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            267,
+            -48,
+            170
+          ],
+          "block": "stripped_birch_log"
+        },
+        {
+          "pos": [
+            265,
+            -46,
+            174
+          ],
+          "block": "birch_door"
+        },
+        {
+          "pos": [
+            266,
+            -43,
+            176
+          ],
+          "block": "dark_oak_button"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 27,
+      "ref": "vilg_2_spruce",
+      "name": "旧村住屋 · 云杉",
+      "function": "居住储物",
+      "scene": "村落宅院",
+      "category": "项目模板",
+      "estimate": [
+        9,
+        8
+      ],
+      "source_sha256": "1d5b5080d47a73978e80ca403e2ffd0bb6c00c2c0772282cdcf9e9ff14c77dd1",
+      "lines": [
+        "027",
+        "旧村住屋 云杉",
+        "功能 居住储物",
+        "场景 村落宅院"
+      ],
+      "sign": [
+        301,
+        -51,
+        162
+      ],
+      "view": [
+        301,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          296,
+          -52,
+          169
+        ],
+        [
+          304,
+          -43,
+          176
+        ]
+      ],
+      "size": [
+        9,
+        8,
+        10
+      ],
+      "entrance": [
+        300,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            298,
+            -52,
+            171
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            301,
+            -48,
+            170
+          ],
+          "block": "spruce_log"
+        },
+        {
+          "pos": [
+            299,
+            -46,
+            174
+          ],
+          "block": "spruce_door"
+        },
+        {
+          "pos": [
+            300,
+            -43,
+            176
+          ],
+          "block": "dark_oak_button"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 28,
+      "ref": "vilg_2_acacia",
+      "name": "旧村住屋 · 金合欢",
+      "function": "居住储物",
+      "scene": "村落宅院",
+      "category": "项目模板",
+      "estimate": [
+        9,
+        8
+      ],
+      "source_sha256": "5503306a6f868c86ef0921b755b42ea0d77359cbafdb8f1e862c8f8554114372",
+      "lines": [
+        "028",
+        "旧村住屋 金合欢",
+        "功能 居住储物",
+        "场景 村落宅院"
+      ],
+      "sign": [
+        335,
+        -51,
+        162
+      ],
+      "view": [
+        335,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          330,
+          -52,
+          169
+        ],
+        [
+          338,
+          -43,
+          176
+        ]
+      ],
+      "size": [
+        9,
+        8,
+        10
+      ],
+      "entrance": [
+        334,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            332,
+            -52,
+            171
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            335,
+            -48,
+            170
+          ],
+          "block": "acacia_log"
+        },
+        {
+          "pos": [
+            333,
+            -46,
+            174
+          ],
+          "block": "acacia_door"
+        },
+        {
+          "pos": [
+            334,
+            -43,
+            176
+          ],
+          "block": "dark_oak_button"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 29,
+      "ref": "chapel_misty_moon",
+      "name": "雾月教堂 · 原版",
+      "function": "礼拜集会",
+      "scene": "城镇宗教区",
+      "category": "项目模板",
+      "estimate": [
+        59,
+        87
+      ],
+      "source_sha256": "f0d807f88eed68d94aae4895b48315feb55a31eb7d0e8a51ff24ce6914fba275",
+      "lines": [
+        "029",
+        "雾月教堂",
+        "功能 礼拜集会",
+        "场景 城镇宗教区"
+      ],
+      "sign": [
+        389,
+        -51,
+        162
+      ],
+      "view": [
+        389,
+        -51,
+        158
+      ],
+      "bounds": [
+        [
+          360,
+          -52,
+          169
+        ],
+        [
+          418,
+          59,
+          255
+        ]
+      ],
+      "size": [
+        59,
+        87,
+        112
+      ],
+      "entrance": [
+        389,
+        -51,
+        168
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            360,
+            -52,
+            255
+          ],
+          "block": "smooth_stone"
+        },
+        {
+          "pos": [
+            396,
+            -39,
+            249
+          ],
+          "block": "polished_deepslate"
+        },
+        {
+          "pos": [
+            380,
+            -24,
+            207
+          ],
+          "block": "iron_trapdoor"
+        },
+        {
+          "pos": [
+            418,
+            59,
+            169
+          ],
+          "block": "smooth_stone"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 30,
+      "ref": "chapel_misty_moon_birch",
+      "name": "雾月教堂 · 白桦",
+      "function": "礼拜集会",
+      "scene": "城镇宗教区",
+      "category": "项目模板",
+      "estimate": [
+        59,
+        87
+      ],
+      "source_sha256": "98ef589fdc846070b75725c5f313b3ddd9de787292be3d5ea08822c90b9fa944",
+      "lines": [
+        "030",
+        "雾月教堂 白桦",
+        "功能 礼拜集会",
+        "场景 城镇宗教区"
+      ],
+      "sign": [
+        53,
+        -51,
+        279
+      ],
+      "view": [
+        53,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          24,
+          -52,
+          286
+        ],
+        [
+          82,
+          59,
+          372
+        ]
+      ],
+      "size": [
+        59,
+        87,
+        112
+      ],
+      "entrance": [
+        53,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            24,
+            -52,
+            372
+          ],
+          "block": "smooth_stone"
+        },
+        {
+          "pos": [
+            60,
+            -39,
+            366
+          ],
+          "block": "polished_deepslate"
+        },
+        {
+          "pos": [
+            44,
+            -24,
+            324
+          ],
+          "block": "iron_trapdoor"
+        },
+        {
+          "pos": [
+            82,
+            59,
+            286
+          ],
+          "block": "smooth_stone"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 31,
+      "ref": "chapel_misty_moon_spruce",
+      "name": "雾月教堂 · 云杉",
+      "function": "礼拜集会",
+      "scene": "城镇宗教区",
+      "category": "项目模板",
+      "estimate": [
+        59,
+        87
+      ],
+      "source_sha256": "4a45d32cd74edf7e68c6c1350b9e2032387f79cc0582df42cfbfa17d083f2887",
+      "lines": [
+        "031",
+        "雾月教堂 云杉",
+        "功能 礼拜集会",
+        "场景 城镇宗教区"
+      ],
+      "sign": [
+        128,
+        -51,
+        279
+      ],
+      "view": [
+        128,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          99,
+          -52,
+          286
+        ],
+        [
+          157,
+          59,
+          372
+        ]
+      ],
+      "size": [
+        59,
+        87,
+        112
+      ],
+      "entrance": [
+        128,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            99,
+            -52,
+            372
+          ],
+          "block": "smooth_stone"
+        },
+        {
+          "pos": [
+            135,
+            -39,
+            366
+          ],
+          "block": "polished_deepslate"
+        },
+        {
+          "pos": [
+            119,
+            -24,
+            324
+          ],
+          "block": "iron_trapdoor"
+        },
+        {
+          "pos": [
+            157,
+            59,
+            286
+          ],
+          "block": "smooth_stone"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 32,
+      "ref": "chapel_misty_moon_acacia",
+      "name": "雾月教堂 · 金合欢",
+      "function": "礼拜集会",
+      "scene": "城镇宗教区",
+      "category": "项目模板",
+      "estimate": [
+        59,
+        87
+      ],
+      "source_sha256": "c35fd78f0f66a8a2d77174f6ab208cfda5d8b0cb3f9ff44cf13f14eb56090e5b",
+      "lines": [
+        "032",
+        "雾月教堂 金合欢",
+        "功能 礼拜集会",
+        "场景 城镇宗教区"
+      ],
+      "sign": [
+        203,
+        -51,
+        279
+      ],
+      "view": [
+        203,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          174,
+          -52,
+          286
+        ],
+        [
+          232,
+          59,
+          372
+        ]
+      ],
+      "size": [
+        59,
+        87,
+        112
+      ],
+      "entrance": [
+        203,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            174,
+            -52,
+            372
+          ],
+          "block": "smooth_stone"
+        },
+        {
+          "pos": [
+            210,
+            -39,
+            366
+          ],
+          "block": "polished_deepslate"
+        },
+        {
+          "pos": [
+            194,
+            -24,
+            324
+          ],
+          "block": "iron_trapdoor"
+        },
+        {
+          "pos": [
+            232,
+            59,
+            286
+          ],
+          "block": "smooth_stone"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 33,
+      "ref": "watchtower_stone_large",
+      "name": "石瞭望塔 · 原版",
+      "function": "观察巡守",
+      "scene": "道路与边境",
+      "category": "项目模板",
+      "estimate": [
+        19,
+        13
+      ],
+      "source_sha256": "5d4ff9abf0ddc9c40e8e049a8769c75cda53caeae6dc0d683677d9d61485e441",
+      "lines": [
+        "033",
+        "石瞭望塔",
+        "功能 观察巡守",
+        "场景 道路与边境"
+      ],
+      "sign": [
+        258,
+        -51,
+        279
+      ],
+      "view": [
+        258,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          249,
+          -52,
+          286
+        ],
+        [
+          267,
+          -23,
+          298
+        ]
+      ],
+      "size": [
+        19,
+        13,
+        30
+      ],
+      "entrance": [
+        258,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            262,
+            -51,
+            287
+          ],
+          "block": "dark_oak_leaves"
+        },
+        {
+          "pos": [
+            263,
+            -43,
+            290
+          ],
+          "block": "andesite"
+        },
+        {
+          "pos": [
+            262,
+            -36,
+            295
+          ],
+          "block": "calcite"
+        },
+        {
+          "pos": [
+            258,
+            -23,
+            297
+          ],
+          "block": "spruce_slab"
+        }
+      ],
+      "display_entities": 5
+    },
+    {
+      "number": 34,
+      "ref": "watchtower_stone_large_birch",
+      "name": "石瞭望塔 · 白桦",
+      "function": "观察巡守",
+      "scene": "道路与边境",
+      "category": "项目模板",
+      "estimate": [
+        19,
+        13
+      ],
+      "source_sha256": "ee668f4cc29e1b818860f8ac8ee190fe6b5d75a328ef83b56bd93539d7bcc3ff",
+      "lines": [
+        "034",
+        "石瞭望塔 白桦",
+        "功能 观察巡守",
+        "场景 道路与边境"
+      ],
+      "sign": [
+        293,
+        -51,
+        279
+      ],
+      "view": [
+        293,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          284,
+          -52,
+          286
+        ],
+        [
+          302,
+          -23,
+          298
+        ]
+      ],
+      "size": [
+        19,
+        13,
+        30
+      ],
+      "entrance": [
+        293,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            297,
+            -51,
+            287
+          ],
+          "block": "birch_leaves"
+        },
+        {
+          "pos": [
+            298,
+            -43,
+            290
+          ],
+          "block": "andesite"
+        },
+        {
+          "pos": [
+            297,
+            -36,
+            295
+          ],
+          "block": "calcite"
+        },
+        {
+          "pos": [
+            293,
+            -23,
+            297
+          ],
+          "block": "dark_oak_slab"
+        }
+      ],
+      "display_entities": 5
+    },
+    {
+      "number": 35,
+      "ref": "watchtower_stone_large_spruce",
+      "name": "石瞭望塔 · 云杉",
+      "function": "观察巡守",
+      "scene": "道路与边境",
+      "category": "项目模板",
+      "estimate": [
+        19,
+        13
+      ],
+      "source_sha256": "32922eb598ae3b2149f8e3bd7b83b01f55fccea420089051af62a04194e2f635",
+      "lines": [
+        "035",
+        "石瞭望塔 云杉",
+        "功能 观察巡守",
+        "场景 道路与边境"
+      ],
+      "sign": [
+        328,
+        -51,
+        279
+      ],
+      "view": [
+        328,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          319,
+          -52,
+          286
+        ],
+        [
+          337,
+          -23,
+          298
+        ]
+      ],
+      "size": [
+        19,
+        13,
+        30
+      ],
+      "entrance": [
+        328,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            332,
+            -51,
+            287
+          ],
+          "block": "spruce_leaves"
+        },
+        {
+          "pos": [
+            333,
+            -43,
+            290
+          ],
+          "block": "andesite"
+        },
+        {
+          "pos": [
+            332,
+            -36,
+            295
+          ],
+          "block": "calcite"
+        },
+        {
+          "pos": [
+            328,
+            -23,
+            297
+          ],
+          "block": "spruce_slab"
+        }
+      ],
+      "display_entities": 5
+    },
+    {
+      "number": 36,
+      "ref": "watchtower_stone_large_acacia",
+      "name": "石瞭望塔 · 金合欢",
+      "function": "观察巡守",
+      "scene": "道路与边境",
+      "category": "项目模板",
+      "estimate": [
+        19,
+        13
+      ],
+      "source_sha256": "ae4b691354b4a6307b99904ea493682fe9804d99edc6dcba24ab4af09e31ccac",
+      "lines": [
+        "036",
+        "石瞭望塔 金合欢",
+        "功能 观察巡守",
+        "场景 道路与边境"
+      ],
+      "sign": [
+        363,
+        -51,
+        279
+      ],
+      "view": [
+        363,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          354,
+          -52,
+          286
+        ],
+        [
+          372,
+          -23,
+          298
+        ]
+      ],
+      "size": [
+        19,
+        13,
+        30
+      ],
+      "entrance": [
+        363,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            367,
+            -51,
+            287
+          ],
+          "block": "acacia_leaves"
+        },
+        {
+          "pos": [
+            368,
+            -43,
+            290
+          ],
+          "block": "andesite"
+        },
+        {
+          "pos": [
+            367,
+            -36,
+            295
+          ],
+          "block": "calcite"
+        },
+        {
+          "pos": [
+            363,
+            -23,
+            297
+          ],
+          "block": "dark_oak_slab"
+        }
+      ],
+      "display_entities": 5
+    },
+    {
+      "number": 37,
+      "ref": "wallgate",
+      "name": "城门",
+      "function": "界定通道",
+      "scene": "城墙出入口",
+      "category": "项目模板",
+      "estimate": [
+        10,
+        38
+      ],
+      "source_sha256": "f7f882b9e9809dd29758fb0fa8545e4a09a64073c0de86e7e3d7aba8740e1443",
+      "lines": [
+        "037",
+        "城门",
+        "功能 界定通道",
+        "场景 城墙出入口"
+      ],
+      "sign": [
+        398,
+        -51,
+        279
+      ],
+      "view": [
+        398,
+        -51,
+        275
+      ],
+      "bounds": [
+        [
+          393,
+          -52,
+          286
+        ],
+        [
+          402,
+          -40,
+          323
+        ]
+      ],
+      "size": [
+        10,
+        38,
+        13
+      ],
+      "entrance": [
+        398,
+        -51,
+        285
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            398,
+            -51,
+            286
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            394,
+            -49,
+            322
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            397,
+            -46,
+            309
+          ],
+          "block": "cobblestone_stairs"
+        },
+        {
+          "pos": [
+            401,
+            -40,
+            322
+          ],
+          "block": "cobblestone"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 38,
+      "ref": "camp_bandit_small",
+      "name": "强盗营地 · 原版",
+      "function": "野外宿营",
+      "scene": "林地与野外",
+      "category": "项目模板",
+      "estimate": [
+        20,
+        13
+      ],
+      "source_sha256": "53a9de586e30e144cb28a438f10f246079027f52e5afd40188d976bf1cfe5f93",
+      "lines": [
+        "038",
+        "强盗营地",
+        "功能 野外宿营",
+        "场景 林地与野外"
+      ],
+      "sign": [
+        34,
+        -51,
+        396
+      ],
+      "view": [
+        34,
+        -51,
+        392
+      ],
+      "bounds": [
+        [
+          24,
+          -52,
+          403
+        ],
+        [
+          43,
+          -43,
+          415
+        ]
+      ],
+      "size": [
+        20,
+        13,
+        10
+      ],
+      "entrance": [
+        34,
+        -51,
+        402
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            24,
+            -52,
+            403
+          ],
+          "block": "stone"
+        },
+        {
+          "pos": [
+            38,
+            -51,
+            406
+          ],
+          "block": "lantern"
+        },
+        {
+          "pos": [
+            38,
+            -49,
+            405
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            40,
+            -43,
+            412
+          ],
+          "block": "spruce_leaves"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 39,
+      "ref": "camp_bandit_small_birch",
+      "name": "强盗营地 · 白桦",
+      "function": "野外宿营",
+      "scene": "林地与野外",
+      "category": "项目模板",
+      "estimate": [
+        20,
+        13
+      ],
+      "source_sha256": "1f9f71e9715b368b00b6d19355a35ee8ae756dc8bc33f438be873a1297fbcf73",
+      "lines": [
+        "039",
+        "强盗营地 白桦",
+        "功能 野外宿营",
+        "场景 林地与野外"
+      ],
+      "sign": [
+        70,
+        -51,
+        396
+      ],
+      "view": [
+        70,
+        -51,
+        392
+      ],
+      "bounds": [
+        [
+          60,
+          -52,
+          403
+        ],
+        [
+          79,
+          -43,
+          415
+        ]
+      ],
+      "size": [
+        20,
+        13,
+        10
+      ],
+      "entrance": [
+        70,
+        -51,
+        402
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            60,
+            -52,
+            403
+          ],
+          "block": "stone"
+        },
+        {
+          "pos": [
+            74,
+            -51,
+            406
+          ],
+          "block": "lantern"
+        },
+        {
+          "pos": [
+            74,
+            -49,
+            405
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            76,
+            -43,
+            412
+          ],
+          "block": "birch_leaves"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 40,
+      "ref": "camp_bandit_small_spruce",
+      "name": "强盗营地 · 云杉",
+      "function": "野外宿营",
+      "scene": "林地与野外",
+      "category": "项目模板",
+      "estimate": [
+        20,
+        13
+      ],
+      "source_sha256": "7573d46873163f8a40331e99ba22793a5529196eb18a82b3b95ed1c7edf3c5de",
+      "lines": [
+        "040",
+        "强盗营地 云杉",
+        "功能 野外宿营",
+        "场景 林地与野外"
+      ],
+      "sign": [
+        106,
+        -51,
+        396
+      ],
+      "view": [
+        106,
+        -51,
+        392
+      ],
+      "bounds": [
+        [
+          96,
+          -52,
+          403
+        ],
+        [
+          115,
+          -43,
+          415
+        ]
+      ],
+      "size": [
+        20,
+        13,
+        10
+      ],
+      "entrance": [
+        106,
+        -51,
+        402
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            96,
+            -52,
+            403
+          ],
+          "block": "stone"
+        },
+        {
+          "pos": [
+            110,
+            -51,
+            406
+          ],
+          "block": "lantern"
+        },
+        {
+          "pos": [
+            110,
+            -49,
+            405
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            112,
+            -43,
+            412
+          ],
+          "block": "spruce_leaves"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 41,
+      "ref": "camp_bandit_small_acacia",
+      "name": "强盗营地 · 金合欢",
+      "function": "野外宿营",
+      "scene": "林地与野外",
+      "category": "项目模板",
+      "estimate": [
+        20,
+        13
+      ],
+      "source_sha256": "c9e7f25471427201087986ab4b058131baceb441e7bb73e100beced2668fec97",
+      "lines": [
+        "041",
+        "强盗营地 金合欢",
+        "功能 野外宿营",
+        "场景 林地与野外"
+      ],
+      "sign": [
+        142,
+        -51,
+        396
+      ],
+      "view": [
+        142,
+        -51,
+        392
+      ],
+      "bounds": [
+        [
+          132,
+          -52,
+          403
+        ],
+        [
+          151,
+          -43,
+          415
+        ]
+      ],
+      "size": [
+        20,
+        13,
+        10
+      ],
+      "entrance": [
+        142,
+        -51,
+        402
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            132,
+            -52,
+            403
+          ],
+          "block": "stone"
+        },
+        {
+          "pos": [
+            146,
+            -51,
+            406
+          ],
+          "block": "lantern"
+        },
+        {
+          "pos": [
+            146,
+            -49,
+            405
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            148,
+            -43,
+            412
+          ],
+          "block": "acacia_leaves"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 42,
+      "ref": "L01",
+      "name": "中世纪农庄",
+      "function": "农居与储料",
+      "scene": "中世纪农庄",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        50,
+        42
+      ],
+      "lines": [
+        "042 L01",
+        "中世纪农庄",
+        "功能 农居与储料",
+        "场景 中世纪农庄"
+      ],
+      "sign": [
+        49,
+        -51,
+        451
+      ],
+      "view": [
+        49,
+        -51,
+        447
+      ],
+      "bounds": [
+        [
+          32,
+          -52,
+          467
+        ],
+        [
+          64,
+          -12,
+          495
+        ]
+      ],
+      "size": [
+        50,
+        42,
+        41
+      ],
+      "entrance": [
+        49,
+        -51,
+        457
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            39,
+            -52,
+            472
+          ],
+          "block": "rose_bush"
+        },
+        {
+          "pos": [
+            40,
+            -45,
+            478
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            54,
+            -38,
+            482
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            57,
+            -12,
+            473
+          ],
+          "block": "white_stained_glass"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 43,
+      "ref": "L02",
+      "name": "中世纪小屋18_钟楼",
+      "function": "报时与集会",
+      "scene": "中世纪村镇",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        13,
+        13
+      ],
+      "lines": [
+        "043 L02",
+        "中世纪钟楼",
+        "功能 报时与集会",
+        "场景 中世纪村镇"
+      ],
+      "sign": [
+        99,
+        -51,
+        451
+      ],
+      "view": [
+        99,
+        -51,
+        447
+      ],
+      "bounds": [
+        [
+          92,
+          -52,
+          458
+        ],
+        [
+          104,
+          -19,
+          470
+        ]
+      ],
+      "size": [
+        13,
+        13,
+        34
+      ],
+      "entrance": [
+        98,
+        -51,
+        457
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            104,
+            -52,
+            458
+          ],
+          "block": "lime_stained_glass"
+        },
+        {
+          "pos": [
+            95,
+            -44,
+            467
+          ],
+          "block": "cobblestone_slab"
+        },
+        {
+          "pos": [
+            100,
+            -34,
+            465
+          ],
+          "block": "white_concrete"
+        },
+        {
+          "pos": [
+            92,
+            -19,
+            470
+          ],
+          "block": "lime_stained_glass"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 44,
+      "ref": "L03",
+      "name": "中世纪小屋_九_学校",
+      "function": "授课与读写",
+      "scene": "中世纪村镇",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        18,
+        27
+      ],
+      "lines": [
+        "044 L03",
+        "中世纪学校",
+        "功能 授课与读写",
+        "场景 中世纪村镇"
+      ],
+      "sign": [
+        133,
+        -51,
+        451
+      ],
+      "view": [
+        133,
+        -51,
+        447
+      ],
+      "bounds": [
+        [
+          124,
+          -52,
+          458
+        ],
+        [
+          141,
+          -38,
+          484
+        ]
+      ],
+      "size": [
+        18,
+        27,
+        15
+      ],
+      "entrance": [
+        133,
+        -51,
+        457
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            141,
+            -52,
+            458
+          ],
+          "block": "lime_stained_glass"
+        },
+        {
+          "pos": [
+            129,
+            -48,
+            464
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            134,
+            -44,
+            460
+          ],
+          "block": "spruce_stairs"
+        },
+        {
+          "pos": [
+            124,
+            -38,
+            484
+          ],
+          "block": "lime_stained_glass"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 45,
+      "ref": "L04",
+      "name": "中世纪小屋_五_农场小屋",
+      "function": "农居与备料",
+      "scene": "田边小聚落",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        16,
+        20
+      ],
+      "lines": [
+        "045 L04",
+        "中世纪农场小屋",
+        "功能 农居与备料",
+        "场景 田边小聚落"
+      ],
+      "sign": [
+        167,
+        -51,
+        451
+      ],
+      "view": [
+        167,
+        -51,
+        447
+      ],
+      "bounds": [
+        [
+          159,
+          -52,
+          458
+        ],
+        [
+          174,
+          -42,
+          477
+        ]
+      ],
+      "size": [
+        16,
+        20,
+        11
+      ],
+      "entrance": [
+        167,
+        -51,
+        457
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            174,
+            -52,
+            458
+          ],
+          "block": "lime_stained_glass"
+        },
+        {
+          "pos": [
+            172,
+            -50,
+            474
+          ],
+          "block": "spruce_fence"
+        },
+        {
+          "pos": [
+            162,
+            -47,
+            468
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            159,
+            -42,
+            477
+          ],
+          "block": "lime_stained_glass"
+        }
+      ],
+      "display_entities": 4
+    },
+    {
+      "number": 46,
+      "ref": "L05",
+      "name": "中世纪小屋_十二_图书馆",
+      "function": "阅读与藏书",
+      "scene": "村镇文化区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        19,
+        31
+      ],
+      "lines": [
+        "046 L05",
+        "中世纪图书馆",
+        "功能 阅读与藏书",
+        "场景 村镇文化区"
+      ],
+      "sign": [
+        201,
+        -51,
+        451
+      ],
+      "view": [
+        201,
+        -51,
+        447
+      ],
+      "bounds": [
+        [
+          192,
+          -52,
+          458
+        ],
+        [
+          210,
+          -36,
+          488
+        ]
+      ],
+      "size": [
+        19,
+        31,
+        17
+      ],
+      "entrance": [
+        201,
+        -51,
+        457
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            210,
+            -52,
+            458
+          ],
+          "block": "lime_stained_glass"
+        },
+        {
+          "pos": [
+            206,
+            -48,
+            464
+          ],
+          "block": "white_concrete"
+        },
+        {
+          "pos": [
+            196,
+            -44,
+            464
+          ],
+          "block": "spruce_stairs"
+        },
+        {
+          "pos": [
+            192,
+            -36,
+            488
+          ],
+          "block": "lime_stained_glass"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 47,
+      "ref": "L06",
+      "name": "中世纪村庄房屋_存放木材",
+      "function": "堆放与取木",
+      "scene": "林场木料区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        17,
+        27
+      ],
+      "lines": [
+        "047 L06",
+        "中世纪木材仓屋",
+        "功能 堆放与取木",
+        "场景 林场木料区"
+      ],
+      "sign": [
+        236,
+        -51,
+        451
+      ],
+      "view": [
+        236,
+        -51,
+        447
+      ],
+      "bounds": [
+        [
+          227,
+          -52,
+          458
+        ],
+        [
+          243,
+          -28,
+          484
+        ]
+      ],
+      "size": [
+        17,
+        27,
+        25
+      ],
+      "entrance": [
+        235,
+        -51,
+        457
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            242,
+            -52,
+            475
+          ],
+          "block": "andesite"
+        },
+        {
+          "pos": [
+            240,
+            -49,
+            473
+          ],
+          "block": "sandstone"
+        },
+        {
+          "pos": [
+            233,
+            -45,
+            480
+          ],
+          "block": "oak_planks"
+        },
+        {
+          "pos": [
+            236,
+            -28,
+            475
+          ],
+          "block": "flower_pot"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 48,
+      "ref": "L07",
+      "name": "中型哥特式教堂",
+      "function": "举行礼拜",
+      "scene": "大型城镇中心",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        286,
+        149
+      ],
+      "lines": [
+        "048 L07",
+        "中型哥特式教堂",
+        "功能 举行礼拜",
+        "场景 大型城镇中心"
+      ],
+      "sign": [
+        167,
+        -51,
+        523
+      ],
+      "view": [
+        167,
+        -51,
+        519
+      ],
+      "bounds": [
+        [
+          24,
+          -52,
+          530
+        ],
+        [
+          309,
+          133,
+          678
+        ]
+      ],
+      "size": [
+        286,
+        149,
+        186
+      ],
+      "entrance": [
+        167,
+        -51,
+        529
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            24,
+            -52,
+            530
+          ],
+          "block": "diamond_block"
+        },
+        {
+          "pos": [
+            135,
+            -35,
+            641
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            141,
+            -2,
+            588
+          ],
+          "block": "polished_andesite_stairs"
+        },
+        {
+          "pos": [
+            24,
+            133,
+            530
+          ],
+          "block": "diamond_block"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 49,
+      "ref": "L08",
+      "name": "云杉小教堂",
+      "function": "社区礼拜",
+      "scene": "林地村镇",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        16,
+        11
+      ],
+      "lines": [
+        "049 L08",
+        "云杉小教堂",
+        "功能 社区礼拜",
+        "场景 林地村镇"
+      ],
+      "sign": [
+        335,
+        -51,
+        523
+      ],
+      "view": [
+        335,
+        -51,
+        519
+      ],
+      "bounds": [
+        [
+          327,
+          -52,
+          530
+        ],
+        [
+          342,
+          -27,
+          540
+        ]
+      ],
+      "size": [
+        16,
+        11,
+        26
+      ],
+      "entrance": [
+        335,
+        -51,
+        529
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            330,
+            -52,
+            532
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            330,
+            -49,
+            535
+          ],
+          "block": "spruce_fence"
+        },
+        {
+          "pos": [
+            327,
+            -45,
+            535
+          ],
+          "block": "spruce_stairs"
+        },
+        {
+          "pos": [
+            336,
+            -27,
+            535
+          ],
+          "block": "spruce_fence"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 50,
+      "ref": "L09",
+      "name": "伦布里奇城堡",
+      "function": "城防与驻守",
+      "scene": "中世纪镇区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        67,
+        58
+      ],
+      "lines": [
+        "050 L09",
+        "伦布里奇城堡",
+        "功能 城防与驻守",
+        "场景 中世纪镇区"
+      ],
+      "sign": [
+        393,
+        -51,
+        523
+      ],
+      "view": [
+        393,
+        -51,
+        519
+      ],
+      "bounds": [
+        [
+          360,
+          -52,
+          530
+        ],
+        [
+          426,
+          -32,
+          587
+        ]
+      ],
+      "size": [
+        67,
+        58,
+        21
+      ],
+      "entrance": [
+        393,
+        -51,
+        529
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            389,
+            -52,
+            547
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            362,
+            -49,
+            533
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            409,
+            -46,
+            550
+          ],
+          "block": "cobblestone"
+        },
+        {
+          "pos": [
+            393,
+            -32,
+            555
+          ],
+          "block": "oak_fence"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 51,
+      "ref": "L10",
+      "name": "农场小镇_风车_一",
+      "function": "迎风磨粮",
+      "scene": "农场高地",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        11,
+        15
+      ],
+      "lines": [
+        "051 L10",
+        "农场小镇风车",
+        "功能 迎风磨粮",
+        "场景 农场高地"
+      ],
+      "sign": [
+        33,
+        -51,
+        702
+      ],
+      "view": [
+        33,
+        -51,
+        698
+      ],
+      "bounds": [
+        [
+          27,
+          -52,
+          709
+        ],
+        [
+          37,
+          -29,
+          723
+        ]
+      ],
+      "size": [
+        11,
+        15,
+        24
+      ],
+      "entrance": [
+        32,
+        -51,
+        708
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            32,
+            -52,
+            712
+          ],
+          "block": "oak_planks"
+        },
+        {
+          "pos": [
+            31,
+            -46,
+            712
+          ],
+          "block": "oak_stairs"
+        },
+        {
+          "pos": [
+            32,
+            -40,
+            718
+          ],
+          "block": "oak_log"
+        },
+        {
+          "pos": [
+            32,
+            -29,
+            716
+          ],
+          "block": "oak_planks"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 52,
+      "ref": "L11",
+      "name": "古老的要塞",
+      "function": "防御与巡守",
+      "scene": "水域防御点",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        34,
+        34
+      ],
+      "lines": [
+        "052 L11",
+        "古老的要塞",
+        "功能 防御与巡守",
+        "场景 水域防御点"
+      ],
+      "sign": [
+        75,
+        -51,
+        702
+      ],
+      "view": [
+        75,
+        -51,
+        698
+      ],
+      "bounds": [
+        [
+          58,
+          -56,
+          709
+        ],
+        [
+          91,
+          -25,
+          742
+        ]
+      ],
+      "size": [
+        34,
+        34,
+        32
+      ],
+      "entrance": [
+        75,
+        -51,
+        708
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            58,
+            -56,
+            709
+          ],
+          "block": "stone"
+        },
+        {
+          "pos": [
+            82,
+            -52,
+            714
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            66,
+            -41,
+            728
+          ],
+          "block": "oak_stairs"
+        },
+        {
+          "pos": [
+            81,
+            -25,
+            736
+          ],
+          "block": "torch"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 53,
+      "ref": "L12",
+      "name": "大型马厩",
+      "function": "马匹圈养",
+      "scene": "庄园马场",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        112,
+        73
+      ],
+      "lines": [
+        "053 L12",
+        "大型马厩",
+        "功能 马匹圈养",
+        "场景 庄园马场"
+      ],
+      "sign": [
+        164,
+        -51,
+        702
+      ],
+      "view": [
+        164,
+        -51,
+        698
+      ],
+      "bounds": [
+        [
+          108,
+          -52,
+          709
+        ],
+        [
+          219,
+          -16,
+          781
+        ]
+      ],
+      "size": [
+        112,
+        73,
+        37
+      ],
+      "entrance": [
+        164,
+        -51,
+        708
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            131,
+            -52,
+            722
+          ],
+          "block": "raw_iron_block"
+        },
+        {
+          "pos": [
+            161,
+            -49,
+            732
+          ],
+          "block": "dark_oak_trapdoor"
+        },
+        {
+          "pos": [
+            155,
+            -37,
+            727
+          ],
+          "block": "deepslate_tile_stairs"
+        },
+        {
+          "pos": [
+            189,
+            -16,
+            738
+          ],
+          "block": "iron_chain"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 54,
+      "ref": "L13",
+      "name": "小房屋第一弹",
+      "function": "小户居住",
+      "scene": "村镇住宅区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        15,
+        11
+      ],
+      "lines": [
+        "054 L13",
+        "小房屋第一弹",
+        "功能 小户居住",
+        "场景 村镇住宅区"
+      ],
+      "sign": [
+        245,
+        -51,
+        702
+      ],
+      "view": [
+        245,
+        -51,
+        698
+      ],
+      "bounds": [
+        [
+          237,
+          -52,
+          709
+        ],
+        [
+          251,
+          -33,
+          719
+        ]
+      ],
+      "size": [
+        15,
+        11,
+        20
+      ],
+      "entrance": [
+        244,
+        -51,
+        708
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            240,
+            -52,
+            710
+          ],
+          "block": "stone_brick_stairs"
+        },
+        {
+          "pos": [
+            246,
+            -49,
+            712
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            248,
+            -46,
+            712
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            246,
+            -33,
+            714
+          ],
+          "block": "cobweb"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 55,
+      "ref": "L14",
+      "name": "小教堂_一",
+      "function": "社区礼拜",
+      "scene": "村镇街坊",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        15,
+        15
+      ],
+      "lines": [
+        "055 L14",
+        "小教堂_一",
+        "功能 社区礼拜",
+        "场景 村镇街坊"
+      ],
+      "sign": [
+        279,
+        -51,
+        702
+      ],
+      "view": [
+        279,
+        -51,
+        698
+      ],
+      "bounds": [
+        [
+          271,
+          -52,
+          709
+        ],
+        [
+          285,
+          -36,
+          723
+        ]
+      ],
+      "size": [
+        15,
+        15,
+        17
+      ],
+      "entrance": [
+        278,
+        -51,
+        708
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            276,
+            -52,
+            712
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            281,
+            -50,
+            719
+          ],
+          "block": "potted_azure_bluet"
+        },
+        {
+          "pos": [
+            282,
+            -44,
+            719
+          ],
+          "block": "jungle_stairs"
+        },
+        {
+          "pos": [
+            281,
+            -36,
+            717
+          ],
+          "block": "jungle_stairs"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 56,
+      "ref": "L15",
+      "name": "小教堂_二",
+      "function": "举办礼仪",
+      "scene": "镇区宗教用地",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        55,
+        43
+      ],
+      "lines": [
+        "056 L15",
+        "小教堂_二",
+        "功能 举办礼仪",
+        "场景 镇区宗教用地"
+      ],
+      "sign": [
+        331,
+        -51,
+        702
+      ],
+      "view": [
+        331,
+        -51,
+        698
+      ],
+      "bounds": [
+        [
+          304,
+          -52,
+          709
+        ],
+        [
+          358,
+          -14,
+          751
+        ]
+      ],
+      "size": [
+        55,
+        43,
+        39
+      ],
+      "entrance": [
+        331,
+        -51,
+        708
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            314,
+            -52,
+            717
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            329,
+            -46,
+            716
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            343,
+            -38,
+            722
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            313,
+            -14,
+            730
+          ],
+          "block": "chiseled_stone_bricks"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 57,
+      "ref": "L16",
+      "name": "尘泥小筑",
+      "function": "居住与养蜂",
+      "scene": "林地居民点",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        36,
+        56
+      ],
+      "lines": [
+        "057 L16",
+        "尘泥小筑",
+        "功能 居住与养蜂",
+        "场景 林地居民点"
+      ],
+      "sign": [
+        393,
+        -51,
+        702
+      ],
+      "view": [
+        393,
+        -51,
+        698
+      ],
+      "bounds": [
+        [
+          379,
+          -52,
+          715
+        ],
+        [
+          407,
+          -11,
+          759
+        ]
+      ],
+      "size": [
+        36,
+        56,
+        42
+      ],
+      "entrance": [
+        393,
+        -51,
+        708
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            386,
+            -52,
+            721
+          ],
+          "block": "mud_brick_wall"
+        },
+        {
+          "pos": [
+            404,
+            -44,
+            729
+          ],
+          "block": "spruce_fence"
+        },
+        {
+          "pos": [
+            403,
+            -38,
+            730
+          ],
+          "block": "oak_trapdoor"
+        },
+        {
+          "pos": [
+            404,
+            -11,
+            744
+          ],
+          "block": "cobbled_deepslate"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 58,
+      "ref": "L17",
+      "name": "摊位第二弹",
+      "function": "摊售货物",
+      "scene": "开放集市",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        5,
+        5
+      ],
+      "lines": [
+        "058 L17",
+        "摊位第二弹",
+        "功能 摊售货物",
+        "场景 开放集市"
+      ],
+      "sign": [
+        33,
+        -51,
+        805
+      ],
+      "view": [
+        33,
+        -51,
+        801
+      ],
+      "bounds": [
+        [
+          30,
+          -52,
+          812
+        ],
+        [
+          34,
+          -48,
+          816
+        ]
+      ],
+      "size": [
+        5,
+        5,
+        5
+      ],
+      "entrance": [
+        32,
+        -51,
+        811
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            30,
+            -52,
+            812
+          ],
+          "block": "cobblestone_wall"
+        },
+        {
+          "pos": [
+            30,
+            -51,
+            813
+          ],
+          "block": "oak_fence"
+        },
+        {
+          "pos": [
+            32,
+            -49,
+            813
+          ],
+          "block": "spruce_planks"
+        },
+        {
+          "pos": [
+            32,
+            -48,
+            816
+          ],
+          "block": "spruce_stairs"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 59,
+      "ref": "L18",
+      "name": "教堂_三",
+      "function": "礼拜与集会",
+      "scene": "修院宗教区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        15,
+        23
+      ],
+      "lines": [
+        "059 L18",
+        "教堂_三",
+        "功能 礼拜与集会",
+        "场景 修院宗教区"
+      ],
+      "sign": [
+        67,
+        -51,
+        805
+      ],
+      "view": [
+        67,
+        -51,
+        801
+      ],
+      "bounds": [
+        [
+          59,
+          -52,
+          812
+        ],
+        [
+          73,
+          -25,
+          834
+        ]
+      ],
+      "size": [
+        15,
+        23,
+        28
+      ],
+      "entrance": [
+        66,
+        -51,
+        811
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            60,
+            -52,
+            813
+          ],
+          "block": "stripped_spruce_log"
+        },
+        {
+          "pos": [
+            72,
+            -50,
+            825
+          ],
+          "block": "stripped_spruce_log"
+        },
+        {
+          "pos": [
+            63,
+            -45,
+            832
+          ],
+          "block": "stripped_spruce_log"
+        },
+        {
+          "pos": [
+            66,
+            -25,
+            830
+          ],
+          "block": "lantern"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 60,
+      "ref": "L19",
+      "name": "新巴洛克风格宫殿",
+      "function": "会客与典礼",
+      "scene": "宫廷景观区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        83,
+        71
+      ],
+      "lines": [
+        "060 L19",
+        "新巴洛克风格宫殿",
+        "功能 会客与典礼",
+        "场景 宫廷景观区"
+      ],
+      "sign": [
+        133,
+        -51,
+        805
+      ],
+      "view": [
+        133,
+        -51,
+        801
+      ],
+      "bounds": [
+        [
+          92,
+          -52,
+          812
+        ],
+        [
+          174,
+          -11,
+          882
+        ]
+      ],
+      "size": [
+        83,
+        71,
+        42
+      ],
+      "entrance": [
+        133,
+        -51,
+        811
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            136,
+            -52,
+            812
+          ],
+          "block": "cobblestone_wall"
+        },
+        {
+          "pos": [
+            136,
+            -42,
+            813
+          ],
+          "block": "quartz_block"
+        },
+        {
+          "pos": [
+            147,
+            -32,
+            877
+          ],
+          "block": "bricks"
+        },
+        {
+          "pos": [
+            141,
+            -11,
+            850
+          ],
+          "block": "gray_terracotta"
+        }
+      ],
+      "display_entities": 18
+    },
+    {
+      "number": 61,
+      "ref": "L20",
+      "name": "村民交易所_一",
+      "function": "村民交易",
+      "scene": "集镇贸易区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        41,
+        48
+      ],
+      "lines": [
+        "061 L20",
+        "村民交易所",
+        "功能 村民交易",
+        "场景 集镇贸易区"
+      ],
+      "sign": [
+        211,
+        -51,
+        805
+      ],
+      "view": [
+        211,
+        -51,
+        801
+      ],
+      "bounds": [
+        [
+          191,
+          -52,
+          812
+        ],
+        [
+          231,
+          -20,
+          859
+        ]
+      ],
+      "size": [
+        41,
+        48,
+        33
+      ],
+      "entrance": [
+        211,
+        -51,
+        811
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            203,
+            -52,
+            812
+          ],
+          "block": "light"
+        },
+        {
+          "pos": [
+            207,
+            -49,
+            840
+          ],
+          "block": "oak_fence"
+        },
+        {
+          "pos": [
+            203,
+            -45,
+            815
+          ],
+          "block": "bookshelf"
+        },
+        {
+          "pos": [
+            204,
+            -20,
+            824
+          ],
+          "block": "iron_bars"
+        }
+      ],
+      "display_entities": 58
+    },
+    {
+      "number": 62,
+      "ref": "L21",
+      "name": "欧式酒馆",
+      "function": "饮食与休憩",
+      "scene": "城镇商业区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        73,
+        52
+      ],
+      "lines": [
+        "062 L21",
+        "欧式酒馆",
+        "功能 饮食与休憩",
+        "场景 城镇商业区"
+      ],
+      "sign": [
+        284,
+        -51,
+        805
+      ],
+      "view": [
+        284,
+        -51,
+        801
+      ],
+      "bounds": [
+        [
+          248,
+          -52,
+          812
+        ],
+        [
+          320,
+          21,
+          863
+        ]
+      ],
+      "size": [
+        73,
+        52,
+        74
+      ],
+      "entrance": [
+        284,
+        -51,
+        811
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            305,
+            -52,
+            818
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            314,
+            -44,
+            835
+          ],
+          "block": "stripped_spruce_log"
+        },
+        {
+          "pos": [
+            308,
+            -31,
+            858
+          ],
+          "block": "mud_brick_slab"
+        },
+        {
+          "pos": [
+            248,
+            21,
+            863
+          ],
+          "block": "quartz_bricks"
+        }
+      ],
+      "display_entities": 2
+    },
+    {
+      "number": 63,
+      "ref": "L22",
+      "name": "游侠塔楼",
+      "function": "瞭望与值守",
+      "scene": "边境高地",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        16,
+        16
+      ],
+      "lines": [
+        "063 L22",
+        "游侠塔楼",
+        "功能 瞭望与值守",
+        "场景 边境高地"
+      ],
+      "sign": [
+        346,
+        -51,
+        805
+      ],
+      "view": [
+        346,
+        -51,
+        801
+      ],
+      "bounds": [
+        [
+          338,
+          -52,
+          812
+        ],
+        [
+          353,
+          -23,
+          827
+        ]
+      ],
+      "size": [
+        16,
+        16,
+        30
+      ],
+      "entrance": [
+        346,
+        -51,
+        811
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            346,
+            -52,
+            814
+          ],
+          "block": "white_tulip"
+        },
+        {
+          "pos": [
+            342,
+            -40,
+            824
+          ],
+          "block": "oak_log"
+        },
+        {
+          "pos": [
+            343,
+            -29,
+            825
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            345,
+            -23,
+            821
+          ],
+          "block": "stone_button"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 64,
+      "ref": "L23",
+      "name": "石屋_二",
+      "function": "石砌居住",
+      "scene": "坡地聚落",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        14,
+        17
+      ],
+      "lines": [
+        "064 L23",
+        "石屋_二",
+        "功能 石砌居住",
+        "场景 坡地聚落"
+      ],
+      "sign": [
+        380,
+        -51,
+        805
+      ],
+      "view": [
+        380,
+        -51,
+        801
+      ],
+      "bounds": [
+        [
+          373,
+          -52,
+          812
+        ],
+        [
+          386,
+          -33,
+          828
+        ]
+      ],
+      "size": [
+        14,
+        17,
+        20
+      ],
+      "entrance": [
+        380,
+        -51,
+        811
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            373,
+            -52,
+            812
+          ],
+          "block": "smooth_stone_slab"
+        },
+        {
+          "pos": [
+            383,
+            -49,
+            826
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            385,
+            -43,
+            814
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            381,
+            -33,
+            818
+          ],
+          "block": "stone_brick_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 65,
+      "ref": "L24",
+      "name": "练泥工厂",
+      "function": "黏土制备",
+      "scene": "陶作工坊区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        32,
+        29
+      ],
+      "lines": [
+        "065 L24",
+        "练泥工厂",
+        "功能 黏土制备",
+        "场景 陶作工坊区"
+      ],
+      "sign": [
+        40,
+        -51,
+        906
+      ],
+      "view": [
+        40,
+        -51,
+        902
+      ],
+      "bounds": [
+        [
+          27,
+          -55,
+          915
+        ],
+        [
+          54,
+          -26,
+          938
+        ]
+      ],
+      "size": [
+        32,
+        29,
+        30
+      ],
+      "entrance": [
+        40,
+        -51,
+        912
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            28,
+            -55,
+            918
+          ],
+          "block": "pink_concrete"
+        },
+        {
+          "pos": [
+            27,
+            -48,
+            929
+          ],
+          "block": "stone_bricks"
+        },
+        {
+          "pos": [
+            30,
+            -44,
+            917
+          ],
+          "block": "redstone_wall_torch"
+        },
+        {
+          "pos": [
+            48,
+            -26,
+            921
+          ],
+          "block": "waxed_exposed_lightning_rod"
+        }
+      ],
+      "display_entities": 2
+    },
+    {
+      "number": 66,
+      "ref": "L25",
+      "name": "蓝顶现代住宅",
+      "function": "现代居住",
+      "scene": "现代住宅区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        58,
+        45
+      ],
+      "lines": [
+        "066 L25",
+        "蓝顶现代住宅",
+        "功能 现代居住",
+        "场景 现代住宅区"
+      ],
+      "sign": [
+        101,
+        -51,
+        906
+      ],
+      "view": [
+        101,
+        -51,
+        902
+      ],
+      "bounds": [
+        [
+          72,
+          -52,
+          914
+        ],
+        [
+          129,
+          -26,
+          957
+        ]
+      ],
+      "size": [
+        58,
+        45,
+        27
+      ],
+      "entrance": [
+        101,
+        -51,
+        912
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            72,
+            -52,
+            914
+          ],
+          "block": "jungle_leaves"
+        },
+        {
+          "pos": [
+            104,
+            -49,
+            924
+          ],
+          "block": "purple_carpet"
+        },
+        {
+          "pos": [
+            106,
+            -39,
+            932
+          ],
+          "block": "green_concrete"
+        },
+        {
+          "pos": [
+            113,
+            -26,
+            931
+          ],
+          "block": "torch"
+        }
+      ],
+      "display_entities": 39
+    },
+    {
+      "number": 67,
+      "ref": "L26",
+      "name": "西班牙陶顶别墅",
+      "function": "别墅居住",
+      "scene": "地中海风庭院",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        88,
+        67
+      ],
+      "lines": [
+        "067 L26",
+        "西班牙陶顶别墅",
+        "功能 别墅居住",
+        "场景 地中海风庭院"
+      ],
+      "sign": [
+        190,
+        -51,
+        906
+      ],
+      "view": [
+        190,
+        -51,
+        902
+      ],
+      "bounds": [
+        [
+          159,
+          -52,
+          914
+        ],
+        [
+          222,
+          4,
+          972
+        ]
+      ],
+      "size": [
+        88,
+        67,
+        57
+      ],
+      "entrance": [
+        190,
+        -51,
+        912
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            169,
+            -52,
+            914
+          ],
+          "block": "mossy_cobblestone_slab"
+        },
+        {
+          "pos": [
+            166,
+            -44,
+            949
+          ],
+          "block": "bricks"
+        },
+        {
+          "pos": [
+            207,
+            -34,
+            959
+          ],
+          "block": "granite"
+        },
+        {
+          "pos": [
+            192,
+            4,
+            958
+          ],
+          "block": "glass"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 68,
+      "ref": "L27",
+      "name": "象牙城堡",
+      "function": "城防与驻守",
+      "scene": "大型城堡区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        210,
+        263
+      ],
+      "lines": [
+        "068 L27",
+        "象牙城堡",
+        "功能 城防与驻守",
+        "场景 大型城堡区"
+      ],
+      "sign": [
+        129,
+        -51,
+        1003
+      ],
+      "view": [
+        129,
+        -51,
+        999
+      ],
+      "bounds": [
+        [
+          31,
+          -52,
+          1020
+        ],
+        [
+          220,
+          95,
+          1258
+        ]
+      ],
+      "size": [
+        210,
+        263,
+        148
+      ],
+      "entrance": [
+        129,
+        -51,
+        1009
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            164,
+            -52,
+            1020
+          ],
+          "block": "stone"
+        },
+        {
+          "pos": [
+            75,
+            -40,
+            1117
+          ],
+          "block": "tuff"
+        },
+        {
+          "pos": [
+            83,
+            -23,
+            1214
+          ],
+          "block": "cyan_terracotta"
+        },
+        {
+          "pos": [
+            84,
+            95,
+            1166
+          ],
+          "block": "iron_chain"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 69,
+      "ref": "L28",
+      "name": "质朴居所",
+      "function": "居住与养蜂",
+      "scene": "乡野农居",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        27,
+        29
+      ],
+      "lines": [
+        "069 L28",
+        "质朴居所",
+        "功能 居住与养蜂",
+        "场景 乡野农居"
+      ],
+      "sign": [
+        263,
+        -51,
+        1003
+      ],
+      "view": [
+        263,
+        -51,
+        999
+      ],
+      "bounds": [
+        [
+          250,
+          -52,
+          1010
+        ],
+        [
+          276,
+          -12,
+          1038
+        ]
+      ],
+      "size": [
+        27,
+        29,
+        41
+      ],
+      "entrance": [
+        263,
+        -51,
+        1009
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            266,
+            -52,
+            1016
+          ],
+          "block": "blast_furnace"
+        },
+        {
+          "pos": [
+            259,
+            -44,
+            1033
+          ],
+          "block": "stripped_oak_wood"
+        },
+        {
+          "pos": [
+            268,
+            -36,
+            1028
+          ],
+          "block": "stripped_spruce_log"
+        },
+        {
+          "pos": [
+            267,
+            -12,
+            1034
+          ],
+          "block": "flower_pot"
+        }
+      ],
+      "display_entities": 28
+    },
+    {
+      "number": 70,
+      "ref": "L29",
+      "name": "贸易站",
+      "function": "换货与存货",
+      "scene": "集镇街区",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        11,
+        11
+      ],
+      "lines": [
+        "070 L29",
+        "贸易站",
+        "功能 换货与存货",
+        "场景 集镇街区"
+      ],
+      "sign": [
+        302,
+        -51,
+        1003
+      ],
+      "view": [
+        302,
+        -51,
+        999
+      ],
+      "bounds": [
+        [
+          296,
+          -52,
+          1010
+        ],
+        [
+          306,
+          -44,
+          1020
+        ]
+      ],
+      "size": [
+        11,
+        11,
+        9
+      ],
+      "entrance": [
+        301,
+        -51,
+        1009
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            296,
+            -52,
+            1010
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            302,
+            -51,
+            1016
+          ],
+          "block": "jungle_stairs"
+        },
+        {
+          "pos": [
+            298,
+            -48,
+            1015
+          ],
+          "block": "oak_planks"
+        },
+        {
+          "pos": [
+            303,
+            -44,
+            1017
+          ],
+          "block": "spruce_stairs"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 71,
+      "ref": "L30",
+      "name": "雪莲府邸欧式宫殿",
+      "function": "庄园接待",
+      "scene": "欧式宫苑",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        89,
+        57
+      ],
+      "lines": [
+        "071 L30",
+        "雪莲府邸宫殿",
+        "功能 庄园接待",
+        "场景 欧式宫苑"
+      ],
+      "sign": [
+        371,
+        -51,
+        1003
+      ],
+      "view": [
+        371,
+        -51,
+        999
+      ],
+      "bounds": [
+        [
+          327,
+          -52,
+          1010
+        ],
+        [
+          415,
+          -22,
+          1066
+        ]
+      ],
+      "size": [
+        89,
+        57,
+        31
+      ],
+      "entrance": [
+        371,
+        -51,
+        1009
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            327,
+            -52,
+            1010
+          ],
+          "block": "stone"
+        },
+        {
+          "pos": [
+            357,
+            -46,
+            1027
+          ],
+          "block": "smooth_quartz"
+        },
+        {
+          "pos": [
+            363,
+            -33,
+            1054
+          ],
+          "block": "stripped_pale_oak_log"
+        },
+        {
+          "pos": [
+            370,
+            -22,
+            1059
+          ],
+          "block": "smooth_quartz_slab"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 72,
+      "ref": "L31",
+      "name": "马厩二层小屋",
+      "function": "居住与养马",
+      "scene": "乡村马场",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        37,
+        17
+      ],
+      "lines": [
+        "072 L31",
+        "马厩二层小屋",
+        "功能 居住与养马",
+        "场景 乡村马场"
+      ],
+      "sign": [
+        42,
+        -51,
+        1296
+      ],
+      "view": [
+        42,
+        -51,
+        1292
+      ],
+      "bounds": [
+        [
+          24,
+          -52,
+          1303
+        ],
+        [
+          60,
+          -35,
+          1319
+        ]
+      ],
+      "size": [
+        37,
+        17,
+        18
+      ],
+      "entrance": [
+        42,
+        -51,
+        1302
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            28,
+            -52,
+            1306
+          ],
+          "block": "andesite"
+        },
+        {
+          "pos": [
+            57,
+            -50,
+            1319
+          ],
+          "block": "spruce_slab"
+        },
+        {
+          "pos": [
+            42,
+            -46,
+            1306
+          ],
+          "block": "oak_planks"
+        },
+        {
+          "pos": [
+            30,
+            -35,
+            1313
+          ],
+          "block": "spruce_stairs"
+        }
+      ],
+      "display_entities": 0
+    },
+    {
+      "number": 73,
+      "ref": "L32",
+      "name": "麦田小屋",
+      "function": "农居与种麦",
+      "scene": "谷物田边",
+      "category": "ZIP 原蓝图",
+      "estimate": [
+        21,
+        21
+      ],
+      "lines": [
+        "073 L32",
+        "麦田小屋",
+        "功能 农居与种麦",
+        "场景 谷物田边"
+      ],
+      "sign": [
+        87,
+        -51,
+        1296
+      ],
+      "view": [
+        87,
+        -51,
+        1292
+      ],
+      "bounds": [
+        [
+          77,
+          -55,
+          1303
+        ],
+        [
+          97,
+          -27,
+          1323
+        ]
+      ],
+      "size": [
+        21,
+        21,
+        29
+      ],
+      "entrance": [
+        87,
+        -51,
+        1302
+      ],
+      "witnesses": [
+        {
+          "pos": [
+            79,
+            -55,
+            1303
+          ],
+          "block": "farmland"
+        },
+        {
+          "pos": [
+            83,
+            -51,
+            1316
+          ],
+          "block": "spruce_stairs"
+        },
+        {
+          "pos": [
+            89,
+            -44,
+            1308
+          ],
+          "block": "white_wool"
+        },
+        {
+          "pos": [
+            87,
+            -27,
+            1314
+          ],
+          "block": "lantern"
+        }
+      ],
+      "display_entities": 3
+    }
+  ],
+  "excluded_project_templates": [
+    "vilg_2_living_v1",
+    "vilg_2_farm_v2",
+    "vilg_2_farm_v3",
+    "vilg_2_homestead_v4",
+    "vilg_2_wood_v2",
+    "vilg_2_growth_v5",
+    "vilg_2_coordinated_v6",
+    "vilg_2_development_v7",
+    "vilg_2_development_v8",
+    "vilg_2_development_v9"
+  ],
+  "blueprint_archive_sha256": "9c35c550bbf15a95376a84ee6beffb73e59e400ffa2c7eac82c55471028d521d",
+  "blueprints": {
+    "L01": {
+      "data_version": 3465,
+      "author": "JPCore",
+      "blocks_adjusted": {
+        "fire → air": 1
+      },
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L02": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L03": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L04": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L05": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L06": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {
+        "bat": 3
+      },
+      "entity_anchors_corrected": 0
+    },
+    "L07": {
+      "data_version": 5023,
+      "author": "lxBLACKHOLExl",
+      "blocks_adjusted": {
+        "poplar_shelf → oak_shelf": 106
+      },
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L08": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L09": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {
+        "bat": 1
+      },
+      "entity_anchors_corrected": 0
+    },
+    "L10": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L11": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {
+        "squid": 10
+      },
+      "entity_anchors_corrected": 0
+    },
+    "L12": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L13": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L14": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L15": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L16": {
+      "data_version": 3953,
+      "author": "JPCore",
+      "blocks_adjusted": {
+        "fire → air": 2
+      },
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L17": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L18": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L19": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {
+        "fire → air": 3
+      },
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L20": {
+      "data_version": 3465,
+      "author": "wyfly2421",
+      "blocks_adjusted": {},
+      "entities_omitted": {
+        "villager": 28
+      },
+      "entity_anchors_corrected": 0
+    },
+    "L21": {
+      "data_version": 3120,
+      "author": "fuchenyin",
+      "blocks_adjusted": {
+        "soul_fire → air": 2
+      },
+      "entities_omitted": {},
+      "entity_anchors_corrected": 2
+    },
+    "L22": {
+      "data_version": 3465,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L23": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {
+        "fire → air": 9
+      },
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L24": {
+      "data_version": 4786,
+      "author": "FK_MC",
+      "blocks_adjusted": {
+        "tnt → air": 1
+      },
+      "entities_omitted": {
+        "chicken": 1,
+        "pig": 1,
+        "sheep": 1
+      },
+      "entity_anchors_corrected": 0
+    },
+    "L25": {
+      "data_version": 2860,
+      "author": "teluee",
+      "blocks_adjusted": {},
+      "entities_omitted": {
+        "hopper_minecart": 3,
+        "item": 10,
+        "glow_squid": 3,
+        "bat": 2
+      },
+      "entity_anchors_corrected": 36
+    },
+    "L26": {
+      "data_version": 3578,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L27": {
+      "data_version": 3465,
+      "author": "GraySun8151",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L28": {
+      "data_version": 4189,
+      "author": "Benjimin_",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L29": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L30": {
+      "data_version": 4790,
+      "author": "ReBornsloth8099",
+      "blocks_adjusted": {},
+      "entities_omitted": {},
+      "entity_anchors_corrected": 0
+    },
+    "L31": {
+      "data_version": 2975,
+      "author": "AYunUP",
+      "blocks_adjusted": {},
+      "entities_omitted": {
+        "horse": 7
+      },
+      "entity_anchors_corrected": 0
+    },
+    "L32": {
+      "data_version": 4438,
+      "author": "",
+      "blocks_adjusted": {},
+      "entities_omitted": {
+        "villager": 1
+      },
+      "entity_anchors_corrected": 0
+    }
+  },
+  "project_static_display": {
+    "house_cottage_small": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_small_birch": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_small_spruce": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_small_acacia": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_medium": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_medium_birch": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_medium_spruce": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_medium_acacia": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "house_cottage_large": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 4
+    },
+    "house_cottage_large_birch": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 4
+    },
+    "house_cottage_large_spruce": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 4
+    },
+    "house_cottage_large_acacia": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 4
+    },
+    "forge": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "forge_birch": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "forge_spruce": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "forge_acacia": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "stable": {
+      "blocks_omitted": {},
+      "entities_omitted": 7
+    },
+    "stable_birch": {
+      "blocks_omitted": {},
+      "entities_omitted": 7
+    },
+    "stable_spruce": {
+      "blocks_omitted": {},
+      "entities_omitted": 7
+    },
+    "stable_acacia": {
+      "blocks_omitted": {},
+      "entities_omitted": 7
+    },
+    "vilg_1": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "vilg_1_birch": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "vilg_1_spruce": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "vilg_1_acacia": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "vilg_2": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "vilg_2_birch": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "vilg_2_spruce": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "vilg_2_acacia": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "chapel_misty_moon": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "chapel_misty_moon_birch": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "chapel_misty_moon_spruce": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "chapel_misty_moon_acacia": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "watchtower_stone_large": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "watchtower_stone_large_birch": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "watchtower_stone_large_spruce": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "watchtower_stone_large_acacia": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "wallgate": {
+      "blocks_omitted": {},
+      "entities_omitted": 0
+    },
+    "camp_bandit_small": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "camp_bandit_small_birch": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "camp_bandit_small_spruce": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    },
+    "camp_bandit_small_acacia": {
+      "blocks_omitted": {
+        "structure_block": 1
+      },
+      "entities_omitted": 0
+    }
+  }
+}

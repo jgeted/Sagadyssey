@@ -56,9 +56,21 @@ public final class FieldworkDepositTaskExecutor implements NpcTaskExecutor {
         if (pending == null && sample.isEmpty()) {
             progress.remove(plan.id()); return TaskTickResult.stepSucceeded("没有可交付产出，种子和工作投入留在随身库存");
         }
-        FieldworkStorage storage = pending == null ? selectStorage(npc, data) : pending.storage();
+        FieldworkStorage original=selectStorage(npc,data);
+        FieldworkStorage storage = pending == null ? original : pending.storage();
+        if (pending==null && original!=null && !sample.isEmpty()) {
+            var destination=com.jgeted.sagadyssey.social.needs.SupplyFlowService.container(server,original);
+            if(destination!=null && capacity(destination,sample)==0 && transferable(npc,sample)>0) {
+                var overflow=com.jgeted.sagadyssey.social.growth.DartmoorStorage.alternate(npc,original,sample);
+                if(overflow!=null) storage=overflow;
+                else if(com.jgeted.sagadyssey.social.growth.DartmoorStorage.observeFull(npc,original,sample,now))
+                    return defer(c,plan,"原仓实物容量不足；保留产出，让合法扩仓任务得到劳动时段");
+            } else if(destination!=null && capacity(destination,sample)>0) {
+                com.jgeted.sagadyssey.social.growth.DartmoorStorage.observeSpace(npc,original);
+            }
+        }
         if (storage == null || !storage.dimension().equals(c.level().dimension().identifier().toString())
-                || !c.level().hasChunkAt(storage.position()) || !authorized(npc, storage, data)) {
+                || !c.level().hasChunkAt(storage.position()) || !authorized(npc, storage, data, sample)) {
             return defer(c, plan, "没有当前可用且有权限的入库目的地，保留产出并休整");
         }
         Container target = WarehouseContainers.asContainer(c.level().getBlockEntity(storage.position()));
@@ -172,10 +184,12 @@ public final class FieldworkDepositTaskExecutor implements NpcTaskExecutor {
         }
         return null;
     }
-    private static boolean authorized(NpcBase npc, FieldworkStorage storage, FieldworkData data) {
+    private static boolean authorized(NpcBase npc, FieldworkStorage storage, FieldworkData data, ItemStack sample) {
         if (data.testStorage(npc.getUUID()).filter(storage::equals).isPresent()) {
             return storage.owner().equals(SubjectRef.character(npc.getCharacterId()));
         }
-        return storage.equals(selectStorage(npc, data));
+        var original=selectStorage(npc,data);
+        return storage.equals(original)
+                || storage.equals(com.jgeted.sagadyssey.social.growth.DartmoorStorage.alternate(npc,original,sample));
     }
 }

@@ -14,10 +14,22 @@ public record NaturalVillageBuilding(String dimension, String structureId, Block
                                      BlockPos buildingOrigin, Rotation rotation) {
     public static final Identifier SUPPORTED = Identifier.parse("sagadyssey:vilg_2");
 
+    public static boolean supportsStructure(Identifier id) {
+        return SUPPORTED.equals(id) || DartmoorLayout.STRUCTURE.equals(id) || AtlasSettlementLayout.forStructure(id) != null;
+    }
+
+    public static boolean supportsTemplate(Identifier structure, String template) {
+        var atlas = AtlasSettlementLayout.forStructure(structure);
+        if (atlas != null) return atlas.template().equals(template);
+        return supportsStructure(structure) && NaturalVillageLayout.supportedTemplate(template)
+                && !AtlasSettlementLayout.supportsTemplate(template)
+                && DartmoorLayout.STRUCTURE.equals(structure) == DartmoorLayout.TEMPLATE.toString().equals(template);
+    }
+
     public NaturalVillageBuilding {
         Identifier.parse(dimension);
-        if (!SUPPORTED.toString().equals(structureId) || !NaturalVillageLayout.supportedTemplate(templateId)) {
-            throw new IllegalArgumentException("Only the explicit vilg_2 structure/building mapping is supported");
+        if (!supportsTemplate(Identifier.parse(structureId), templateId)) {
+            throw new IllegalArgumentException("Unsupported natural structure/template pair");
         }
         startChunkOrigin = startChunkOrigin.immutable();
         if (startChunkOrigin.getY() != 0 || (startChunkOrigin.getX() & 15) != 0

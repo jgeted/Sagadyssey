@@ -138,8 +138,21 @@ public final class IndustryToolTask implements NpcTaskExecutor {
   return new FieldworkStorage(dim,home.sharedStorage(),id,SubjectRef.household(home.id()),c.accessPolicy(),TransferIntent.GIFT,"industry-tool-household");
  }
  public static Optional<NpcPlan> choose(NpcBase n,long now){
-  if(!EntityResourceTask.enabled(n)||n.getCommand()!=NpcCommand.WORK||n.getTarget()!=null||!NpcSchedulePlanner.allowsWork(n))return Optional.empty();String item=wanted(n,now);if(item==null)return Optional.empty();
-  var inventory=n.getPersonalInventory();if(usable(n,n.getMainHandItem(),inventory.getContainerSize(),item,now))return Optional.empty();
+  if(n.getCommand()!=NpcCommand.WORK||n.getTarget()!=null||!NpcSchedulePlanner.allowsWork(n))return Optional.empty();
+  boolean industries=EntityResourceTask.enabled(n);
+  var inventory=n.getPersonalInventory();
+  if(!industries){
+   if(!SettlementIndustryAccess.foundingCropTools(n))return Optional.empty();
+   // Ordinary farming already chooses and wears a usable tool; avoid searching
+   // the whole plot on every work decision while that tool is still present.
+   String hoe="minecraft:iron_hoe";
+   if(usable(n,n.getMainHandItem(),inventory.getContainerSize(),hoe,now))return Optional.empty();
+   for(int slot=0;slot<inventory.getContainerSize();slot++)
+    if(usable(n,inventory.getItem(slot),slot,hoe,now))return Optional.empty();
+  }
+  String item=wanted(n,now);
+  if(item==null||!industries&&!item.equals("minecraft:iron_hoe"))return Optional.empty();
+  if(usable(n,n.getMainHandItem(),inventory.getContainerSize(),item,now))return Optional.empty();
   for(int slot=0;slot<inventory.getContainerSize();slot++)if(usable(n,inventory.getItem(slot),slot,item,now))return needsEquipping(item)?Optional.of(plan(n,item,null,null,now)):Optional.empty();
   var point=stock(n);if(point==null)return Optional.empty();var flows=SupplyFlowData.get(MinecraftApi.server(n));flows.register(point);var owner=SubjectRef.character(n.getCharacterId());flows.reveal(owner,point.containerId());
   var fp=new ItemFingerprint(item,0);
@@ -158,6 +171,8 @@ public final class IndustryToolTask implements NpcTaskExecutor {
  public TaskTickResult tick(NpcExecutionContext raw,NpcPlan plan,NpcPlanStep step){
   if(!(raw instanceof NpcEntityExecutionContext c))return TaskTickResult.failed("original tool user required");var n=c.npc();var s=MinecraftApi.server(n);long now=c.gameTime();String item=step.params().get("item");if(!supported(item))return TaskTickResult.failed("undeclared tool");
   if(n.getCommand()!=NpcCommand.WORK||n.getTarget()!=null||!NpcSchedulePlanner.allowsWork(n))return waitFor("work condition unavailable",now);
+  if(!EntityResourceTask.enabled(n)&&!(item.equals("minecraft:iron_hoe")&&SettlementIndustryAccess.foundingCropTools(n)))
+    return waitFor("original settlement work authority unavailable",now);
   var inventory=n.getPersonalInventory();if(usable(n,n.getMainHandItem(),inventory.getContainerSize(),item,now))return TaskTickResult.stepSucceeded("original usable tool already equipped");
   for(int slot=0;slot<inventory.getContainerSize();slot++)if(usable(n,inventory.getItem(slot),slot,item,now)){
    // Fieldwork already selects an authorized axe/hoe from its actual inventory.

@@ -58,6 +58,14 @@ public record WarTransmission(WarCommand.IssueOrder command, long sequence, Rout
     }
     public WarIntent.Position station(int slot, WarIntent.Position target) {
         if (slot < 0 || slot >= members.size()) throw new IllegalArgumentException("invalid roster slot");
+        if (command.intent().kind().equals(WarIntent.SINGLE_FILE)) {
+            long dx = (long) target.x() - route.reportedPosition().x();
+            long dz = (long) target.z() - route.reportedPosition().z();
+            int offset = slot == 0 ? 0 : slot % 2 == 0 ? slot : -(slot + 1);
+            boolean alongX = Math.abs(dx) > Math.abs(dz);
+            return new WarIntent.Position(target.dimension(), target.x() + (alongX ? offset : 0),
+                    target.y(), target.z() + (alongX ? 0 : offset));
+        }
         int width = (int)Math.ceil(Math.sqrt(members.size()));
         return new WarIntent.Position(target.dimension(), Math.addExact(target.x(), (slot % width) * 2 - width + 1), target.y(), Math.addExact(target.z(), (slot / width) * 2));
     }

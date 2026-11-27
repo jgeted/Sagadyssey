@@ -5,6 +5,7 @@ public enum HouseholdRole {
     HEAD("户主"),
     SPOUSE("配偶"),
     CHILD("子女"),
+    MINOR_CHILD("未成年子女"),
     KIN("亲属"),
     DEPENDENT("受赡养者"),
     SERVANT("家仆"),
@@ -14,6 +15,8 @@ public enum HouseholdRole {
 
     HouseholdRole(String displayName) { this.displayName = displayName; }
     public String displayName() { return displayName; }
+
+    public boolean family() { return this == SPOUSE || this == CHILD || this == MINOR_CHILD || this == KIN; }
 
     public static HouseholdRole parse(String value) {
         try {

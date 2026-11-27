@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:yellow_banner",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "sagadyssey:joint_signal_flag",
+    "count": 1
+  }
+}

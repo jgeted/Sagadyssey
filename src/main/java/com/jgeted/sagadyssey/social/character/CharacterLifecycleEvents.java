@@ -120,6 +120,7 @@ public final class CharacterLifecycleEvents {
         FactionAttachments.getStandings(player).resetForNewCharacter();
         CommandGroupAttachments.get(player).resetForNewCharacter();
         if (dead != null) {
+            com.jgeted.sagadyssey.social.religion.life.ChurchLifeService.witnessedDeath(player, dead.id());
             HouseholdData.get(player.level().getServer()).handleCharacterDeath(player.level().getServer(), dead.id(),
                     player.level().getGameTime());
             NpcLifeData.get(player.level().getServer()).onAuthorityDeath(player.level().getServer(), dead.id(),
@@ -148,6 +149,12 @@ public final class CharacterLifecycleEvents {
         CharacterRecord dead = characters.markCharacterDead(npc.getCharacterId(), level.getGameTime(),
                 event.getSource().getMsgId());
         if (dead == null) return;
+        com.jgeted.sagadyssey.social.religion.life.ChurchLifeService.witnessedDeath(npc, dead.id());
+        try {
+            com.jgeted.sagadyssey.social.religion.life.IntestateEstateService.recordDeath(level, dead.id(), level.getGameTime());
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            com.jgeted.sagadyssey.Sagadyssey.LOGGER.error("Could not register the private estate of {}", dead.id(), exception);
+        }
         HouseholdData.get(level.getServer()).handleCharacterDeath(level.getServer(), dead.id(),
                 level.getGameTime());
         PoliticalStateData.get(level.getServer()).handleCharacterDeath(level.getServer(),

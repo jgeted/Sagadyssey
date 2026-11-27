@@ -48,6 +48,15 @@ public record ChurchActivity(UUID id,UUID temple,Kind kind,BlockPos venue,UUID s
     public ChurchActivity progress(long now){return copy(host,Stage.WORKING,Math.min(duration,work+1),attempts,now,now,"到场、职权和设施核验通过，正在作业",consent);}
     public ChurchActivity state(Stage next,long now,String reason){return copy(host,next,work,attempts,retryAt,now,reason,consent);}
     public ChurchActivity defer(long now,String reason){return copy(host,Stage.ASSEMBLING,work,attempts+1,now+100,now,reason,consent);}
+    public ChurchActivity rescheduled(long newStart, long now) {
+        if (stage != Stage.PLANNED || work != 0 || newStart <= Math.max(scheduled, now)) {
+            throw new IllegalStateException("Only an unstarted appointment may be postponed");
+        }
+        long newDeadline = Math.addExact(newStart, deadline - scheduled);
+        return new ChurchActivity(id, temple, kind, venue, subject, source, invited, Set.of(), minimum,
+                newStart, newDeadline, duration, host, Stage.PLANNED, 0, attempts, newStart, now,
+                "已改期，受邀者需重新确认时间");
+    }
     private ChurchActivity copy(UUID actor,Stage next,int done,int tries,long retry,long now,String why,Set<UUID> accepted){return new ChurchActivity(id,temple,kind,venue,subject,source,invited,accepted,minimum,scheduled,deadline,duration,actor,next,done,tries,retry,now,why);}
     public String token(){return "church-life:"+id;}
     public CompoundTag save(){var t=new CompoundTag();t.store("Id", UUIDUtil.CODEC,id);t.store("Temple", UUIDUtil.CODEC,temple);t.putString("Kind",kind.name());t.putLong("Venue",venue.asLong());

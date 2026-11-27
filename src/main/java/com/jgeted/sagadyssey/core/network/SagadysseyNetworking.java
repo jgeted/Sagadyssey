@@ -1,6 +1,7 @@
 package com.jgeted.sagadyssey.core.network;
 
 import com.jgeted.sagadyssey.core.LegacyFeatureFlags;
+import com.jgeted.sagadyssey.core.structure.BuildingWandPackets;
 import com.jgeted.sagadyssey.npc.faction.network.FactionDataSyncPayload;
 import com.jgeted.sagadyssey.npc.faction.network.FactionStandingsUpdatePayload;
 import com.jgeted.sagadyssey.npc.faction.network.RequestStandingsRefreshPacket;
@@ -8,6 +9,8 @@ import com.jgeted.sagadyssey.npc.command.network.CommandGroupActionPacket;
 import com.jgeted.sagadyssey.npc.command.network.CommandGroupSyncPayload;
 import com.jgeted.sagadyssey.npc.network.NpcFarmModePacket;
 import com.jgeted.sagadyssey.npc.network.NpcInteractionPacket;
+import com.jgeted.sagadyssey.npc.network.NpcConversationPacket;
+import com.jgeted.sagadyssey.npc.network.NpcConversationReplyPayload;
 import com.jgeted.sagadyssey.npc.network.NpcProfessionPacket;
 import com.jgeted.sagadyssey.npc.network.NpcViewSnapshotPayload;
 import com.jgeted.sagadyssey.npc.network.NpcHandoverIntentPacket;
@@ -15,6 +18,7 @@ import com.jgeted.sagadyssey.npc.network.HandoverPromptPayload;
 import com.jgeted.sagadyssey.npc.network.OpenNpcTradePacket;
 import com.jgeted.sagadyssey.npc.network.SubmitTradeProposalPacket;
 import com.jgeted.sagadyssey.npc.network.TradeSessionPayload;
+import com.jgeted.sagadyssey.social.religion.life.ChurchBookPayload;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -24,11 +28,13 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * 所有数据包类型在这里统一注册。
  */
 public class SagadysseyNetworking {
-    private static final String PROTOCOL_VERSION = "13";
+    private static final String PROTOCOL_VERSION = "28";
 
     @SubscribeEvent
     public static void registerPayloads(final RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
+        BuildingWandPackets.register(registrar);
+        registrar.playToClient(ChurchBookPayload.TYPE, ChurchBookPayload.CODEC);
 
         if (LegacyFeatureFlags.LEGACY_RESEARCH_ENABLED) {
             // 旧研究系统网络协议保留在源码中，但停用时不暴露运行时入口。
@@ -62,6 +68,10 @@ public class SagadysseyNetworking {
                 NpcInteractionPacket.STREAM_CODEC,
                 NpcInteractionPacket::handle
         );
+
+        registrar.playToServer(NpcConversationPacket.TYPE, NpcConversationPacket.STREAM_CODEC,
+                NpcConversationPacket::handle);
+        registrar.playToClient(NpcConversationReplyPayload.TYPE, NpcConversationReplyPayload.STREAM_CODEC);
 
         // 服务端→客户端：按观察者过滤的 NPC 只读投影
         registrar.playToClient(

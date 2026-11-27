@@ -35,6 +35,7 @@ public final class NpcCommandService {
         var intent=new NpcCommandIntent(UUID.randomUUID(),npc.getCharacterId(),issuer,player.getUUID(),proofs,command,
                 prior,npc.level().dimension().identifier().toString(),anchor,radius,now,now+ticks,NpcCommandIntent.Status.QUEUED,0,now,
                 "普通命令排队，不抢占既有义务；发现威胁时由战斗桥接管");
+        com.jgeted.sagadyssey.npc.command.flag.SquadSignals.manual(player, npc);
         data.put(intent);if(!NpcBrainRuntime.isPlanned(npc))activate(npc,intent,now);
         return new Result(true,NpcBrainRuntime.isPlanned(npc)?"命令已登记，当前计划结束后执行":"已下达有限期命令",data.find(intent.id()));
     }

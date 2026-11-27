@@ -4,6 +4,7 @@ import com.jgeted.sagadyssey.core.MinecraftApi;
 import net.minecraft.core.UUIDUtil;
 
 import com.jgeted.sagadyssey.core.structure.NaturalVillageBuilding;
+import com.jgeted.sagadyssey.core.structure.DartmoorLayout;
 import com.jgeted.sagadyssey.core.structure.NaturalVillageLayout;
 import com.jgeted.sagadyssey.knowledge.DisclosurePolicy;
 import com.jgeted.sagadyssey.knowledge.FactKey;
@@ -45,8 +46,9 @@ final class SettlementResourceSurvey {
 
     static void declareParcel(CompoundTag row, NaturalVillageBuilding village, UUID official, long now) {
         // 用地定义是自然模板或正式启用决定的一部分，绝不是视野半径自动授权。
-        var a = NaturalVillageLayout.at(village, new BlockPos(27, -3, 12));
-        var b = NaturalVillageLayout.at(village, new BlockPos(47, 5, 26));
+        boolean dartmoor=DartmoorLayout.matches(village);
+        var a = NaturalVillageLayout.at(village, dartmoor?DartmoorLayout.point(70,48).below(2):new BlockPos(27, -3, 12));
+        var b = NaturalVillageLayout.at(village, dartmoor?DartmoorLayout.point(77,54).above(2):new BlockPos(47, 5, 26));
         var parcel = new CompoundTag();
         parcel.putLong("Min", new BlockPos(Math.min(a.getX(), b.getX()), a.getY(), Math.min(a.getZ(), b.getZ())).asLong());
         parcel.putLong("Max", new BlockPos(Math.max(a.getX(), b.getX()), b.getY(), Math.max(a.getZ(), b.getZ())).asLong());

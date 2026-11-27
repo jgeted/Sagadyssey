@@ -151,7 +151,7 @@ public record NpcInteractionPacket(int npcId, String action) implements CustomPa
 
     /** Keeps the context screen open while delivering an actual server-authoritative reply. */
     private static void handleTalk(ServerPlayer player, NpcBase npc) {
-        npc.playAction(NpcIdentityRelations.greetingAction(npc, player), 30);
+        if (!player.hasLineOfSight(npc)) return;
         Component reply = NpcDialogue.line(npc, NpcDialogueContext.CONVERSATION, player);
         player.sendSystemMessage(reply);
         NpcViewSnapshotPayload.openFor(player, npc, reply.getString());

@@ -24,11 +24,21 @@ public final class GrowthLayout {
         return List.copyOf(cells);
     }
     public static boolean quarry(NaturalVillageBuilding b,BlockPos pos){
+        if (DartmoorLayout.matches(b)) {
+            for (var p:BlockPos.betweenClosed(DartmoorLayout.point(70,48),DartmoorLayout.point(77,54).above()))
+                if (NaturalVillageLayout.at(b,p).equals(pos)) return true;
+            return false;
+        }
         for(var p:BlockPos.betweenClosed(new BlockPos(21,1,15),new BlockPos(24,3,19)))
             if(NaturalVillageLayout.at(b,p).equals(pos))return true;
         return false;
     }
     public static boolean timber(NaturalVillageBuilding b,BlockPos pos){
+        if (DartmoorLayout.matches(b)) {
+            for (var base:List.of(DartmoorLayout.point(64,56),DartmoorLayout.point(66,57),DartmoorLayout.point(70,57),DartmoorLayout.point(64,59)))
+                for (int y=0;y<4;y++) if (NaturalVillageLayout.at(b,base.above(y)).equals(pos)) return true;
+            return false;
+        }
         for(int y=1;y<=3;y++)if(NaturalVillageLayout.at(b,new BlockPos(18,y,17)).equals(pos))return true;
         return false;
     }

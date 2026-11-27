@@ -56,7 +56,7 @@ public final class WarStaffRuntime implements AutoCloseable {
         for(var v:m.book().entries())if(v instanceof WarMusterEntry.Unit u&&u.army().equals(army)&&u.recorded()&&m.book().durable(u))counts.put(u.id(),0);
         // Review only formally ACTIVE, durable original COMBATANT services. Administrative titles never inflate N.
         for(var v:m.book().entries())if(v instanceof WarMusterEntry.Offer o&&o.request().armyId().equals(army)&&o.stage()==WarMusterEntry.Stage.ACTIVE&&m.book().durable(o)
-                &&o.request().role()==WarMilitiaRequest.Role.COMBATANT&&currentService(o.request().id(),o.request().characterId(),army))counts.computeIfPresent(o.request().unitId(),(id,n)->n+1);
+                &&o.request().role()==WarMilitiaRequest.Role.COMBATANT&&currentService(o.request().id(),o.request().characterId(),army))counts.computeIfPresent(fieldUnit(o.request()),(id,n)->n+1);
         var old=book.establishment(army);return book.put(new Establishment(army,actor,old.map(e->Math.addExact(e.revision(),1)).orElse(1L),now(),counts));
     }
     public Reply appoint(ServerPlayer player,UUID operation,UUID army,Role role,Optional<UUID> unit,UUID person,int days,Mode mode,String reason){
@@ -70,7 +70,7 @@ public final class WarStaffRuntime implements AutoCloseable {
         var e=book.establishment(army).filter(book::durable).orElseThrow(()->new IllegalArgumentException("请先审核并保存战斗编制"));
         var eligibility=policy.evaluate(e,role,unit);if(!eligibility.available())throw new IllegalArgumentException(eligibility.reason());
         var offer=muster().book().latest(person).filter(o->o.stage()==WarMusterEntry.Stage.ACTIVE&&muster().book().durable(o)&&o.request().armyId().equals(army)).orElseThrow(()->new IllegalArgumentException("候选人须有本军队当前生效的原军役"));
-        if(!WarOfficeQualification.compatible(role,offer.request().role())||!currentService(offer.id(),person,army)||unit.filter(u->!u.equals(offer.request().unitId())).isPresent())throw new IllegalArgumentException("兼任须原战斗军役，专职须原STAFF军役；劳动与兵团范围须相符");
+        if(!WarOfficeQualification.compatible(role,offer.request().role())||!currentService(offer.id(),person,army)||unit.filter(u->!u.equals(fieldUnit(offer.request()))).isPresent())throw new IllegalArgumentException("兼任须原战斗军役，专职须原STAFF军役；劳动与兵团范围须相符");
         var npc=ItemLocation.personal(person,offer.body()).body(server,CharacterRegistryData.get(server)).orElseThrow(()->new IllegalArgumentException("原候选身体尚未加载"));
         if(player.level()!=npc.level()||player.distanceToSqr(npc)>36||!player.hasLineOfSight(npc)||npc.isBaby()||npc.isNoAi())throw new IllegalArgumentException("请在六格内面对原服役人物办理");
         if(!available(npc))throw new IllegalArgumentException("候选人需要先休息、进食或处理伤势，暂不办理任职");
@@ -87,8 +87,14 @@ public final class WarStaffRuntime implements AutoCloseable {
         var r=book.put(a.advance(Phase.REVOKING,now(),"领主撤销本次职权"));ready.add(a.id());
         if(r.status()==Status.APPLIED||r.status()==Status.PENDING){visible.remove(a.id());WarDutyChangedEvent.publish(server,a.terms().holder());}return r;
     }
+    UUID fieldUnit(WarMilitiaRequest request){
+        return core().mobilization().map(militia -> militia.fieldUnit(request)).orElse(request.unitId());
+    }
     public boolean effective(Appointment a){
-        check();return book.appointment(a.id()).filter(a::equals).isPresent()&&a.phase()==Phase.ACTIVE&&book.durable(a)&&currentService(a.terms().service(),a.terms().holder(),a.terms().army())&&muster().book().offer(a.terms().service()).filter(o->WarOfficeQualification.compatible(a.terms().role(),o.request().role())).isPresent()&&offices.active(a.terms(),now());
+        check();return book.appointment(a.id()).filter(a::equals).isPresent()&&a.phase()==Phase.ACTIVE&&book.durable(a)&&currentService(a.terms().service(),a.terms().holder(),a.terms().army())&&muster().book().offer(a.terms().service())
+                .filter(o->WarOfficeQualification.compatible(a.terms().role(),o.request().role()))
+                .filter(o->a.terms().unit().isEmpty()||a.terms().unit().orElseThrow().equals(fieldUnit(o.request())))
+                .isPresent()&&offices.active(a.terms(),now());
     }
     Optional<Appointment> fieldCaptain(UUID army,UUID unit){
         if(closed||!problem().isEmpty())return Optional.empty();

@@ -27,6 +27,12 @@ The [Minecraft 1.21.1 development release](https://github.com/jgeted/Sagadyssey/
 
 ---
 
+## Local integration build (Minecraft 1.21.11)
+
+Build this checkout with `gradlew.bat build` on Windows using Java 21. The mod is written to `build/libs/`. The integrated build includes the building manuscript, NPC social life, the A–S settlement layouts, and the military map and field signals. Run `Start-Frontline-Test.cmd` on Windows to enter the military training scenario.
+
+The [original architecture gallery](examples/original-architecture/) is a separate Minecraft 1.21.11 world. Copy the `A-Idea-Original-Architecture` folder into your instance's `saves` folder to visit the 73 exhibits. The adjacent [manifest](examples/original-architecture/manifest.json) lists each exhibit and its source.
+
 ## Build & Development (Developers)
 
 ### Requirements

@@ -44,7 +44,11 @@ public final class SupplyFlowService {
     }
     public static Container container(MinecraftServer server,FieldworkStorage point){
         if(com.jgeted.sagadyssey.worldsim.lod.NaturalVillageEconomyData.protects(server,point.dimension(),point.position()))return null;
-        var level=level(server,point.dimension());return level==null||!level.hasChunkAt(point.position())?null:WarehouseContainers.asContainer(level.getBlockEntity(point.position()));
+        var level = level(server, point.dimension());
+        if (level == null || !level.hasChunkAt(point.position())) return null;
+        var block = level.getBlockEntity(point.position());
+        return com.jgeted.sagadyssey.social.religion.life.IntestateEstateService.locked(block)
+                ? null : WarehouseContainers.asContainer(block);
     }
     public static boolean validOwner(MinecraftServer server,FieldworkStorage point){
         var context=RightsStateData.get(server).context(point.containerId());
@@ -77,6 +81,12 @@ public final class SupplyFlowService {
         long previous=LAST.getOrDefault(server,-100L);if(now>=previous&&now-previous<100)return;LAST.put(server,now);
         aggregate(server,now);match(server,now);
     }
+    private static int effectiveTarget(MinecraftServer server,SupplyFlowData.Policy policy){
+        if(!policy.id().equals("natural-diet:"+policy.principal().id()))return policy.target();
+        int fallback=NaturalVillageLifeData.operatingPantryTarget(server,policy.principal().id(),policy.target());
+        return com.jgeted.sagadyssey.social.growth.SettlementDevelopmentData.dartmoorFoundingFoodTarget(
+                server,policy.principal().id(),fallback);
+    }
     public static void aggregate(MinecraftServer server,long now){
         var flows=SupplyFlowData.get(server);var needs=NeedRequestData.get(server);
         reconcileHouseholdDestinations(server,now);
@@ -99,7 +109,7 @@ public final class SupplyFlowService {
         for(var policy:flows.policies()){
             var target=flows.point(policy.destination());var inventory=container(server,target);
             if(inventory==null||!validOwner(server,target))continue;
-            int missing=Math.max(0,policy.target()-count(inventory,policy.item()));
+            int missing=Math.max(0,effectiveTarget(server,policy)-count(inventory,policy.item()));
             var current=needs.requests().stream().filter(r->r.key().purpose().equals(policy.principal().type()+":"+policy.category()+":"+policy.id())&&!r.status().terminal()&&r.status()!=NeedRequestStatus.DELIVERED).findFirst().orElse(null);
             if(current!=null&&current.key().deadline()<=now&&current.reserved()==0&&current.inTransit()==0){
                 needs.transition(current.id(),NeedRequestStatus.CANCELLED,now,"储备请求时间窗已结束，按当前实物重新聚合");current=null;
@@ -718,7 +728,7 @@ public final class SupplyFlowService {
                 int deficit=0;
                 for(var policy:flows.policies()) if(r.key().purpose().equals(policy.principal().type()+":"+policy.category()+":"+policy.id())
                         && policy.principal().equals(scope.principal()) && policy.destination().equals(scope.destination()) && policy.item().equals(r.key().item()))
-                    deficit=Math.max(0,policy.target()-count(container(server,destination),r.key().item()));
+                    deficit=Math.max(0,effectiveTarget(server,policy)-count(container(server,destination),r.key().item()));
                 var provision=HouseholdData.get(server).provisionPlan(home.id()).inspect(container(server,destination));
                 if(r.key().purpose().equals("HOUSEHOLD:household:tools") && r.key().item().equals(new ItemFingerprint("minecraft:iron_pickaxe",0))) deficit=provision.toolDeficit();
                 if(r.key().purpose().equals("HOUSEHOLD:household:fuel") && r.key().item().equals(new ItemFingerprint("minecraft:coal",0))) deficit=provision.fuelDeficit();

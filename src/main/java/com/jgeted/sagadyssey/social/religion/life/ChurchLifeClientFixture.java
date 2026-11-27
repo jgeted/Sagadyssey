@@ -22,6 +22,15 @@ import java.util.*;
 public final class ChurchLifeClientFixture {
     public static final List<String> JOBS=List.of("rite1","lesson","copy","visit","marriage","watch","maintenance","funeral","rite2","rite3");
     public static UUID id(UUID temple,String key){return ContainerIds.named("phase8-client:"+temple+":"+key);}
+    static ItemStack intakeBook(ChurchRecord record) {
+        var book = new ItemStack(Items.WRITTEN_BOOK);
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT,
+                new net.minecraft.world.item.component.WrittenBookContent(
+                        net.minecraft.server.network.Filterable.passThrough(record.title()), record.author().toString(), 0,
+                        List.of(net.minecraft.server.network.Filterable.passThrough(
+                                net.minecraft.network.chat.Component.literal(record.text()))), true));
+        return book;
+    }
     public static String prepare(ServerPlayer p,TempleRecord t){var s=p.level().getServer();var d=ChurchLifeData.get(s);UUID person=ReligionService.character(p),marker=id(t.id(),"fixture-intent");
         var old=d.findRecord(marker);if(old!=null){if(!old.parties().contains(person))throw new IllegalStateException("本地夹具已绑定原测试人物，不覆盖原验收");return "本地测试夹具已有创建意图；不重复生成 NPC 或材料。用 /saga church demo-status "+t.id()+" 核对。";}
         if(!ReligionService.near(p,t))throw new IllegalStateException("请先到原教堂接待处");var box=SupplyFlowService.container(s,t.treasury());if(box==null||!SupplyFlowService.validOwner(s,t.treasury()))throw new IllegalStateException("原教堂财库须有效且保持原产权");
@@ -35,7 +44,7 @@ public final class ChurchLifeClientFixture {
         // Intent is durable before explicit debug material creation; uncertain restart never replays creation.
         d.put(new ChurchRecord(marker,t.id(),null,null,person,t.treasury().containerId(),now,"测试夹具创建意图","测试者明确创建新测试人物、教材及 12 纸/4 墨/4 皮革；不是普通世界自动生产。若创建中断，只核对，不重新投料。",ChurchRecord.Access.CONFIDENTIAL,Set.of(person),1,null,"church.fixture_intent"));
         var sourceDraft=new ChurchRecord(id(t.id(),"source"),t.id(),null,null,person,t.treasury().containerId(),now,"阶段8测试教材","灌溉知识示例：水渠需要连接实际农田。这是明确的测试教材，不授予科技点，也不保证所有地形都适用。",ChurchRecord.Access.PUBLIC_TEXT,Set.of(),.7,null,"church.source_text");
-        box.setItem(slots.get(0),ChurchLifeService.book(sourceDraft));box.setItem(slots.get(1),new ItemStack(Items.PAPER,12));box.setItem(slots.get(2),new ItemStack(Items.INK_SAC,4));box.setItem(slots.get(3),new ItemStack(Items.LEATHER,4));box.setChanged();rights.bumpContext(t.treasury().containerId());
+        box.setItem(slots.get(0),intakeBook(sourceDraft));box.setItem(slots.get(1),new ItemStack(Items.PAPER,12));box.setItem(slots.get(2),new ItemStack(Items.INK_SAC,4));box.setItem(slots.get(3),new ItemStack(Items.LEATHER,4));box.setChanged();rights.bumpContext(t.treasury().containerId());
         var source=ChurchLifeService.catalogue(s,t,slots.get(0),ChurchRecord.Access.PUBLIC_TEXT);
         NpcBase clergy=actor(p,t,places.get(5),"阶段8主持者",TempleRecord.Role.CLERGY_OFFICIANT),teacher=actor(p,t,places.get(4),"阶段8教员",TempleRecord.Role.SCRIBE_TEACHER),care=actor(p,t,places.get(3),"阶段8修士/修女",TempleRecord.Role.COMMUNITY_RELIGIOUS),watch=actor(p,t,places.get(2),"阶段8看守",TempleRecord.Role.CHAPEL_WATCHMAN);
         NpcBase guest1=actor(p,t,places.get(0),"阶段8受邀者甲",null),guest2=actor(p,t,places.get(1),"阶段8受邀者乙",null);

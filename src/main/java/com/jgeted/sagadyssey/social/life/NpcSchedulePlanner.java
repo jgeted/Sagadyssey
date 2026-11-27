@@ -30,6 +30,7 @@ public final class NpcSchedulePlanner {
         NpcLifeRecord life = data.record(npc.getCharacterId());
         if (life == null) return;
         NpcNeedsRecord needs = data.ensureNeeds(npc.getCharacterId(), level.getGameTime());
+        NpcWorkShift shift = data.effectiveShift(life);
         NpcScheduleActivity activity;
         String reason;
         if (npc.getTarget() != null) {
@@ -44,14 +45,14 @@ public final class NpcSchedulePlanner {
         } else if (npc.getCommand() == NpcCommand.STAY) {
             activity = NpcScheduleActivity.STAY;
             reason = "玩家明确要求驻守";
-        } else if (NpcLifeBehavior.isRestWindow(life.shift(), level.getDayTime())) {
+        } else if (NpcLifeBehavior.isRestWindow(shift, level.getDayTime())) {
             activity = NpcScheduleActivity.REST;
-            reason = life.shift().name() + " 排班的休息窗口";
-        } else if (isWorkWindow(life.shift(), level.getDayTime())
+            reason = shift.name() + " 排班的休息窗口";
+        } else if (isWorkWindow(shift, level.getDayTime())
                 && npc.getCommand() == NpcCommand.WORK) {
             activity = NpcScheduleActivity.WORK;
-            reason = life.shift().name() + " 排班工作窗口";
-        } else if (isWorkWindow(life.shift(), level.getDayTime())
+            reason = shift.name() + " 排班工作窗口";
+        } else if (isWorkWindow(shift, level.getDayTime())
                 && npc.getCommand() == NpcCommand.PATROL) {
             activity = NpcScheduleActivity.DUTY;
             reason = life.shift().name() + " 排班执勤窗口";
@@ -98,6 +99,7 @@ public final class NpcSchedulePlanner {
         long time = Math.floorMod(dayTime, 24000L);
         return switch (shift) {
             case DAY -> time <= 12000L;
+            case MORNING -> time < 6000L;
             case NIGHT -> time >= 11500L || time <= 500L;
             case FLEXIBLE -> time <= 13500L;
         };

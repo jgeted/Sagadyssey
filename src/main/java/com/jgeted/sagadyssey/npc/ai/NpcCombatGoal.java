@@ -1,5 +1,6 @@
 package com.jgeted.sagadyssey.npc.ai;
 
+import com.jgeted.sagadyssey.npc.command.flag.SquadSignals;
 import com.jgeted.sagadyssey.npc.entity.NpcBase;
 import com.jgeted.sagadyssey.npc.entity.NpcCommand;
 import net.minecraft.world.entity.LivingEntity;
@@ -62,7 +63,8 @@ public class NpcCombatGoal extends Goal {
         if(com.jgeted.sagadyssey.npc.brain.execution.NpcPrimaryWorkRuntime.reserved(npc))return false;
         if(com.jgeted.sagadyssey.npc.brain.command.NpcDutyTask.withdrawing(npc))return false;
         // STAY 模式下不主动寻敌（除非自卫/保护主人——即前 4 级源）
-        if (npc.getCommand() == NpcCommand.STAY) {
+        var signal = SquadSignals.current(npc);
+        if (npc.getCommand() == NpcCommand.STAY && (signal == null || !signal.scansForHostiles(npc))) {
             return evaluateStayMode();
         }
 
@@ -151,10 +153,11 @@ public class NpcCombatGoal extends Goal {
 
         if (npc.distanceToSqr(target) > MAX_COMBAT_RANGE_SQ) return false;
 
-        if (npc.getCommand() == NpcCommand.PATROL && !isInsidePatrolPursuitRange(target)) return false;
+        var signal = SquadSignals.current(npc);
+        if (signal == null && npc.getCommand() == NpcCommand.PATROL && !isInsidePatrolPursuitRange(target)) return false;
 
         if (npc.getProfession() == com.jgeted.sagadyssey.npc.profession.NpcProfession.HEAVY
-                && npc.getCommand() == NpcCommand.STAY && !isInsideHeavyGuardRadius(target)) return false;
+                && signal == null && npc.getCommand() == NpcCommand.STAY && !isInsideHeavyGuardRadius(target)) return false;
         if (!permittedByEncounter(target, currentReason)) return false;
 
         if (npc.getSensing().hasLineOfSight(target)) {
@@ -237,6 +240,14 @@ public class NpcCombatGoal extends Goal {
     }
 
     private boolean permittedByEncounter(LivingEntity target, TargetReason reason) {
+        var signal = SquadSignals.current(npc);
+        if (signal != null && !signal.permitsTarget(npc, target.position(), reason == TargetReason.NEARBY_HOSTILE,
+                reason == TargetReason.SELF_DEFENSE || reason == TargetReason.REVENGE)) return false;
+        return allowedByEncounter(npc, target, reason == TargetReason.OWNER_ATTACKED
+                || reason == TargetReason.SELF_DEFENSE || reason == TargetReason.REVENGE);
+    }
+
+    public static boolean allowedByEncounter(NpcBase npc, LivingEntity target, boolean immediateThreat) {
         if (!com.jgeted.sagadyssey.social.growth.SettlementSafetyRuntime.allowedTarget(npc, target)) return false;
         if (!(npc.level() instanceof ServerLevel level)) return true;
         var encounter = CombatEncounterData.get(level.getServer())
@@ -247,12 +258,11 @@ public class NpcCombatGoal extends Goal {
                 : target instanceof ServerPlayer player
                 ? CharacterRegistry.currentId(player) : target.getUUID();
         if (targetCharacter == null) return false;
-        boolean immediateThreat = reason == TargetReason.OWNER_ATTACKED
-                || reason == TargetReason.SELF_DEFENSE || reason == TargetReason.REVENGE;
         var decision = CombatEncounterService.engagement(encounter,
                 npc.getCharacterId(), targetCharacter, immediateThreat);
         return decision.action() == EngagementAction.ATTACK
                 || decision.action() == EngagementAction.DEFEND
                 || decision.action() == EngagementAction.ARREST && immediateThreat;
     }
+
 }

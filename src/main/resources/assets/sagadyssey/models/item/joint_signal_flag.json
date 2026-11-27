@@ -1,0 +1,7 @@
+{
+  "parent": "sagadyssey:item/signal_flag",
+  "textures": {
+    "cloth": "minecraft:block/yellow_wool",
+    "mark": "minecraft:block/brown_wool"
+  }
+}

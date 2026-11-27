@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": { "layer0": "sagadyssey:item/building_wand" },
+  "display": {
+    "firstperson_righthand": { "rotation": [0, -16, -8], "translation": [-2, 4, 0], "scale": [0.59, 0.59, 0.59] },
+    "firstperson_lefthand": { "rotation": [0, 16, 8], "translation": [-2, 4, 0], "scale": [0.59, 0.59, 0.59] }
+  }
+}

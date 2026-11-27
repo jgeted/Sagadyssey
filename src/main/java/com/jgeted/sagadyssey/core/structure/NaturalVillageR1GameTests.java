@@ -63,8 +63,10 @@ public final class NaturalVillageR1GameTests {
     private static TestFunction test(String name,java.util.function.Consumer<GameTestHelper> f,int limit){return new TestFunction("society_r1",name,EMPTY.toString(),limit,0,true,f);}
     public static NaturalVillageBuilding fixture(GameTestHelper h,int offset){return fixture(h,offset,NaturalVillageLayout.LIVING);}
     public static NaturalVillageBuilding fixture(GameTestHelper h,int offset,Identifier requested){
+        return fixture(h, offset, requested, new ChunkPos(h.absolutePos(new BlockPos(2048+offset,0,2048))));
+    }
+    static NaturalVillageBuilding fixture(GameTestHelper h,int offset,Identifier requested,ChunkPos cp){
         var l=h.getLevel();var gen=l.getChunkSource().getGenerator();var structure=l.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(NaturalVillageBuilding.SUPPORTED).orElseThrow();
-        var cp=new ChunkPos(h.absolutePos(new BlockPos(2048+offset,0,2048)));
         String developmentPhase=System.getProperty("sagadyssey.development.phase","");
         if(developmentPhase.startsWith("formal-")||developmentPhase.startsWith("counter-"))
             cp=new ChunkPos(new BlockPos(-11475920+offset,0,-41648));

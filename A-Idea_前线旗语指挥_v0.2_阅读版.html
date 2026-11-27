@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A-Idea 前线旗语指挥 v0.2</title>
+<style>
+:root{color-scheme:dark;--bg:#141a16;--sheet:#1c251e;--line:#3a493b;--ink:#f5f0e3;--muted:#b7c3b2;--gold:#f5cd7e;--mint:#b0dda9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+main{width:min(1170px,calc(100% - 52px));margin:auto}p,h1,h2,h3{margin:0}a{color:var(--gold);text-underline-offset:4px}
+button,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.44;cursor:default}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:.85rem}
+.brand{font-weight:700;letter-spacing:.04em}.brand:before{content:"";display:inline-block;margin-right:8px;width:11px;height:13px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 75%,0 100%)}
+header{padding:25px 0 21px}.eyebrow{font-weight:700;letter-spacing:.1em;color:var(--gold);font-size:.76rem;margin-bottom:5px}
+h1{font-size:clamp(2.25rem,6vw,4.04rem);line-height:1.15;letter-spacing:-.045em;margin-bottom:8px}.lead{color:var(--muted);max-width:52em}
+.lead strong{color:var(--ink)}
+.demo{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);border:1px solid var(--line);background:var(--sheet)}
+.scene{background:#222e23;min-width:0}
+.scene-top,.scene-actions{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;padding:9px 13px;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.scene-top strong{color:var(--ink);font-size:.91rem}
+.stage{position:relative;aspect-ratio:3/2;min-height:200px;background:#405336}
+canvas{display:block;width:100%;height:100%;cursor:crosshair;image-rendering:pixelated}
+.zone{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,17px);background:#17251ae8;border:1px solid #aaba9e91;color:#e9f0dd;white-space:nowrap;padding:2px 6px;font-size:.72rem}
+.zone::before{content:"";position:absolute;left:50%;top:-12px;width:1px;height:12px;background:#aaba9e91;pointer-events:none}
+.zone:hover{background:#344f37;border-color:var(--mint)}
+.scene-actions{border-top:1px solid var(--line)}.scene-actions>span{color:var(--gold)}.scene-actions>div{display:flex;gap:5px}
+.soft,select{border:1px solid #5b6b53;background:#29362b;padding:4px 8px;font-size:.81rem}.soft:hover:enabled{border-color:var(--gold)}
+.orders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 12px 11px;margin:0;list-style:none;font-size:.74rem}
+.orders li{background:#1c261e;border:1px solid var(--line);border-left:3px solid var(--team);padding:4px 6px;min-width:0}
+.orders li[aria-current=true]{background:#36452f;border-top-color:#76896a;border-right-color:#76896a;border-bottom-color:#76896a}
+.orders b,.orders span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.orders span{color:#c7d1bf}
+.controls{padding:12px 14px 15px;border-left:1px solid var(--line);min-width:0}
+.setup{display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;margin-bottom:9px;font-size:.87rem}.setup label{font-weight:700}.setup span{color:var(--muted);font-size:.8rem}
+.recipient{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 9px;border:1px solid #657d5c;background:#2e3c2c;margin-bottom:9px;font-size:.8rem}
+.recipient strong{color:var(--mint);font-size:.96rem}.recipient.pending strong{color:#ffe2a4}
+.control-title{font-size:.83rem;display:flex;justify-content:space-between;align-items:baseline;gap:5px;margin:8px 0 5px}
+.control-title span{font-weight:400;color:var(--muted);font-size:.74rem}
+.flags,.motions{display:grid;gap:4px}.flags{grid-template-columns:repeat(auto-fit,minmax(41px,1fr))}.motions{grid-template-columns:repeat(4,minmax(0,1fr))}
+.flag-btn,.motion-btn{border:1px solid var(--line);background:#26342a;min-width:0;line-height:1.2;padding:5px 3px}
+.flag-btn{display:grid;place-items:center;gap:1px;font-size:.68rem;white-space:nowrap}
+.flag-btn[aria-pressed=true],.motion-btn[aria-pressed=true]{border-color:var(--gold);background:#454831;color:#ffe5ac}
+.flag{display:inline-flex;width:28px;height:24px;position:relative;padding-left:4px;vertical-align:middle;flex:none}
+.flag:before{content:"";position:absolute;width:3px;left:1px;top:0;bottom:0;background:#c5aa79}
+.cloth{display:grid;place-items:center;width:23px;height:17px;background:var(--cloth);color:var(--mark);font:bold 13px/1 "Segoe UI Symbol",sans-serif;box-shadow:inset 0 2px #ffffff38,inset 0 -2px #0005;clip-path:polygon(0 0,100% 0,100% 75%,80% 100%,0 100%)}
+.flag.white .cloth{clip-path:polygon(0 0,100% 0,86% 50%,100% 100%,0 100%)}
+.motion-btn{white-space:nowrap;font-size:.78rem}.motion-btn b{color:var(--gold);margin-right:3px}
+.use{margin-top:9px;display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;min-height:34px}
+.use label{color:var(--muted);font-size:.78rem;display:inline-flex;align-items:center;gap:5px}
+.use input{margin:0;accent-color:var(--mint)}
+.primary{border:1px solid #d4ae63;background:var(--gold);color:#20251a;padding:3px 9px;font-size:.8rem;font-weight:700}
+#cue{color:var(--muted);font-size:.8rem;min-height:2.65em;margin-top:3px}
+.progress{display:flex;gap:4px;padding:0;margin:5px 0 0;list-style:none;flex-wrap:wrap}
+.progress li{border:1px solid var(--line);padding:1px 6px;font-size:.73rem;color:var(--muted)}
+.progress .done{background:#344c32;border-color:#72976c;color:#d9f2d0}
+#status{font-size:.84rem;color:var(--mint);line-height:1.45;min-height:2.9em;margin-top:5px}
+#status[data-error=true]{color:#ffb9a3}
+.section{padding:22px 0;border-bottom:1px solid var(--line)}.section h2{font-size:1.38rem;margin-bottom:8px}.section p{color:var(--muted);margin:6px 0}
+.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{padding:12px 14px;background:var(--sheet);border:1px solid var(--line)}
+.card h3{font-size:1rem}.card ol,.section ul{margin:7px 0;padding-left:1.3em;color:var(--muted)}.card li+li,.section li+li{margin-top:5px}
+kbd{font:inherit;font-size:.86em;border:1px solid #778774;background:#27382c;padding:0 4px}
+.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.89rem;text-align:left;color:var(--muted)}
+th,td{padding:8px 11px;border-bottom:1px solid var(--line);vertical-align:top}th{background:var(--sheet)}th,td:first-child{color:var(--ink)}td:first-child{white-space:nowrap;font-weight:700}
+footer{color:var(--muted);font-size:.83rem;padding:13px 0 26px}
+@media(max-width:900px){main{width:calc(100% - 28px)}.flags{grid-template-columns:repeat(auto-fit,minmax(40px,1fr))}.orders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){main{width:calc(100% - 22px)}nav{flex-wrap:wrap}.demo,.compare{grid-template-columns:1fr}.controls{border-left:0;border-top:1px solid var(--line)}.zone{transform:translate(-50%,11px);padding:3px 4px;font-size:.64rem}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="文档"><span class="brand">A-Idea · Minecraft 1.21.11</span><a href="./A-Idea_前线旗语指挥_v0.2.md">Markdown 原稿</a></nav>
+<header>
+  <p class="eyebrow">玩法提案 v0.2</p>
+  <h1>先选队，再发令</h1>
+  <p class="lead"><strong>队旗决定给谁，白旗决定做什么。</strong>一支队只带白旗，进攻、坚守、潜伏、跟随都用它。分成多队时，每支队才多带一面身份旗。</p>
+</header>
+
+<section class="demo" aria-label="前线指挥沙盘">
+  <div class="scene">
+    <div class="scene-top"><strong>村口 · 旗语沙盘</strong><span id="headcount">1 队 · 4 名 NPC</span></div>
+    <div class="stage">
+      <canvas id="field" width="720" height="480" aria-label="村口俯视沙盘，可直接点地，也可以选下方地标"></canvas>
+      <button class="zone" data-pt="front" style="--x:50%;--y:23%" type="button">村口</button>
+      <button class="zone" data-pt="hide" style="--x:70%;--y:48%" type="button">墙后</button>
+      <button class="zone" data-pt="left" style="--x:21%;--y:31%" type="button">左侧空地</button>
+      <button class="zone" data-pt="back" style="--x:19%;--y:81%" type="button">后方空地</button>
+      <button class="zone" data-pt="gather" style="--x:80%;--y:81%" type="button">集合空地</button>
+    </div>
+    <div class="scene-actions"><span>◆ 金色小人为你</span><div>
+      <button class="soft" id="walk" type="button">让你走两步</button>
+      <button class="soft" id="reset" type="button">复位</button>
+    </div></div>
+    <ul class="orders" id="orders" aria-label="各部队当前军令"></ul>
+  </div>
+  <div class="controls">
+    <div class="setup"><label for="team-count">独立指挥几队</label><select id="team-count">
+      <option value="1">1 队</option><option value="2">2 队</option><option value="3">3 队</option><option value="4">4 队</option>
+      <option value="5">5 队</option><option value="6">6 队</option><option value="7">7 队</option><option value="8">8 队</option>
+    </select><span id="flag-count">1 面白旗</span></div>
+    <div class="recipient" id="recipient"><span>当前收令部队</span><strong id="recipient-name">一队 · 默认</strong></div>
+    <h2 class="control-title">手持哪一面旗<span>点旗只换手</span></h2>
+    <div class="flags" id="flags" aria-label="旗袋"></div>
+    <h2 class="control-title">用白旗选旗势<span>游戏里按住 V</span></h2>
+    <div class="motions" id="motions" aria-label="通令旗旗势"></div>
+    <div class="use">
+      <button type="button" id="raise" class="primary" hidden>朝空中挥旗</button>
+      <label><input type="checkbox" id="obscured">遮住旗号</label>
+    </div>
+    <p id="cue">选好旗势，再点击沙盘地面。</p>
+    <ol class="progress" id="progress" aria-label="军令进度"><li>已挥旗</li><li>已接旗</li><li>执行反馈</li></ol>
+    <p id="status" role="status" aria-atomic="true">先选「坚守」，再点村口。白旗同时能发其他旗令。</p>
+  </div>
+</section>
+<noscript><p>启用 JavaScript 即可操作沙盘。下方是完整的游戏内操作流程。</p></noscript>
+
+<section class="section">
+  <h2>游戏里怎么挥</h2>
+  <div class="compare">
+    <article class="card"><h3>一支队伍 · 一面白旗</h3><ol>
+      <li>手持白色通令旗，唯一一队自动成为收令对象。</li>
+      <li>按住 <kbd>V</kbd>，用鼠标方向在准星旁选旗势，松开锁定。</li>
+      <li>指地右键发令。「跟随」朝空中右键，以挥旗的玩家为跟随对象。同一动作可以连续发。</li>
+    </ol></article>
+    <article class="card"><h3>多支队伍 · 队旗加白旗</h3><ol>
+      <li>按住 <kbd>G</kbd> 滚轮切到队旗，对空右键举旗。等提示「已选 ××队」，部队行动照旧。</li>
+      <li>换回同一面白旗，按 <kbd>V</kbd> 选旗势，再右键挥旗。只有当前选中的部队接令。</li>
+      <li>同一队继续用白旗。要指挥另一队，再举它的队旗。多队开场先选队，失去指挥资格时需要重选。</li>
+    </ol></article>
+  </div>
+  <p>试一个两队例子。举蓝盾旗选一队，换白旗选「坚守」，点村口。再举朱角旗选二队，换同一面白旗选「潜伏」，点墙后。看一队继续守村口，二队单独进墙后。</p>
+</section>
+<section class="section">
+  <h2>旗帜数量看编组</h2>
+  <p>一支队伍无论几人，只带白旗。人多、需要分队行动，再为每支队登记一个颜色、图案和队名都能辨认的队旗。旗样可以配给任意队伍。拟议中的旗袋只占一个快捷栏格。</p>
+  <div class="table-scroll"><table><thead><tr><th>现场编组</th><th>旗帜配置</th></tr></thead><tbody>
+    <tr><td>1 队</td><td>1 面通令旗</td></tr>
+    <tr><td>2 队</td><td>1 面通令旗 + 2 面队旗，共 3 面</td></tr>
+    <tr><td>4 队</td><td>1 面通令旗 + 4 面队旗，共 5 面</td></tr>
+    <tr><td>8 队</td><td>1 面通令旗 + 8 面队旗，共 9 面</td></tr>
+  </tbody></table></div>
+</section>
+<section class="section">
+  <h2>一面白旗的七种旗势</h2>
+  <p>白旗按选中的方向做出不同动作，队员据此识别军令。落脚点由挥旗时准星所指的位置决定。</p>
+  <div class="table-scroll"><table><thead><tr><th>旗势</th><th>玩家操作</th><th>队伍行为</th></tr></thead><tbody id="motion-table"></tbody></table></div>
+  <noscript><a href="./A-Idea_前线旗语指挥_v0.2.md">在 Markdown 原稿中阅读七种旗势</a></noscript>
+</section>
+<section class="section">
+  <h2>怎样确认队伍收到</h2>
+  <ul>
+    <li>准星旁常显「收令部队 · 待发旗势」。举队旗只更新选队状态，挥白旗才有「已挥旗」「已接旗」「到位」或「跟随中」。</li>
+    <li>服务端核对队旗绑定、指挥权限、目标，以及本队有合资格的成员能在现场看见白旗。未选队、看不见旗或目标不合规会给原因，原军令继续。</li>
+    <li>现有现场选队、点地、集结和接令可作为接入基础。实体旗袋、七种旗势、可见性接令，以及区域进攻、潜伏和持续跟随属于本次设计。</li>
+  </ul>
+</section>
+<footer>沙盘用按钮代替游戏里的挥旗按键。用「让你走两步」可以单独检验跟随。进攻与潜伏以移动和姿态示意。</footer>
+</main>
+
+<script>
+"use strict";
+const white={label:"白旗",symbol:"✦",fill:"#eee6cd",ink:"#354029"};
+const flags=[
+  {label:"蓝盾",symbol:"◆",fill:"#76b8e8",ink:"#192e3d"},
+  {label:"朱角",symbol:"▲",fill:"#f0907f",ink:"#4f2222"},
+  {label:"金日",symbol:"☀",fill:"#efcd72",ink:"#413208"},
+  {label:"绿叶",symbol:"❧",fill:"#98ce86",ink:"#1e3b23"},
+  {label:"青波",symbol:"≈",fill:"#7dbdb2",ink:"#173632"},
+  {label:"紫月",symbol:"◕",fill:"#bc9de7",ink:"#322145"},
+  {label:"橙星",symbol:"✷",fill:"#f2aa70",ink:"#502b1a"},
+  {label:"灰格",symbol:"▦",fill:"#b5bfbe",ink:"#203033"}
+];
+const teamNames=["一队","二队","三队","四队","五队","六队","七队","八队"];
+const actions=[
+  {id:"move",dir:"↑",name:"前进",how:"指可达地面，右键。",what:"移动到落脚点。",after:"已到位"},
+  {id:"attack",dir:"↗",name:"进攻",how:"指目标区域落脚点，右键。",what:"进入目标区域，对按现有规则可交战的敌对单位接战。",after:"进攻中"},
+  {id:"rally",dir:"→",name:"集结",how:"指集合地面，右键。",what:"向该点收拢、缩小队员间距，一面白旗即可。",after:"已集结"},
+  {id:"follow",dir:"↘",name:"跟随",how:"朝空中右键。",what:"持续跟随发旗玩家，直到收到下一道有效军令。",after:"跟随中"},
+  {id:"withdraw",dir:"↓",name:"撤回",how:"指后方安全落脚点，右键。",what:"向指定退点撤回。",after:"已撤回"},
+  {id:"hide",dir:"↙",name:"潜伏",how:"指掩体旁可达地面，右键。",what:"到点后低姿态待命，保持位置并避免主动追击。",after:"潜伏中"},
+  {id:"hold",dir:"←",name:"坚守",how:"指要守的地面，右键。",what:"到点占位并保持。",after:"坚守中"}
+];
+const points={
+  front:{x:360,y:110,label:"村口"},
+  hide:{x:504,y:232,label:"墙后"},
+  left:{x:151,y:149,label:"左侧空地"},
+  back:{x:137,y:389,label:"后方空地"},
+  gather:{x:576,y:389,label:"集合空地"}
+};
+const bases=[[273,265],[449,289],[169,276],[523,285],[128,347],[602,316],[240,377],[465,372]];
+const walkPoints=[{x:363,y:359,label:"你的站位"},{x:392,y:397,label:"你的新站位"}];
+const canvas=document.getElementById("field");
+const ctx=canvas.getContext("2d");
+const w=canvas.width,h=canvas.height;
+const terrain=document.createElement("canvas");
+terrain.width=w;terrain.height=h;
+const ground=terrain.getContext("2d");
+const get=id=>document.getElementById(id);
+const flagsEl=get("flags"), motionsEl=get("motions"), ordersEl=get("orders");
+const teamCount=get("team-count"), raise=get("raise"), walk=get("walk"), blocked=get("obscured");
+const progress=[...get("progress").children];
+const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let teams=[], commander=walkPoints[0], activeTeam=null, held=null, motion=actions[0];
+let walkIndex=0, busy=false, animation=null, signal=null, stamp=0;
+
+function icon(flag,isWhite=false) {
+  return '<span aria-hidden="true" class="flag'+(isWhite?' white':'')+'" style="--cloth:'+flag.fill+';--mark:'+flag.ink+'"><span class="cloth">'+flag.symbol+'</span></span>';
+}
+
+function currentFlag(){return held===null?white:flags[held];}
+
+function message(text,step=0,error=false){
+  get("status").textContent=text;
+  get("status").dataset.error=String(error);
+  progress.forEach((el,i)=>el.classList.toggle("done",i<step));
+}
+
+function render(){
+  const name=activeTeam===null?"未选队":teamNames[activeTeam]+(teams.length===1?" · 默认":"");
+  get("recipient-name").textContent=name;
+  get("recipient").classList.toggle("pending",activeTeam===null);
+  flagsEl.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.flag==="white"?null:Number(b.dataset.flag))===held)));
+  motionsEl.querySelectorAll("button").forEach(b=>{
+    b.disabled=held!==null;
+    b.setAttribute("aria-pressed",String(b.dataset.motion===motion.id));
+  });
+  ordersEl.innerHTML=teams.map((team,i)=>'<li style="--team:'+team.flag.fill+'" aria-current="'+(activeTeam===i)+'"><b>'+team.name+'</b><span>'+team.summary+'</span></li>').join("");
+  raise.hidden=held===null&&motion.id!=="follow";
+  raise.textContent=held!==null?"举"+flags[held].label+"旗选队":"朝空中挥白旗";
+  raise.disabled=busy;
+  walk.disabled=busy;
+  if(held!==null) get("cue").textContent="还没发令。点「"+raise.textContent+"」把"+teamNames[held]+"设为收令对象，再换回白旗。";
+  else if(activeTeam===null) get("cue").textContent="先换到一面队旗并举旗选队，然后用白旗发令。";
+  else get("cue").textContent=motion.name+" · "+motion.how;
+  draw();
+}
+
+function formation(center,n,spacing){
+  const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols);
+  return Array.from({length:n},(_,i)=>({
+    x:center.x+(i%cols-(cols-1)/2)*spacing,
+    y:center.y+(Math.floor(i/cols)-(rows-1)/2)*spacing
+  }));
+}
+
+function reset(){
+  stamp++;
+  animation=null;signal=null;busy=false;walkIndex=0;commander=walkPoints[0];
+  const count=Number(teamCount.value), n=count===1?4:6;
+  held=null;activeTeam=count===1?0:null;motion=actions[0];
+  teams=Array.from({length:count},(_,i)=>{
+    const [x,y]=count===1?[362,275]:bases[i];
+    return {name:teamNames[i],flag:flags[i],summary:"待命",order:null,troops:formation({x,y},n,14),trace:null};
+  });
+  const showFlags=count===1?[]:flags.slice(0,count);
+  flagsEl.innerHTML='<button type="button" class="flag-btn" data-flag="white" aria-label="手持白色通令旗">'+icon(white,true)+'通令</button>'
+    +showFlags.map((flag,i)=>'<button type="button" class="flag-btn" data-flag="'+i+'" aria-label="手持'+flag.label+'旗 · '+teamNames[i]+'">'+icon(flag)+teamNames[i]+'</button>').join("");
+  get("headcount").textContent=count+" 队 · "+(count*n)+" 名 NPC";
+  get("flag-count").textContent=count===1?"1 面白旗":(count+1)+" 面 · 白旗 + "+count+" 面队旗";
+  message(count===1?"先选「坚守」，再点村口。白旗同时能发其他旗令。":"先切队旗、举旗选队，再换回白旗挥旗。");
+  render();
+}
+
+function center(troops){
+  return {x:troops.reduce((s,p)=>s+p.x,0)/troops.length,y:troops.reduce((s,p)=>s+p.y,0)/troops.length};
+}
+
+function groundAim(point){
+  if(busy)return;
+  if(held!==null){message("队旗用来选队。朝空中举旗，再换白旗发令。",0,true);return;}
+  if(motion.id==="follow"){message("跟随以你为目标。请用「朝空中挥白旗」。",0,true);return;}
+  issue(point);
+}
+
+function followPoint(who,index){
+  return {x:who.x+(index%3-1)*46,y:who.y+28+Math.floor(index/3)*14,label:who.label};
+}
+
+function issue(point){
+  if(activeTeam===null){message("未挥旗 · 多队模式请先举队旗选队。",0,true);return;}
+  const index=activeTeam,team=teams[index],order=motion;
+  const destination=order.id==="follow"?followPoint(commander,index):point;
+  const slots=formation(destination,team.troops.length,order.id==="rally"?10:14);
+  let reason="";
+  if(blocked.checked)reason="旗号被遮住。";
+  else if(slots.some(p=>!onGround(p)))reason="目标或站位受阻，请改点开阔地。";
+  const paths=reason?[]:team.troops.map((p,i)=>pathTo(p,slots[i]));
+  if(paths.some(p=>p===null))reason="找不到到达目标的可用路线。";
+  const ticket=++stamp;
+  signal={flag:white,angle:actions.indexOf(order)*Math.PI/4};busy=true;
+  message("已挥白旗 · "+team.name+"「"+order.name+"」",1);
+  render();
+  setTimeout(()=>{
+    if(ticket!==stamp)return;
+    if(reason){
+      busy=false;signal=null;
+      message("未接旗 · "+reason+"各队照原令执行。",1,true);
+      render();return;
+    }
+    team.trace={from:center(team.troops),to:destination};
+    team.order=order;
+    team.summary=order.name+" · 执行中";
+    message("已接旗 · "+team.name+"收到「"+order.name+"」",2);
+    const done=()=>{team.summary=order.after;message(order.after+" · "+team.name+"「"+order.name+"」"+(order.id==="follow"?"，可让你走两步":" → "+destination.label),3);};
+    startAnimation([{team,paths}],done,order.id==="attack"?670:900);
+  },reduceMotion?12:280);
+}
+
+function raiseFlag(){
+  if(busy)return;
+  if(held!==null){
+    activeTeam=held;
+    signal={flag:currentFlag(),angle:0};
+    const marker=++stamp;
+    message("已选 "+teamNames[activeTeam]+"。举队旗只选队，各队照原令执行。");
+    render();
+    setTimeout(()=>{if(marker===stamp){signal=null;draw();}},reduceMotion?12:550);
+  }else if(motion.id==="follow")issue(commander);
+}
+
+function walkCommander(){
+  if(busy)return;
+  const prior=commander;
+  walkIndex=1-walkIndex;
+  commander=walkPoints[walkIndex];
+  const entries=[];
+  teams.forEach((team,index)=>{
+    if(team.order?.id!=="follow")return;
+    const target=followPoint(commander,index);
+    const slots=formation(target,team.troops.length,14);
+    const paths=team.troops.map((p,i)=>pathTo(p,slots[i]));
+    if(paths.some(p=>p===null)){
+      team.summary="跟随受阻";
+      return;
+    }
+    team.trace={from:center(team.troops),to:target};
+    entries.push({team,paths});
+  });
+  if(!entries.length){message("你移动了，其他部队照原令执行。");render();return;}
+  startAnimation(entries,()=>{
+    entries.forEach(({team})=>{team.summary="跟随中";});
+    message("跟随中 · "+entries.map(({team})=>team.name).join("、")+"随你移动，其他部队照原令执行。",3);
+  },730,prior);
+}
+
+function startAnimation(entries,done,duration,prior=null){
+  busy=true;
+  animation={entries,done,duration:reduceMotion?1:duration,start:performance.now(),prior,player:prior};
+  render();
+  requestAnimationFrame(frame);
+}
+
+function frame(now){
+  if(!animation)return;
+  const t=Math.min(1,(now-animation.start)/animation.duration), ratio=1-Math.pow(1-t,2);
+  for(const {team,paths} of animation.entries)team.troops=paths.map(path=>positionOn(path,ratio));
+  if(animation.prior){
+    const p=animation.prior;
+    animation.player={x:p.x+(commander.x-p.x)*ratio,y:p.y+(commander.y-p.y)*ratio};
+  }
+  if(t<1){draw();requestAnimationFrame(frame);return;}
+  const done=animation.done;
+  animation=null;busy=false;signal=null;
+  done();render();
+}
+
+function inWall(p) {
+  return p.x >= 471 && p.x <= 535 && p.y >= 81 && p.y <= 208;
+}
+
+function inPond(p) {
+  return p.x >= 41 && p.x <= 123 && p.y >= 220 && p.y <= 312;
+}
+
+function onGround(p) {
+  return p.x >= 14 && p.x < w - 14 && p.y >= 16 && p.y < h - 14 && !inWall(p) && !inPond(p);
+}
+
+function leg(from, to) {
+  const length = Math.hypot(to.x-from.x,to.y-from.y);
+  const checks = Math.max(1,Math.ceil(length/5));
+  for (let i=1;i<=checks;i++) {
+    const ratio=i/checks;
+    if (!onGround({x:from.x+(to.x-from.x)*ratio,y:from.y+(to.y-from.y)*ratio})) return null;
+  }
+  return {from,to,length};
+}
+
+function pathTo(from,to) {
+  const direct=leg(from,to);
+  if (direct) return {legs:[direct],length:direct.length};
+  const turns=[
+    [{x:from.x,y:to.y}],[{x:to.x,y:from.y}],
+    ...[63,214,330].map(y=>[{x:from.x,y},{x:to.x,y}]),
+    ...[29,134,455,552].map(x=>[{x,y:from.y},{x,y:to.y}])
+  ];
+  let best=null;
+  for (const via of turns) {
+    const points=[from,...via,to];
+    const legs=points.slice(1).map((p,i)=>leg(points[i],p));
+    if (legs.some(part=>!part)) continue;
+    const length=legs.reduce((total,part)=>total+part.length,0);
+    if (!best || length<best.length) best={legs,length};
+  }
+  return best;
+}
+
+function positionOn(path, ratio) {
+  let distance=path.length*ratio;
+  for (const {from,to,length} of path.legs) {
+    if (distance<=length) {
+      const t=length===0?1:distance/length;
+      return {x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t};
+    }
+    distance-=length;
+  }
+  return path.legs.at(-1).to;
+}
+
+function pixelTree(x,y) {
+  ground.fillStyle="#1c2f20";
+  ground.fillRect(x-12,y-6,25,18);
+  ground.fillStyle="#2e4d30";
+  ground.fillRect(x-12,y-10,23,15);
+  ground.fillStyle="#42633b";
+  ground.fillRect(x-7,y-14,15,18);
+  ground.fillStyle="#56774a";
+  ground.fillRect(x-7,y-13,8,7);
+}
+
+function paintTerrain() {
+  let seed = 17;
+  const random = () => ((seed = (seed*1664525+1013904223)>>>0)/4294967296);
+  const grass = ["#435b3b","#47603d","#4c6440","#496140","#405739"];
+  for (let y=0;y<h;y+=12) for (let x=0;x<w;x+=12) {
+    ground.fillStyle=grass[Math.floor(random()*grass.length)];
+    ground.fillRect(x,y,12,12);
+  }
+  ground.strokeStyle="#786346";
+  ground.lineWidth=63;
+  ground.beginPath();
+  ground.moveTo(367,-35);ground.lineTo(365,152);ground.lineTo(358,292);ground.lineTo(366,477);
+  ground.stroke();
+  ground.strokeStyle="#917754";
+  ground.lineWidth=50;
+  ground.stroke();
+  for (let i=0;i<260;i++) {
+    const x=Math.floor(random()*w/4)*4,y=Math.floor(random()*h/4)*4;
+    ground.fillStyle=x>338&&x<390 ? "#a0845b55" : i%3 ? "#82936a45" : "#263b2970";
+    ground.fillRect(x,y,4+(i%3)*2,3);
+  }
+  ground.fillStyle="#263d35";ground.fillRect(38,217,89,99);
+  ground.fillStyle="#345b52";ground.fillRect(41,220,82,92);
+  ground.fillStyle="#4a796c";ground.fillRect(45,225,74,80);
+  for (let i=0;i<12;i++) {
+    ground.fillStyle=i%2 ? "#59877a" : "#447365";
+    ground.fillRect(49+(i%3)*19,229+Math.floor(i/3)*18,10,3);
+  }
+  ground.fillStyle="#323c31";ground.fillRect(476,87,65,124);
+  for (let y=81;y<209;y+=16) for (let x=471;x<535;x+=16) {
+    ground.fillStyle="#6f7260";ground.fillRect(x,y,15,15);
+    ground.fillStyle="#949381";ground.fillRect(x,y,15,3);
+    ground.fillStyle="#565c51";ground.fillRect(x,y+11,15,4);
+  }
+  for (const [x,y] of [[23,24],[53,20],[83,35],[22,57],[32,91],[66,66],[110,24],[171,31],[215,16],[241,32],[267,26],[632,24],[663,47],[694,27],[684,71],[710,116],[686,128],[702,233],[680,282],[27,361],[44,409],[68,441],[19,457],[675,448],[698,422],[709,389]]) pixelTree(x,y);
+  ground.strokeStyle="#17281c40";
+  for (let x=0;x<=w;x+=48) {ground.beginPath();ground.moveTo(x,0);ground.lineTo(x,h);ground.stroke();}
+  for (let y=0;y<=h;y+=48) {ground.beginPath();ground.moveTo(0,y);ground.lineTo(w,y);ground.stroke();}
+}
+
+function banner(p,flag,size=1){
+  ctx.fillStyle="#322819";ctx.fillRect(p.x-1,p.y-24*size,4,29*size);
+  ctx.fillStyle="#cfad76";ctx.fillRect(p.x,p.y-25*size,2,28*size);
+  ctx.fillStyle=flag.fill;ctx.fillRect(p.x+2,p.y-24*size,21*size,14*size);
+  ctx.fillStyle=flag.ink;ctx.font="bold "+(12*size)+"px Segoe UI Symbol";
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(flag.symbol,p.x+2+10*size,p.y-17*size);
+}
+
+function person(p,fill,isLow=false){
+  const x=Math.round(p.x),y=Math.round(p.y),rise=isLow?0:4;
+  ctx.fillStyle="#1b2c208c";ctx.fillRect(x-7,y+4,14,5);
+  ctx.fillStyle="#282f24";ctx.fillRect(x-4,y+3,3,4);ctx.fillRect(x+1,y+3,3,4);
+  ctx.fillStyle=fill;ctx.fillRect(x-5,y-rise,10,6);
+  ctx.fillStyle="#d5bfa0";ctx.fillRect(x-3,y-rise-5,6,5);
+  ctx.fillStyle="#334339";ctx.fillRect(x-4,y-rise-6,8,2);
+}
+
+function draw(){
+  ctx.drawImage(terrain,0,0);
+  const issuer=animation?.player||commander;
+  if(blocked.checked){
+    ctx.fillStyle="#303830d7";ctx.fillRect(issuer.x-45,issuer.y-42,90,9);
+    ctx.fillStyle="#929582";ctx.fillRect(issuer.x-45,issuer.y-43,90,3);
+  }
+  teams.forEach((team,i)=>{
+    if(team.trace){
+      const {from,to}=team.trace;
+      ctx.save();ctx.strokeStyle=team.flag.fill;ctx.lineWidth=2;ctx.globalAlpha=i===activeTeam ? 0.8 : 0.35;
+      ctx.setLineDash([4,6]);ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+      ctx.setLineDash([]);ctx.strokeRect(to.x-9,to.y-9,18,18);ctx.restore();
+    }
+    const hiding=team.order?.id==="hide"&&team.summary==="潜伏中";
+    ctx.save();ctx.globalAlpha=hiding ? 0.64 : 1;
+    for(const p of team.troops)person(p,team.flag.fill,hiding);
+    ctx.restore();
+    const c=center(team.troops);
+    ctx.font="bold 13px Microsoft YaHei UI";ctx.textAlign="center";ctx.textBaseline="bottom";
+    ctx.fillStyle="#1b291ccc";ctx.fillRect(c.x-16,c.y-33,32,17);
+    ctx.fillStyle=team.flag.fill;ctx.fillText(team.name,c.x,c.y-17);
+    if(i===activeTeam){ctx.strokeStyle="#e4edce";ctx.strokeRect(c.x-17,c.y-34,34,19);}
+  });
+  person(issuer,"#f1c464");
+  ctx.fillStyle="#f1c464";ctx.beginPath();ctx.moveTo(issuer.x,issuer.y-25);ctx.lineTo(issuer.x-4,issuer.y-21);ctx.lineTo(issuer.x,issuer.y-17);ctx.lineTo(issuer.x+4,issuer.y-21);ctx.fill();
+  if(signal){
+    ctx.save();
+    ctx.translate(issuer.x+7,issuer.y+2);
+    ctx.rotate(signal.angle);
+    banner({x:0,y:0},signal.flag,1.35);
+    ctx.restore();
+  }else banner({x:issuer.x+7,y:issuer.y+8},currentFlag());
+}
+
+motionsEl.innerHTML=actions.map(a=>'<button class="motion-btn" type="button" data-motion="'+a.id+'"><b>'+a.dir+'</b>'+a.name+'</button>').join("");
+get("motion-table").innerHTML=actions.map(a=>'<tr><td>'+a.dir+' '+a.name+'</td><td>'+a.how+'</td><td>'+a.what+'</td></tr>').join("");
+flagsEl.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-flag]");
+  if(!button||busy)return;
+  held=button.dataset.flag==="white"?null:Number(button.dataset.flag);
+  signal=null;render();
+});
+motionsEl.addEventListener("click",event=>{
+  const button=event.target.closest("button[data-motion]");
+  if(!button||held!==null||busy)return;
+  motion=actions.find(a=>a.id===button.dataset.motion);
+  render();
+});
+document.querySelectorAll(".zone").forEach(b=>b.addEventListener("click",()=>groundAim(points[b.dataset.pt])));
+canvas.addEventListener("click",event=>{
+  const r=canvas.getBoundingClientRect();
+  groundAim({x:Math.round((event.clientX-r.left)*w/r.width),y:Math.round((event.clientY-r.top)*h/r.height),label:"指定地面"});
+});
+raise.addEventListener("click",raiseFlag);
+walk.addEventListener("click",walkCommander);
+get("reset").addEventListener("click",reset);
+teamCount.addEventListener("change",reset);
+blocked.addEventListener("change",draw);
+paintTerrain();
+reset();
+</script>
+</body>
+</html>

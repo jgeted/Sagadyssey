@@ -129,7 +129,7 @@ public final class NaturalIndustrySources {
                 .min(Comparator.comparingDouble(worker::distanceToSqr)).orElse(null);
     }
 
-    static boolean fishingWater(ServerLevel level, BlockPos water) {
+    public static boolean fishingWater(ServerLevel level, BlockPos water) {
         if (!level.hasChunkAt(water) || !level.getBlockState(water).is(Blocks.WATER)
                 || !level.getFluidState(water).isSource() || !level.getBlockState(water.above()).isAir()
                 || !level.getBlockState(water.below()).is(Blocks.WATER) || !level.getFluidState(water.below()).isSource())
@@ -142,6 +142,15 @@ public final class NaturalIndustrySources {
 
     private static FishingSpot spot(NpcBase worker) {
         var level = (ServerLevel) worker.level();
+        var village=com.jgeted.sagadyssey.core.structure.NaturalFarmRules.forResident(worker);
+        var atlas=village==null?null:com.jgeted.sagadyssey.core.structure.AtlasSettlementLayout.forBuilding(village);
+        if(atlas!=null&&atlas.fishing()) {
+            var site=com.jgeted.sagadyssey.core.structure.AtlasSettlementLayout.fishingShore(level,village,atlas);
+            if(site!=null&&SettlementIndustryAccess.local(worker,site.stand())
+                    && SettlementIndustryAccess.local(worker,site.water()) && FieldworkRoutes.walkable(worker,site.stand()))
+                return new FishingSpot(site.stand(),site.water());
+            return null;
+        }
         var origin = worker.blockPosition();
         var candidates = new ArrayList<FishingSpot>();
         for (var shore : BlockPos.betweenClosed(origin.offset(-SEARCH_RADIUS, -3, -SEARCH_RADIUS),

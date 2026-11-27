@@ -41,12 +41,16 @@ public record HouseholdRecord(
     public boolean contains(UUID characterId) { return roleOf(characterId) != null; }
 
     public HouseholdRecord withMember(UUID characterId, HouseholdRole role, long gameTime) {
+        return withMember(characterId, role, gameTime, false);
+    }
+
+    HouseholdRecord withMember(UUID characterId, HouseholdRole role, long gameTime, boolean placedForWork) {
         List<HouseholdMemberRecord> updated = new ArrayList<>(members);
         HouseholdMemberRecord existing = updated.stream()
                 .filter(member -> member.characterId().equals(characterId)).findFirst().orElse(null);
         updated.removeIf(member -> member.characterId().equals(characterId));
         updated.add(new HouseholdMemberRecord(characterId, role,
-                existing == null ? gameTime : existing.joinedAt()));
+                existing == null ? gameTime : existing.joinedAt(), placedForWork));
         return copy(headCharacterId, homeAnchor, sharedStorage, updated);
     }
 
@@ -61,7 +65,7 @@ public record HouseholdRecord(
             HouseholdRole role = member.characterId().equals(characterId) ? HouseholdRole.HEAD
                     : member.characterId().equals(headCharacterId) && member.role() == HouseholdRole.HEAD
                     ? HouseholdRole.KIN : member.role();
-            updated.add(new HouseholdMemberRecord(member.characterId(), role, member.joinedAt()));
+            updated.add(new HouseholdMemberRecord(member.characterId(), role, member.joinedAt(), member.placedForWork()));
         }
         if (updated.stream().noneMatch(member -> member.characterId().equals(characterId))) {
             updated.add(new HouseholdMemberRecord(characterId, HouseholdRole.HEAD, gameTime));
@@ -111,7 +115,7 @@ public record HouseholdRecord(
         members = members.stream().map(member -> new HouseholdMemberRecord(member.characterId(),
                 member.characterId().equals(head) ? HouseholdRole.HEAD
                         : member.role() == HouseholdRole.HEAD ? HouseholdRole.KIN : member.role(),
-                member.joinedAt())).toList();
+                member.joinedAt(), member.placedForWork())).toList();
         return new HouseholdRecord(tag.read("Id", UUIDUtil.CODEC).orElseThrow(), tag.getStringOr("Name", ""),
                 tag.getStringOr("Dimension", ""), tag.read("Settlement", UUIDUtil.CODEC).isPresent() ? tag.read("Settlement", UUIDUtil.CODEC).orElseThrow() : null,
                 head, tag.contains("Home") ? BlockPos.of(tag.getLongOr("Home", 0L)) : null,

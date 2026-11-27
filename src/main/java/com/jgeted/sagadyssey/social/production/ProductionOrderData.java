@@ -33,6 +33,7 @@ public final class ProductionOrderData extends NbtSavedData {
             .thenComparing(order -> order.id().toString());
 
     private final Map<UUID, ProductionOrder> orders = new LinkedHashMap<>();
+    private final Map<UUID, MarketPickup> pickups = new LinkedHashMap<>();
 
     public static ProductionOrderData get(MinecraftServer server) {
         if (server == null) throw new IllegalArgumentException("server is required");
@@ -65,6 +66,19 @@ public final class ProductionOrderData extends NbtSavedData {
         return Optional.ofNullable(orders.get(orderId));
     }
 
+    public synchronized MarketPickup pickup(UUID order) { return pickups.get(order); }
+
+    synchronized MarketPickup reservePickup(ProductionOrder order, MarketPickup appointment) {
+        if (!order.equals(orders.get(appointment.order())) || order.assignedWorkerId() == null
+                || order.status() == ProductionOrderStatus.CANCELLED || order.status() == ProductionOrderStatus.FAILED)
+            throw new IllegalStateException("当前订单无法预约");
+        var old = pickups.get(order.id());
+        if (old != null && old.gameDay() >= appointment.bookedAt() / 24_000) return old;
+        pickups.put(order.id(), appointment);
+        setDirty();
+        return appointment;
+    }
+
     public synchronized void put(ProductionOrder order) {
         if (order == null) throw new IllegalArgumentException("order is required");
         ProductionOrder previous = orders.get(order.id());
@@ -72,7 +86,7 @@ public final class ProductionOrderData extends NbtSavedData {
             if (order.status() != ProductionOrderStatus.OPEN) {
                 throw new IllegalStateException("new production order must start OPEN");
             }
-            makeRoomForNewOrder();
+            makeRoomForNewOrder(order.createdAt());
         } else {
             validateUpdate(previous, order);
         }
@@ -86,6 +100,9 @@ public final class ProductionOrderData extends NbtSavedData {
         ListTag list = new ListTag();
         orders.values().stream().sorted(ORDERING).forEach(order -> list.add(order.save()));
         tag.put("Orders", list);
+        var appointments = new ListTag();
+        pickups.values().forEach(value -> appointments.add(value.save()));
+        tag.put("MarketPickups", appointments);
         return tag;
     }
 
@@ -106,6 +123,13 @@ public final class ProductionOrderData extends NbtSavedData {
                 // 单条损坏订单不会阻止其余生产承诺恢复。
             }
         }
+        if (tag.contains("MarketPickups")) {
+            var appointments = MinecraftApi.listOfType(tag, "MarketPickups", Tag.TAG_COMPOUND);
+            for (int i = 0; i < appointments.size(); i++) {
+                var appointment = MarketPickup.load(appointments.getCompoundOrEmpty(i));
+                if (data.orders.containsKey(appointment.order())) data.pickups.putIfAbsent(appointment.order(), appointment);
+            }
+        }
         return data;
     }
 
@@ -113,12 +137,14 @@ public final class ProductionOrderData extends NbtSavedData {
         return orders.size();
     }
 
-    private void makeRoomForNewOrder() {
+    private void makeRoomForNewOrder(long now) {
         if (orders.size() < MAX_ORDERS) return;
         ProductionOrder oldest = orders.values().stream().filter(ProductionOrder::terminal)
+                .filter(value -> !pickups.containsKey(value.id()) || pickups.get(value.id()).gameDay() < now / 24_000)
                 .min(OLDEST_TERMINAL).orElseThrow(() -> new IllegalStateException(
                         "production order capacity reached with no terminal order to prune"));
         orders.remove(oldest.id());
+        pickups.remove(oldest.id());
     }
 
     private void addLoaded(ProductionOrder order) {

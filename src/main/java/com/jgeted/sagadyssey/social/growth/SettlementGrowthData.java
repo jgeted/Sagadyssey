@@ -89,6 +89,7 @@ public final class SettlementGrowthData extends NbtSavedData {
             var r=new CompoundTag();r.put("Village",v.copy());r.putLong("Enrolled",l.getGameTime());r.put("Animals",new ListTag());
             r.putString("HouseStage","WAITING_DECISION");r.putString("Reason","原居民住房缺口及有限公共建设用地");
             sites.put(b.buildingKey(),r);index(r);setDirty();
+            if (DartmoorLayout.matches(b)) continue; // No seeded animals are needed by A's food or growth.
             // These are declared founding animals, created once, never replacements for missing entities.
             for(int i=0;i<2;i++){
                 UUID id=ContainerIds.named("growth-founder-pig:"+b.buildingKey()+":"+i);
@@ -121,6 +122,7 @@ public final class SettlementGrowthData extends NbtSavedData {
         var b=building(r);var l=SupplyFlowService.level(s,b.dimension());
         if(l==null||!loaded(l,NaturalVillageLayout.at(b,NaturalVillageLayout.PUBLIC))||r.getBooleanOr("Review", false))return;
         long now=l.getGameTime();if(!authority(s,b)){reason(r,"缺少本聚落现任公职或合法公共用地");return;}
+        if (DartmoorLayout.matches(b)) return; // A has real founding beds and its own expansion lots.
         maintainEntrance(s,l,b,r,now);
         if (SettlementCoordinatorData.active(s, b.buildingKey())) return;
         int food=NaturalPolityData.availableFood(s,b);
@@ -434,10 +436,25 @@ public final class SettlementGrowthData extends NbtSavedData {
             SettlementRegistryData.get(s).registerConstructedBuilding(s,b.dimension(),NaturalVillageLayout.at(b,new BlockPos(14,1,12)),"sagadyssey:growth_cottage_v1","house","small",b.settlementId(),now);
             r.putString("HouseStage","DONE");r.putLong("HouseCompleted",now);reason(r,"原工人实际采料、施工的新住宅完成并分配原居民");setDirty();return "YIELD";
         }
-        return place(n,r,blueprint.get(index),index);
+        return placeFromBlueprint(n, r, blueprint, index);
     }
     static String projectKey(CompoundTag r,NaturalVillageBuilding b){return r.contains("ProjectKey")?r.getStringOr("ProjectKey", ""):b.buildingKey();}
+    String placeFromBlueprint(NpcBase npc, CompoundTag task, List<GrowthLayout.Placement> blueprint, int index) {
+        var piece = blueprint.get(index);
+        int end = index + 1;
+        while (end < blueprint.size() && blueprint.get(end).material() == piece.material()) end++;
+        return place(npc, task, piece, index, end - index);
+    }
+
+    static int heldMaterials(CompoundTag task) {
+        return task.getBooleanOr("MaterialCarried", false) ? Math.max(1, task.getIntOr("MaterialsHeld", 1)) : 0;
+    }
+
     String place(NpcBase n,CompoundTag r,GrowthLayout.Placement requested,int index){
+        return place(n, r, requested, index, 1);
+    }
+
+    private String place(NpcBase n, CompoundTag r, GrowthLayout.Placement requested, int index, int remainingOfType) {
         Item actual=requested.material();
         if(actual==Items.COBBLESTONE){
             actual=r.getBooleanOr("MaterialCarried", false)?SettlementMaterials.carried(MinecraftApi.server(n),r,"MaterialTransfer",Items.COBBLESTONE,ContainerIds.npcPersonal(n.getCharacterId()))
@@ -451,13 +468,26 @@ public final class SettlementGrowthData extends NbtSavedData {
         if(!r.getBooleanOr("MaterialCarried", false)){
             if(!near(n,NaturalVillageLayout.at(b,NaturalVillageLayout.PUBLIC)))return "领取原公共施工材料";
             UUID source=NaturalVillageEconomyData.storeId(b,3),txn=ContainerIds.named("growth-piece:"+projectKey(r,b)+":"+index);
-            int quantity=1;
-            if(r.getBooleanOr("Development", false)&&requested.material()==Items.COBBLESTONE)
-                quantity=Math.min(16,Math.min(SettlementDevelopmentLayout.stoneCost(b)-index,SettlementCoordinatorData.available(s,b,3,piece.material())));
+            var bag = n.getPersonalInventory();
+            var sample = new ItemStack(piece.material());
+            int stackLimit = Math.min(sample.getMaxStackSize(), bag.getMaxStackSize());
+            // Issued stock can have a different owner from an identical item already in the bag.
+            // A free slot guarantees room for a batch. With no free slot, retain the original
+            // single-item transfer, which may still merge with compatible issued stock.
+            int batchSpace = 1;
+            for (int slot = 0; slot < bag.getContainerSize(); slot++) {
+                if (bag.getItem(slot).isEmpty() && bag.canPlaceItem(slot, sample)) {
+                    batchSpace = stackLimit;
+                    break;
+                }
+            }
+            int quantity = Math.min(remainingOfType, Math.min(batchSpace,
+                    SettlementCoordinatorData.available(s, b, 3, piece.material())));
             if(quantity<=0){reason(r,"公共来源没有未承诺的合法材料，等待补给");return "YIELD";}
             if(!transfer(n,r,txn,SubjectRef.institution(b.settlementId()),TransferIntent.ISSUE,List.of(new TransferLeg(source,personal,item(piece.material()),quantity)),Map.of(source,store(s,b,3),personal,n.getPersonalInventory())))return "YIELD";
+            r.putInt("MaterialsHeld", quantity);
             if(r.getBooleanOr("Development", false)){
-                r.putInt("MaterialsHeld",quantity);r.store("ReturnContainer", UUIDUtil.CODEC,source);
+                r.store("ReturnContainer", UUIDUtil.CODEC,source);
                 r.putLong("ReturnPosition",NaturalVillageLayout.at(b,NaturalVillageLayout.PUBLIC).asLong());
                 r.put("ReturnOwner",SubjectRef.institution(b.settlementId()).save());
                 r.putString("CarriedItem",net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(piece.material()).toString());
@@ -465,7 +495,22 @@ public final class SettlementGrowthData extends NbtSavedData {
             r.putBoolean("MaterialCarried",true);r.store("MaterialTransfer", UUIDUtil.CODEC,r.read("LastTransfer", UUIDUtil.CODEC).orElseThrow());r.putInt("Work",0);setDirty();
         }
         for(var p:piece.positions())if(!loaded(l,p)||!l.getBlockState(p).isAir()){reason(r,"施工空间不可用，保留随身原材料和责任");return "YIELD";}
-        if(!near(n,piece.positions().getFirst())){
+        var target=piece.positions().getFirst();
+        boolean positionedFixture=r.getBooleanOr("Development",false) && DartmoorLayout.matches(b)
+                && (piece.material()==Items.WHITE_BED || piece.material()==Items.BARREL || piece.material()==Items.TORCH);
+        if(positionedFixture){
+            // Fixtures share a clear interior aisle. Keep the worker's body
+            // off the construction cell and use the actual doorway.
+            var lot=SettlementDevelopmentLayout.localLot(b,r.getIntOr("Lot",0));
+            var stand=NaturalVillageLayout.at(b,lot.offset(2,1,1));
+            if(!FieldworkRoutes.walkable(n,stand))return "室内工作通道不可用，保留原部件与施工责任";
+            if(n.position().distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(stand))>.16
+                    || !FieldworkRoutes.closeEnough(n,target)){
+                if(!SettlementDevelopmentData.route(n,stand))walkTo(n,stand);
+                return "沿施工门道走到室内安全通道";
+            }
+            n.getNavigation().stop();
+        }else if(!near(n,target)){
             if(FieldworkRoutes.plan(n,piece.positions().getFirst(),false)==null){
                 if(r.getBooleanOr("Development", false)){
                     SettlementDevelopmentData.constructionApproach(n,r,piece.positions().getFirst());
@@ -497,7 +542,7 @@ public final class SettlementGrowthData extends NbtSavedData {
             if(!consumed.successful())throw new IllegalStateException(consumed.reason());
             for(int i=0;i<piece.positions().size();i++)if(!l.setBlock(piece.positions().get(i),piece.states().get(i),Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE))throw new IllegalStateException("方块放置失败");
             r.putInt("Placed",index+1);r.putInt("Work",0);
-            int held=r.getBooleanOr("Development", false)?Math.max(1,r.getIntOr("MaterialsHeld", 0))-1:0;
+            int held = heldMaterials(r) - 1;
             if(held>0)r.putInt("MaterialsHeld",held);
             else{r.remove("MaterialsHeld");r.remove("MaterialCarried");r.remove("MaterialTransfer");}
             r.remove("Submitting");r.putLong("LastPlaced",now);setDirty();return "真实材料已成为建筑";

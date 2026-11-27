@@ -1,9 +1,15 @@
 package com.jgeted.sagadyssey.worldsim.transfer;
 
+import com.jgeted.sagadyssey.core.MinecraftApi;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
+import com.jgeted.sagadyssey.worldsim.rights.ItemFingerprint;
 import com.jgeted.sagadyssey.worldsim.rights.SubjectRef;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -62,6 +68,37 @@ public record TransferRequest(UUID transferId, SubjectRef initiatedBy, TransferI
                 });
         tag.put("SourceAuthorities", authorityTags);
         return tag;
+    }
+
+    /** Rebuilds only the recorded intent for receipt verification, never a new transfer. */
+    public static TransferRequest fromIdentity(UUID operation, CompoundTag identity, long recordedAt) {
+        if (identity.getIntOr("Version", 0) != 1) throw new IllegalArgumentException("Unknown transfer intent");
+        var legs = new ArrayList<TransferLeg>();
+        for (Tag value : MinecraftApi.listOfType(identity, "Legs", Tag.TAG_COMPOUND)) {
+            CompoundTag leg = (CompoundTag) value;
+            legs.add(new TransferLeg(leg.read("Source", UUIDUtil.CODEC).orElseThrow(),
+                    leg.read("Destination", UUIDUtil.CODEC).orElseThrow(),
+                    ItemFingerprint.load(leg.getCompoundOrEmpty("Item")), leg.getIntOr("Quantity", 0)));
+        }
+        var revisions = new ArrayList<ExpectedRevision>();
+        for (Tag value : MinecraftApi.listOfType(identity, "ExpectedRevisions", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) value;
+            revisions.add(new ExpectedRevision(entry.read("Container", UUIDUtil.CODEC).orElseThrow(),
+                    entry.getLongOr("Revision", -1)));
+        }
+        var authorities = new HashMap<UUID, SubjectRef>();
+        for (Tag value : MinecraftApi.listOfType(identity, "SourceAuthorities", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) value;
+            if (authorities.put(entry.read("Container", UUIDUtil.CODEC).orElseThrow(),
+                    SubjectRef.load(entry.getCompoundOrEmpty("Actor"))) != null) {
+                throw new IllegalArgumentException("Duplicate transfer authority");
+            }
+        }
+        TransferRequest request = new TransferRequest(operation, SubjectRef.load(identity.getCompoundOrEmpty("Actor")),
+                TransferIntent.valueOf(identity.getStringOr("Intent", "")), legs, revisions,
+                identity.getStringOr("Authority", ""), recordedAt, authorities);
+        if (!request.identity().equals(identity)) throw new IllegalArgumentException("Transfer evidence mismatch");
+        return request;
     }
 
     public TransferRequest {

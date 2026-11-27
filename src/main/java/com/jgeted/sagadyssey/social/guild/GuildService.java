@@ -8,6 +8,7 @@ import com.jgeted.sagadyssey.social.market.QualityGrade;
 import com.jgeted.sagadyssey.worldsim.rights.ItemFingerprint;
 import com.jgeted.sagadyssey.worldsim.rights.SubjectRef;
 import net.minecraft.world.Container;
+import net.minecraft.server.MinecraftServer;
 
 import java.util.List;
 import java.util.Set;
@@ -32,6 +33,32 @@ public final class GuildService {
                 now, expiresAt, false, note);
         if (!guilds.addQualification(qualification)) throw new IllegalStateException("资质已经存在");
         return qualification;
+    }
+
+    public static CraftQualification certifyScribeApprentice(MinecraftServer server, UUID guildId,
+            UUID certifier, UUID student, UUID lessonId, long now) {
+        var institutions = InstitutionData.get(server);
+        var guild = institutions.institution(guildId);
+        var church = com.jgeted.sagadyssey.social.religion.life.ChurchLifeData.get(server);
+        var lesson = church.activity(lessonId);
+        var temple = institutions.institution(lesson.temple());
+        var artisan = SubjectRef.character(student);
+        var member = institutions.membership(guildId, artisan);
+        if (guild == null || !guild.active() || guild.kind() != com.jgeted.sagadyssey.social.institution.InstitutionKind.CRAFT_GUILD
+                || guild.settlementId() == null || temple == null || !guild.settlementId().equals(temple.settlementId())
+                || member == null || member.rank() != com.jgeted.sagadyssey.social.institution.MembershipRank.APPRENTICE
+                || lesson.kind() != com.jgeted.sagadyssey.social.religion.life.ChurchActivity.Kind.LESSON
+                || lesson.stage() != com.jgeted.sagadyssey.social.religion.life.ChurchActivity.Stage.COMPLETED
+                || church.exposure(lessonId, student) < lesson.duration()
+                || !institutions.authority(SubjectRef.character(certifier), guildId, OfficeAuthority.CERTIFY_CRAFT, now).allowed()) {
+            throw new IllegalStateException("需要本地行会授权、学徒身份和实际完成的教学凭据");
+        }
+        var guilds = GuildData.get(server);
+        var existing = guilds.qualification(guildId, artisan, "sagadyssey:scribal", now);
+        if (existing != null && existing.evidenceIds().contains(lessonId)) return existing;
+        return certify(institutions, guilds, guildId, SubjectRef.character(certifier), artisan,
+                "sagadyssey:scribal", CraftRank.APPRENTICE, List.of(lessonId), now, 0,
+                "实际教学与到场凭据");
     }
 
     public static GuildQualityStandard adoptStandard(InstitutionData institutions,

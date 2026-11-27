@@ -235,18 +235,36 @@ public final class NpcBrainRuntime {
             LifePlanProvider.choose(npc,now,false).ifPresent(state.lifecycle::save);
         }
         if (state.data.active(npc.getUUID()).isEmpty()) {
+            com.jgeted.sagadyssey.social.guild.GuildMentorTask.choose(npc, now).ifPresent(state.lifecycle::save);
+            if (state.data.active(npc.getUUID()).isEmpty()
+                    && com.jgeted.sagadyssey.social.guild.GuildTrainingService.waitingForWork(npc, now)) {
+                com.jgeted.sagadyssey.social.industry.workshop.WorkshopTask.choose(npc, now).ifPresent(state.lifecycle::save);
+                if (state.data.active(npc.getUUID()).isEmpty()) tryCreateBlacksmithOrderPlan(npc, state, now);
+            }
+            if (state.data.active(npc.getUUID()).isEmpty())
+                LifePlanProvider.chooseGuildMeeting(npc, now).ifPresent(state.lifecycle::save);
+        }
+        if (state.data.active(npc.getUUID()).isEmpty()) {
             com.jgeted.sagadyssey.social.religion.life.ChurchLifeTask.choose(npc,now).ifPresent(state.lifecycle::save);
+        }
+        if (state.data.active(npc.getUUID()).isEmpty()) {
+            com.jgeted.sagadyssey.social.service.NeighborHarvestTask.choose(npc, now).ifPresent(state.lifecycle::save);
         }
         if (state.data.active(npc.getUUID()).isEmpty()) {
             com.jgeted.sagadyssey.social.religion.ReligionTask.choose(npc,now).ifPresent(state.lifecycle::save);
         }
         if (state.data.active(npc.getUUID()).isEmpty()) {
-            com.jgeted.sagadyssey.social.needs.SupplyTransportTask.choose(npc, now).ifPresent(state.lifecycle::save);
+            com.jgeted.sagadyssey.social.growth.SettlementDevelopmentData.chooseDartmoorTransitionFood(npc,now).ifPresent(state.lifecycle::save);
+            if(state.data.active(npc.getUUID()).isEmpty())
+                com.jgeted.sagadyssey.social.needs.SupplyTransportTask.choose(npc, now).ifPresent(state.lifecycle::save);
             if(state.data.active(npc.getUUID()).isEmpty())com.jgeted.sagadyssey.social.needs.MerchantSupplyTask.choose(npc,now).ifPresent(state.lifecycle::save);
         }
         if (state.data.active(npc.getUUID()).isEmpty()) {
             com.jgeted.sagadyssey.social.growth.SettlementSafetyTask.choose(npc,now,false).ifPresent(state.lifecycle::save);
             if(state.data.active(npc.getUUID()).isEmpty())com.jgeted.sagadyssey.social.growth.SettlementCoordinatorTask.choose(npc,now).ifPresent(state.lifecycle::save);
+            if (state.data.active(npc.getUUID()).isEmpty()) {
+                com.jgeted.sagadyssey.core.structure.BlueprintWork.choose(npc, now).ifPresent(state.lifecycle::save);
+            }
             if(state.data.active(npc.getUUID()).isEmpty())com.jgeted.sagadyssey.social.industry.common.IndustryToolTask.choose(npc,now).ifPresent(state.lifecycle::save);
             if(state.data.active(npc.getUUID()).isEmpty())com.jgeted.sagadyssey.social.industry.common.EntityResourceTask.choose(npc,now).ifPresent(state.lifecycle::save);
             if(state.data.active(npc.getUUID()).isEmpty())com.jgeted.sagadyssey.social.industry.common.FurnaceWorkAdapter.choose(npc,now).ifPresent(state.lifecycle::save);
@@ -302,6 +320,8 @@ public final class NpcBrainRuntime {
         ProductionOrder order = orders.byId(orderId)
                 .orElseThrow(() -> new IllegalStateException("production order does not exist"));
         long now = context(npc).gameTime();
+        if (!com.jgeted.sagadyssey.social.guild.GuildTrainingService.mayDispatch(npc, order, now))
+            throw new IllegalStateException("培训预约尚未完成前置工序或由其他学徒承担");
         if (order.status() == ProductionOrderStatus.OPEN) {
             BlockPos workstation = order.workstationPosition() == null
                     ? findBlacksmithWorkstation((ServerLevel) npc.level(), order) : null;
@@ -422,6 +442,7 @@ public final class NpcBrainRuntime {
         registry.register(new com.jgeted.sagadyssey.social.politics.PublicHousingTask());
         registry.register(new com.jgeted.sagadyssey.social.growth.SettlementGrowthTask());
         registry.register(new com.jgeted.sagadyssey.social.growth.SettlementCoordinatorTask());
+        registry.register(new com.jgeted.sagadyssey.core.structure.BlueprintWork.Task());
         registry.register(new com.jgeted.sagadyssey.social.industry.common.EntityResourceTask());
         registry.register(new com.jgeted.sagadyssey.social.industry.common.IndustryToolTask());
         registry.register(new com.jgeted.sagadyssey.social.industry.common.FurnaceWorkAdapter());
@@ -446,6 +467,8 @@ public final class NpcBrainRuntime {
         registry.register(new com.jgeted.sagadyssey.social.needs.MerchantSupplyTask());
         registry.register(new com.jgeted.sagadyssey.social.religion.ReligionTask());
         registry.register(new com.jgeted.sagadyssey.social.religion.life.ChurchLifeTask());
+        registry.register(new com.jgeted.sagadyssey.social.service.NeighborHarvestTask());
+        registry.register(new com.jgeted.sagadyssey.social.guild.GuildMentorTask());
         registry.register(new com.jgeted.sagadyssey.npc.brain.command.NpcCommandTask());
         registry.register(new com.jgeted.sagadyssey.npc.brain.command.NpcDutyTask());
         return registry;
@@ -467,11 +490,13 @@ public final class NpcBrainRuntime {
         }
         ProductionOrderData orders = ProductionOrderData.get(requireServer(npc));
         ProductionOrder order = orders.assignedTo(npc.getCharacterId()).stream()
-                .filter(value -> blacksmithDispatchable(value) && readyForRetry(value, now))
+                .filter(value -> blacksmithDispatchable(value) && readyForRetry(value, now)
+                        && com.jgeted.sagadyssey.social.guild.GuildTrainingService.mayDispatch(npc, value, now))
                 .findFirst().orElse(null);
         if (order == null) {
             for (ProductionOrder candidate : orders.openOrders()) {
-                if(!blacksmithDispatchable(candidate)||!mayWorkOrder(npc,candidate,now)) continue;
+                if(!blacksmithDispatchable(candidate)||!mayWorkOrder(npc,candidate,now)
+                        || !com.jgeted.sagadyssey.social.guild.GuildTrainingService.mayDispatch(npc, candidate, now)) continue;
                 String currentDimension = npc.level().dimension().identifier().toString();
                 if (!candidate.targetContainerDimension().equals(currentDimension)
                         || (candidate.workstationDimension() != null

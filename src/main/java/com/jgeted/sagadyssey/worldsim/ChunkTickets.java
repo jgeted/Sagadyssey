@@ -20,6 +20,8 @@ public final class ChunkTickets {
     private static final Map<ServerChunkCache, Map<Lease, Set<Object>>> OWNERS = new WeakHashMap<>();
 
     static {
+        KINDS.put("building-tool", new Kind(TYPES.register("building-tool",
+                () -> new TicketType(0, TicketType.FLAG_LOADING | TicketType.FLAG_KEEP_DIMENSION_ACTIVE))));
         define("development-observer", 0);
         define("growth-observer", 0);
         define("industry-ab-native", 0);

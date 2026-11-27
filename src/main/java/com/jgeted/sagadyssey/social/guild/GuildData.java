@@ -33,6 +33,8 @@ public final class GuildData extends NbtSavedData {
         return true;
     }
 
+    CraftQualification qualificationById(UUID id) { return qualifications.get(id); }
+
     @Nullable
     public CraftQualification qualification(UUID institutionId, SubjectRef artisan,
                                             String craftId, long now) {

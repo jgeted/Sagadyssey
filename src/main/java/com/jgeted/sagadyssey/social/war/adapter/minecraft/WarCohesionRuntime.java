@@ -109,7 +109,7 @@ public final class WarCohesionRuntime implements AutoCloseable {
             }
             while(memberIndex<instruction.members().size() && quota.tryConsume()) {
                 var member=instruction.members().get(memberIndex++);
-                var current=militia.activePerson(member.character()).filter(v->v.request().id().equals(member.contract()) && v.request().unitId().equals(unit));
+                var current=militia.activePerson(member.character()).filter(v->v.request().id().equals(member.contract()) && militia.fieldUnit(v.request()).equals(unit));
                 if(current.isEmpty()) continue;
                 var body=ItemLocation.personal(member.character(),member.body()).body(server,sources.characters());
                 if(body.isEmpty()) { members.add(new WarCohesionFrame.Member(member.contract(),member.character(),member.body(),false,50,false,true)); continue; }
@@ -171,7 +171,10 @@ public final class WarCohesionRuntime implements AutoCloseable {
     }
     private static boolean combat(WarTransmission value) {
         var key=value.command().intent().kind();
-        return key.equals(com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.MOVE) || key.equals(com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.HOLD) || key.equals(com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.CHARGE);
+        return key.equals(com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.MOVE)
+                || key.equals(com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.HOLD)
+                || key.equals(com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.CHARGE)
+                || com.jgeted.sagadyssey.social.war.feature.command.InitialWarDefinitions.LOCAL_ORDERS.contains(key);
     }
     @Override public void close() {
         for(var unit:queued) work.cancel(unit); queued.clear(); work.close(); service.close();

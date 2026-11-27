@@ -40,6 +40,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 public final class PortedGameTests {
     private static final Identifier TYPE = Identifier.fromNamespaceAndPath("sagadyssey", "java_test");
     private static final List<String> SUITES = List.of(
+            "com.jgeted.sagadyssey.core.structure.BuildingPlacementGameTests",
             "com.jgeted.sagadyssey.social.war.adapter.minecraft.WarPersistenceGameTests",
             "com.jgeted.sagadyssey.social.war.adapter.minecraft.WarMobilizationGameTests",
             "com.jgeted.sagadyssey.social.war.adapter.minecraft.WarCandidateGameTests",
@@ -85,11 +86,15 @@ public final class PortedGameTests {
             "com.jgeted.sagadyssey.npc.brain.command.NpcCombatClientFixtureGameTests",
             "com.jgeted.sagadyssey.npc.brain.command.NpcCombatIntegrationGameTests",
             "com.jgeted.sagadyssey.npc.brain.command.NpcCommandGameTests",
+            "com.jgeted.sagadyssey.npc.command.flag.SignalFlagGameTests",
             "com.jgeted.sagadyssey.npc.brain.command.NpcDutyGameTests",
             "com.jgeted.sagadyssey.npc.brain.command.NpcDutyRestartGameTests",
             "com.jgeted.sagadyssey.npc.brain.command.NpcDutySoakGameTests",
             "com.jgeted.sagadyssey.npc.brain.fieldwork.FieldworkGameTests",
             "com.jgeted.sagadyssey.npc.brain.life.LifeGameTests",
+            "com.jgeted.sagadyssey.npc.identity.NpcConversationGameTests",
+            "com.jgeted.sagadyssey.social.household.SocialVillageGameTests",
+            "com.jgeted.sagadyssey.social.justice.MarketQualityComplaintGameTests",
             "com.jgeted.sagadyssey.social.growth.ResourceReserveGameTests",
             "com.jgeted.sagadyssey.social.growth.SettlementCoordinatorGameTests",
             "com.jgeted.sagadyssey.social.growth.SettlementDevelopmentContinuityGameTests",
@@ -227,7 +232,9 @@ public final class PortedGameTests {
         teardowns = Map.copyOf(after);
         var callbacks = new HashMap<Identifier, Consumer<GameTestHelper>>();
         var environments = new HashMap<String, Holder<TestEnvironmentDefinition>>();
+        boolean profileOnly = Boolean.getBoolean("sagadyssey.phase10.profileOnly");
         for (TestFunction test : tests) {
+            if (profileOnly && !test.batchName().equals("phase10_profile")) continue;
             Identifier structure = Identifier.parse(test.structureName());
             if (!allowed.isEmpty() && !allowed.contains(structure.getNamespace())) continue;
             Identifier id = Identifier.fromNamespaceAndPath(structure.getNamespace(), test.testName().toLowerCase(Locale.ROOT));

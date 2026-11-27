@@ -50,6 +50,30 @@ public final class WarServerRuntime implements AutoCloseable {
         requireServerThread(); this.authority = Objects.requireNonNull(authority);
     }
     public WarCommandService.Permission permission(UUID actor,UUID army){requireServerThread();return authority.check(actor,army);}
+    public int mergeFieldUnits(UUID actor, UUID receiving, UUID giving) {
+        requireServerThread();
+        if (receiving.equals(giving) || session == null || field == null || mobilization == null
+                || session.phase() != WarSession.Phase.ACTIVE) throw new IllegalArgumentException("请选择两支可用的兵团");
+        var target = session.unit(receiving).orElseThrow(() -> new IllegalArgumentException("接收兵团已失效"));
+        var source = session.unit(giving).orElseThrow(() -> new IllegalArgumentException("并入兵团已失效"));
+        if (!target.armyId().equals(source.armyId()) || permission(actor, target.armyId()) != WarCommandService.Permission.ALLOWED) {
+            throw new IllegalArgumentException("只能合并有权指挥的同一军队的兵团");
+        }
+        if (field.localRoute(actor, target.armyId(), receiving).isEmpty() || field.localRoute(actor, source.armyId(), giving).isEmpty()
+                || !field.canReform(receiving) || !field.canReform(giving) || !target.pendingOrders().isEmpty() || !source.pendingOrders().isEmpty()) {
+            throw new IllegalArgumentException("两队须在附近并完成正在传递的军令或远方任务");
+        }
+        long now = server.overworld().getGameTime();
+        var outgoing = mobilization.activeUnit(giving).stream().filter(row -> row.request().role() == WarMilitiaRequest.Role.COMBATANT).toList();
+        long retained = mobilization.activeUnit(receiving).stream().filter(row -> row.request().role() == WarMilitiaRequest.Role.COMBATANT).count();
+        if (outgoing.isEmpty() || outgoing.size() + retained > com.jgeted.sagadyssey.social.war.domain.WarTransmission.MAX_MEMBERS
+                || outgoing.stream().anyMatch(row -> !servicePermits(row.request(), now))) {
+            throw new IllegalArgumentException("无法合并当前在役战斗成员");
+        }
+        mobilization.transferCombatants(outgoing, receiving);
+        outgoing.forEach(row -> WarDutyChangedEvent.publish(server, row.request().characterId()));
+        return outgoing.size();
+    }
     public boolean servicePermits(WarMilitiaRequest request,long now){requireServerThread();return nativeMobilization!=null&&nativeMobilization.permits(request,now);}
     public Optional<WarNativeMobilization> nativeMobilization(){requireServerThread();return Optional.ofNullable(nativeMobilization);}
     public Optional<WarCommandMediaRuntime> commandMedia(){requireServerThread();return Optional.ofNullable(media);}

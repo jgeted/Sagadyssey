@@ -97,7 +97,7 @@ public final class WarCavalryRuntime implements AutoCloseable{
             var instruction=layout.instruction();var unit=instruction.command().unitId();long now=server.overworld().getGameTime();
             if(!active.getAsBoolean()||now<start||now-start>40||effective.apply(unit,now).filter(t->t.command().equals(instruction.command())).isEmpty()){service.unobserved(unit);queued.remove(unit);return WarWorkQueue.Step.complete();}
             while(index<instruction.members().size()&&quota.tryConsume()){
-                int slot=index;var m=instruction.members().get(index);var record=militia.activePerson(m.character()).filter(r->r.request().id().equals(m.contract())&&r.request().unitId().equals(unit));var body=ItemLocation.personal(m.character(),m.body()).body(server,sources.characters());
+                int slot=index;var m=instruction.members().get(index);var record=militia.activePerson(m.character()).filter(r->r.request().id().equals(m.contract())&&militia.fieldUnit(r.request()).equals(unit));var body=ItemLocation.personal(m.character(),m.body()).body(server,sources.characters());
                 if(record.isEmpty()||body.isEmpty()){members.add(new WarCavalryFrame.Member(m.contract(),m.character(),m.body(),false,false,false));index++;continue;}
                 var tactical=cohesion.control(instruction,m,now);if(tactical.status()!=com.jgeted.sagadyssey.social.war.spi.WarCohesionPorts.Status.APPLIED)return WarWorkQueue.Step.next();
                 var npc=body.get();var h=sources.injuries().observeTriage(m.character());var needs=sources.life().needs(m.character());

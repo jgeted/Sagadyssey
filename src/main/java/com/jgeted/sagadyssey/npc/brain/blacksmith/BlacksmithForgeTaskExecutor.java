@@ -108,9 +108,12 @@ public final class BlacksmithForgeTaskExecutor implements NpcTaskExecutor {
             return TaskTickResult.running("离开原工作站；真实返回途中不计算劳动");
         }
         movement.remove(order.id());
+        if (!com.jgeted.sagadyssey.social.guild.GuildTrainingService.mayWork(context.npc(), order, context.gameTime()))
+            return BlacksmithExecutionSupport.block(context, order, "GUIDANCE_REQUIRED",
+                    "等待原师傅实际到场或前置工序完成", context.gameTime() + 40);
         int required=BlacksmithExecutionSupport.requiredWorkTicks(step);
-        int worked=com.jgeted.sagadyssey.social.production.ProductionLaborData.get(context.level().getServer())
-                .tick(order.id(),required,context.gameTime());
+        int worked = com.jgeted.sagadyssey.social.guild.GuildTrainingService.workTick(
+                context.npc(), order, required, context.gameTime());
         if (worked < required) {
             return TaskTickResult.running("锻造中，剩余 " + (required-worked) + " tick 实际劳动");
         }

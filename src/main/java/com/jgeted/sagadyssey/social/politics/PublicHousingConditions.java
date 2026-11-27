@@ -35,13 +35,13 @@ public final class PublicHousingConditions {
     }
     public static UUID beneficiary(MinecraftServer server,NaturalVillageBuilding b) {
         var level=com.jgeted.sagadyssey.social.needs.SupplyFlowService.level(server,b.dimension());
-        if(level==null||!registered(server,b))return null;
+        if(level==null||!registered(server,b)||DartmoorLayout.matches(b))return null;
         var life=NpcLifeData.get(server);
         var people=NaturalPolityData.population(server,b);
         // A temporarily unavailable bed is not confirmed lost capacity. Do not force-load it.
         for(var id:people){var r=life.record(id);if(r==null||!b.dimension().equals(r.dimension())
                 ||r.bedPosition()!=null&&!loaded(level,r.bedPosition()))return null;}
-        var known=new ArrayList<>(NaturalVillageLayout.BEDS);
+        var known=new ArrayList<>(NaturalVillageLayout.bedHeads(b));
         known.addAll(NaturalVillageLayout.spareBeds());known.add(new BlockPos(8,1,17));
         for(var local:known){var p=NaturalVillageLayout.at(b,local);
             if(!loaded(level,p))return null;

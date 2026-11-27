@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagadyssey 战争模块与 NPC 社会生活接入方案</title>
+<style>
+:root { color-scheme:light; color:#25372c; background:#f2f0e8; font:16px/1.75 "Microsoft YaHei",sans-serif }
+* { box-sizing:border-box } body { margin:0 } a { color:#276046; text-underline-offset:.2em }
+main { width:min(1120px,100%); margin:auto; padding:28px 24px 60px }
+header { background:#254937; color:#f5f2e8; border-radius:16px; padding:32px clamp(18px,5vw,56px) }
+header p { margin:10px 0 16px; color:#d9e8da } header a { color:#fff }
+h1 { font-size:clamp(24px,4vw,40px); margin:0; line-height:1.4 }
+nav { display:flex; flex-wrap:wrap; gap:8px 20px; padding:14px 4px }
+nav a { padding:4px 0; font-weight:600 }
+section { margin:14px 0 22px; padding:clamp(14px,3vw,32px); border:1px solid #dce3d7; border-radius:12px; background:#fffefa }
+h2 { font-size:clamp(19px,3vw,27px); margin:0 0 14px }
+.table-scroll { overflow:auto } table { width:100%; border-collapse:collapse; font-size:.94rem }
+th,td { vertical-align:top; text-align:left; border-bottom:1px solid #dce3d7; padding:12px }
+th { background:#e9f0e6 } td:first-child { width:13em; font-weight:600 } tr:nth-child(even) { background:#f7f8f3 }
+code { font-size:.86em; background:#edf2e9; border-radius:3px; padding:.13em .3em; overflow-wrap:anywhere } li { margin:.4em 0 }
+:focus-visible { outline:3px solid #a66821; outline-offset:3px }
+@media(max-width:640px) { main { padding:12px 10px 35px } table { min-width:620px } td:first-child { width:9em } }
+@media print { main { padding:0 } header { background:white; color:#18261c; padding:0 } header p { color:#35453a } header a,nav { display:none } section { border:0; margin:0; padding:15px 0 } table { min-width:0 } tr { break-inside:avoid } }
+</style>
+</head>
+<body><main>
+<header><h1>Sagadyssey 战争模块与 NPC 社会生活接入方案</h1><p>2026-11-25 &#183; v0.1 &#183; Minecraft 1.21.11 &#183; 基于本地战争 PR #5（338bf53）</p><a href="Sagadyssey_战争模块与NPC社会生活接入方案_20261125_v0.1.md">查看 Markdown 原稿</a></header>
+<nav aria-label="章节目录"><a href="#section-1">接入结论</a><a href="#section-2">同一名村民如何服役和返乡</a><a href="#section-3">社会和语言怎样跟上</a><a href="#section-4">合流顺序</a><a href="#section-5">A21 验收条件</a></nav>
+<section aria-labelledby="section-1"><h2 id="section-1">接入结论</h2><p><strong>首批用同一名村民走完受邀服役、民事交接、正式复员、实际归家与复工，作为社会系统 A21 的验收场景。</strong> 战争模块已经有本人同意、军籍、劳动占用、装备和军饷记录。接入重点是把这些记录交给现有的家庭、排程和对话系统使用，并补齐能跨重启核对的实际到家记录。现有有限冲突也已有实体到家证据，可以继续使用原记录。<a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB%E5%AE%9E%E6%96%BD%E8%AE%A1%E5%88%92_20261112_v0.1.md">原实施计划</a> · <a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB_%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A_20261119_v0.2.md">上轮复验</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/domain/WarMobilization.java">军役状态机</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/combat/NaturalConflictData.java">有限冲突到家记录</a></p>
+<p>战争代码在本地 GitHub 检出和 <code>origin/main</code>。日常的 1.21.11 开发工作区尚无 <code>social/war</code> 包。战争 PR 新增或修改的 Java 文件中，两边都存在的 49 个文件均有文本差异。这些差异集中涉及 NPC、调度、权限、物资转移和存档，需要逐处合并。本轮完成了源码核对与接入设计，尚未合并或运行联合构建。<a href="increments/github-sync-20261118/workspace/gradle.properties">战争检出版本配置</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/gradle.properties">开发工作区版本配置</a></p>
+</section>
+<section aria-labelledby="section-2"><h2 id="section-2">同一名村民如何服役和返乡</h2><p>以已有原雇主、家庭、工作地和私人物资的矿工为首个样本。玩家通过战争模块原有提议进入服役流程。矿工先交付手上已采出的货，随后才进入军役。家属可询问已获知的近况。复员后，原矿工在原世界沿实际路线到家，休整后按当前有效的原职权复工。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>环节</th>
+<th>接入方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同意与交接</td>
+<td>保留 <code>WarMusterRuntime</code> 原有提议、本人决定、权限和期限。复用 <code>WarCivilResponsibilities</code> 与现有义务检查。对教区抄写、建设或实际携货，确认原任务能结清或由有权接手者接收，再由 <code>WarLaborAdapter</code> 申请唯一的 <code>WorkCommitment</code>。普通家庭债务留在原账本。正在承担实物交接、有效任职或照料职责时，按原业务判定是否等候或交接。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarMusterRuntime.java">军役提议与退役入口</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarCivilResponsibilities.java">民事职责检查</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/household/ResidentWorkMigrationData.java">居民原义务检查</a></td>
+</tr>
+<tr>
+<td>服役期间</td>
+<td>让战争和民事 AI 共用同一份劳动占用。等待接管和正在服役时，按战争侧现有占用规则停止发出冲突的民事主工作。保留进食、受伤与必要休息的原数据。家属、雇主和教区各自从已有户籍、权利与排程获得可见状态。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarLaborAdapter.java">共享劳动接管</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/work/WorkCommitmentRuntime.java">工作占用查询</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/npc/brain/execution/NpcBrainRuntime.java">本地民事调度</a></td>
+</tr>
+<tr>
+<td>正式复员</td>
+<td>战争侧完成原军用货物与工程交接、借用装备归还和劳动释放。以可回读的 <code>RELEASED</code>、<code>RELEASE_LABOR</code> 和已持久化的军籍结束记录为证据，查验原 <code>ACTIVATE</code> 回执，区分服役过的返乡者和动员前就取消的人。复员申请、战事结束、个人劳动释放各有独立状态。关闭发饷并保留原欠饷金额，欠饷可继续追讨。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarMusterRuntime.java">交接与复员顺序</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/domain/WarMobilization.java">动员阶段与回执</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarProvisionAdapter.java">供给与军饷适配</a></td>
+</tr>
+<tr>
+<td>到家与复工</td>
+<td>由社会侧用人物 ID 找回原身体和当前有效户籍，复用生活导航，实际走到登记住处才确认到家。卸载后续走。死亡、失踪、住址失效或路径不通时保留待处理原因。以原军役编号和人物作为到家处理的去重依据。已正式释放但未到家的过渡期只安排返乡和基本生活。实际到家后再按伤病和当前职权安排复工。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/npc/brain/life/LifePlanProvider.java">生活计划与回家动作</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/combat/NaturalConflictData.java">现有家庭归家证据</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="section-3"><h2 id="section-3">社会和语言怎样跟上</h2><ul>
+<li><strong>家庭能感受到有据可查的变化。</strong> 服役造成的空班由原工作计划体现。少一名工人确实影响交付时，雇主才提到延误。家庭库存真的不足时，沿用现有买粮或邻里互助规则。接到本人消息的家属可以谈近况，实际见到他到家后才说他已经回来。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/npc/identity/NpcDialogue.java">NPC 对话</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/household/NeighborAidService.java">邻里互助</a></li>
+<li><strong>同一事件按消息来源和权限表达。</strong> 本人可讲亲历，收到消息的家属可转述，获准查阅者可读相应文书。陌生人通过公告或当面听说，受限军籍、欠饷明细和个人伤情沿用原有权限。首次接入先做离岗、待归、到家几类表达。公告和教区文书接入已有来源、读写权限及翻译流程。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/knowledge/KnowledgeStateData.java">信息来源与转述</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/social/religion/life/ChurchLifeService.java">文书权限与译读</a></li>
+<li><strong>区分界面刷新和业务完成。</strong> <code>WarDutyChangedEvent</code> 依赖已加载的原 NPC，现有用途是刷新外观。社会侧查询已经持久化的军籍、动员和劳动回执，重启后依据同一记录恢复。一个人的复员、到家、发饷分别按各自回执确认，写入失败或原记录不一致时继续待核对。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarDutyChangedEvent.java">军务刷新事件</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/application/WarMusterBook.java">军籍持久化状态</a></li>
+</ul>
+</section>
+<section aria-labelledby="section-4"><h2 id="section-4">合流顺序</h2><div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>顺序</th>
+<th>工作与通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · 合入同一构建</td>
+<td>以日常 1.21.11 开发工作区为基线，合入战争包、持久化、共享劳动与供给代码和所需资源。优先逐处合并 <code>NpcBase</code>、<code>NpcBrainRuntime</code>、<code>NpcSchedulePlanner</code>、<code>ServiceRelationshipData</code>、<code>TransferService</code>、<code>NpcLodRuntime</code>。把包装、客户端注册和 GameTest 入口一起纳入构建。发布前在同一服务器联机验证现有协议 28 的对话及书籍，以及战争自己的地图和管理通道。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/src/main/java/com/jgeted/sagadyssey/core/network/SagadysseyNetworking.java">社会网络入口</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/v1_21_11/WarManagementNetwork12111.java">战争管理通道</a> · <a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/v1_21_11/WarMapNetwork12111.java">战争地图通道</a></td>
+</tr>
+<tr>
+<td>2 · 跑通 A21</td>
+<td>在战争侧矿工回归基础上加原家庭、实际归家路径、一次卸载或独立进程重启、服役中的一项民事义务和至少一个权限对照。逐段核对人物、身体、户籍、装备与操作编号。原军权失效后，旧军令无法再次调动此人。原岗位只恢复一次，借用装备、货物和工资无重复结算。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarCivilRecoveryGameTests.java">战争侧民事复工测试</a></td>
+</tr>
+<tr>
+<td>3 · 接上玩家可见反馈</td>
+<td>在同一普通生存世界接入家庭问候、可查来源和合法述职。运行已有有限冲突及协议 28 的文书保密回归，再测两名实际客户端所见不同。加载社会旧档和战争测试旧档副本，确认旧记录能继续查询及履行。在关闭 NPC 社会活动时继续处理既有义务，重新开启后核对回执无重复。 <a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB_%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A_20261119_v0.2.md">上轮验收范围</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="section-5"><h2 id="section-5">A21 验收条件</h2><p>战争侧已有独立测试验证矿工在退役后恢复原工作，保留原雇主、工区、私人物资，复员回放不会二次发饷。联合验收还须用同一人物在普通生存世界现场验证<strong>军权退出、实物归还、真实到家、原职权复工</strong>。同时覆盖未成功入伍、军需未交接、欠饷、归途卸载、家属或雇主消息权限不同这几种分支。完成该链路后，A21 的整体验收据实更新。<a href="increments/github-sync-20261118/workspace/src/main/java/com/jgeted/sagadyssey/social/war/adapter/minecraft/WarCivilRecoveryGameTests.java">战争侧独立测试断言</a> · <a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB%E5%AE%9E%E6%96%BD%E8%AE%A1%E5%88%92_20261112_v0.1.md">A21 验收口径</a></p>
+</section>
+</main></body>
+</html>

@@ -28,7 +28,8 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
     private final Identifier id;
     private final Map<UUID, Motion> motions = new HashMap<>();
     @Override public void forget(UUID body,UUID plan){motions.remove(plan);}
-    private record Motion(BlockPos stand, long started, long lastProgress, double distance) { }
+    private record Motion(BlockPos stand, long started, long lastProgress, double distance,
+                          net.minecraft.world.phys.Vec3 progressPosition) { }
     public LifeTaskExecutor(Identifier id) { this.id = id; }
     private static String label(String op) {
         return switch(op) { case "EAT" -> "进食";case "SLEEP" -> "私人床位休息";case "CARE" -> "当面家庭照料";
@@ -51,6 +52,11 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
         if (!level.dimension().identifier().toString().equals(params.get("dimension")) || !level.hasChunkAt(target))
             return fail(npc, data, plan, now, "已知生活地点尚未加载或维度改变");
         if (!authorized(npc, op, target, params)) return fail(npc,data,plan,now,"生活目标、设施或权限失效");
+        if (op.equals("SLEEP") && (id.equals(LifePlanFactory.RESERVE) || NpcSleepSafety.due(npc)
+                || id.equals(LifePlanFactory.ACT) && !npc.isSleeping())
+                && !NpcSleepSafety.canSleep(npc, level, target)) {
+            return interrupt(npc, data, plan, now, "床位缺少遮蔽或照明，或附近有威胁，暂缓睡眠");
+        }
         String place = params.get("dimension") + ':' + target.asLong();
         int capacity = Integer.parseInt(params.getOrDefault("capacity", "1"));
         if (VisitCapacity.acquire(NpcBrainRuntime.reservations(level.getServer()), place, capacity,
@@ -80,8 +86,9 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
         long began = data.start(key,now);
         if (op.equals("SLEEP")) {
             if (!npc.isSleeping()) npc.startSleeping(target);
-            var life = NpcLifeData.get(level.getServer()).record(npc.getCharacterId());
-            if (now - began < duration && NpcLifeBehavior.isRestWindow(life.shift(), level.getDayTime()))
+            var lives = NpcLifeData.get(level.getServer());
+            var life = lives.record(npc.getCharacterId());
+            if (now - began < duration && NpcLifeBehavior.isRestWindow(lives.effectiveShift(life), level.getDayTime()))
                 return TaskTickResult.running("在私人床位睡眠");
             npc.stopSleeping();
         } else if (now - began < duration) {
@@ -104,10 +111,16 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
             var route = precise?null:FieldworkRoutes.plan(npc,target,false);
             if (precise?!FieldworkRoutes.walkable(npc,target):route==null) return fail(npc,data,plan,now,"没有到生活地点的安全路线");
             var stand=precise?target:route.stand();
-            motion = new Motion(stand,now,now,npc.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(stand)));
+            motion = new Motion(stand,now,now,npc.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(stand)),npc.position());
         }
         double distance = npc.distanceToSqr(net.minecraft.world.phys.Vec3.atBottomCenterOf(motion.stand()));
-        if (distance < motion.distance() - .1) motion = new Motion(motion.stand(),motion.started(),now,distance);
+        var village=com.jgeted.sagadyssey.core.structure.NaturalFarmRules.forResident(npc);
+        boolean atlasDetour=village!=null && com.jgeted.sagadyssey.core.structure.AtlasSettlementLayout.forBuilding(village)!=null
+                && npc.position().distanceToSqr(motion.progressPosition())>=.25;
+        // Gates and banks can require walking away from the destination before
+        // approaching it. Progress is still physical and subject to the same full deadline.
+        if (distance < motion.distance() - .1 || atlasDetour)
+            motion = new Motion(motion.stand(),motion.started(),now,Math.min(distance,motion.distance()),npc.position());
         motions.put(plan.id(),motion);
         if (now - motion.started() >= 2400 || now - motion.lastProgress() >= 120) return fail(npc,data,plan,now,"生活路线持续受阻，有限退避后另选");
         if (npc.getNavigation().isDone() || now % 20 == 0) FieldworkRoutes.move(npc,motion.stand());
@@ -144,14 +157,19 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
         if (source == null) return fail(npc,data,plan,now,"食物容器消失");
         var rights = RightsStateData.get(level.getServer());
         rights.ensureContext(containerId, "life:" + containerId, consumingAs,consumingAs,policy);
-        if(com.jgeted.sagadyssey.core.structure.NaturalFarmRules.forResident(npc)!=null
-                &&com.jgeted.sagadyssey.core.structure.NaturalFarmRules.foodSlot(npc,source,step.params().getOrDefault("source","BAG"),target,true,now)<0)
-            return fail(npc,data,plan,now,"合法食物余量不足；种用和已有承诺保持占用");
+        var naturalVillage = com.jgeted.sagadyssey.core.structure.NaturalFarmRules.forResident(npc);
         int slot = -1;
-        for (int i=0;i<source.getContainerSize();i++) {
+        if (naturalVillage != null) {
+            int lawfulSlot = com.jgeted.sagadyssey.core.structure.NaturalFarmRules.foodSlot(
+                    npc,source,step.params().getOrDefault("source","BAG"),target,true,now);
+            if (lawfulSlot < 0) return fail(npc,data,plan,now,"合法食物余量不足；种用和已有承诺保持占用");
+            if (op.equals("EAT") && com.jgeted.sagadyssey.core.structure.NaturalFarmRules.localFishingDiet(naturalVillage))
+                slot = lawfulSlot;
+        }
+        for (int i=0;slot<0 && i<source.getContainerSize();i++) {
             var stack=source.getItem(i);
             if (!NpcFoodItems.canConsumePlanned(stack, needs.hunger() >= 800 || com.jgeted.sagadyssey.core.structure.NaturalVillageLifeData.ordinaryRawDiet(npc))) continue;
-            if(com.jgeted.sagadyssey.core.structure.NaturalFarmRules.forResident(npc)!=null){
+            if(naturalVillage!=null){
                 int protection=step.params().getOrDefault("source","BAG").equals("BAG")&&stack.is(Items.CARROT)&&com.jgeted.sagadyssey.core.structure.NaturalFarmRules.isFarmer(npc)
                         ?op.equals("CARE")?com.jgeted.sagadyssey.core.structure.NaturalFarmRules.SEEDS:com.jgeted.sagadyssey.core.structure.NaturalFarmRules.eatingProtection(npc):0;
                 if(com.jgeted.sagadyssey.core.structure.NaturalFarmRules.usable(npc,source,containerId,consumingAs,ItemFingerprint.of(stack),protection,now)<1)continue;
@@ -248,7 +266,9 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
         var session=data.session(sessionId,now);
         if (session == null) return fail(npc,data,plan,now,"会话检查点缺失");
         var first=peer(e.level(),session.first()); var second=peer(e.level(),session.second());
-        boolean available = participating(first,sessionId) && participating(second,sessionId);
+        boolean available = participating(first,sessionId) && participating(second,sessionId)
+                && com.jgeted.sagadyssey.social.language.SocialLanguageData.get(e.level().getServer())
+                        .canConverse(first.getCharacterId(), second.getCharacterId());
         boolean present = available && first.distanceToSqr(second) <= 16 && first.hasLineOfSight(second)
                 && first.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(session.place())) <= 20.25
                 && second.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(session.place())) <= 20.25
@@ -256,23 +276,57 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
                 && NpcBrainRuntime.data(e.level().getServer()).active(second.getUUID()).orElseThrow().currentStep().executorId().equals(ACT_ID());
         // A successful outcome is shared; a participant's final step may have already retired.
         if (!session.status().terminal()) { session=session.tick(now,present,available); data.session(session); }
+        if (session.status().terminal() && first != null && second != null
+                && first.getProfession() == com.jgeted.sagadyssey.npc.profession.NpcProfession.FARMER
+                && second.getProfession() == com.jgeted.sagadyssey.npc.profession.NpcProfession.FARMER) {
+            com.jgeted.sagadyssey.social.service.NeighborHarvestTask.meetingEnded(e.level(), session, now);
+        }
         if (session.status() == ConversationSession.Status.CANCELLED || session.status() == ConversationSession.Status.EXPIRED)
             return fail(npc,data,plan,now,"交谈对象离开、撤销预约或等待到期");
         if (session.status() != ConversationSession.Status.SUCCEEDED) {
+            if (present && session.status() == ConversationSession.Status.TALKING) {
+                com.jgeted.sagadyssey.social.household.NeighborAidService.duringMeeting(e.level(), session, first, second, now);
+                com.jgeted.sagadyssey.social.service.NeighborHarvestTask.converse(e.level(), session, first, second, now);
+            }
             if (present) { npc.getLookControl().setLookAt(npc==first?second:first,30,30); if(now%60==0) npc.playAction(NpcAction.HEAD_NOD,20); }
             return TaskTickResult.running(present?"双方同步交谈":"在真实地点等待对方到场");
+        }
+        if (first != null && second != null) {
+            com.jgeted.sagadyssey.social.guild.GuildTrainingService.completedConversation(first, second, now);
         }
         String sharedKey="social:"+session.id();
         if (data.settlement(sharedKey)==null) {
             data.pending(sharedKey); var life=NpcLifeData.get(e.level().getServer());
             if (first != null && second != null) {
+                if (present) {
+                    com.jgeted.sagadyssey.social.household.HouseholdBereavement.afterConversation(e.level(), first, second, now);
+                    com.jgeted.sagadyssey.knowledge.LocalNewsService.exchange(e.level(), first, second, now);
+                    if ("VISIT".equals(step.params().get("operation"))) {
+                        com.jgeted.sagadyssey.social.household.HouseholdMealService.afterVisit(e.level(), first, second, now);
+                    }
+                }
+                com.jgeted.sagadyssey.social.household.NeighborAidService.afterMeeting(e.level(), session.id(), first, second, now);
+                var home = HouseholdData.get(e.level().getServer()).forMember(first.getCharacterId());
+                var relationship = home != null && home.contains(second.getCharacterId())
+                        ? NpcRelationKind.FAMILY : NpcRelationKind.FRIEND;
                 for (var pair : List.of(List.of(first,second),List.of(second,first))) {
-                    life.adjustRelationship(pair.get(0).getCharacterId(),pair.get(1).getCharacterId(),NpcRelationKind.FRIEND,2,"真实交谈后印象");
-                    life.remember(pair.get(0).getCharacterId(),new NpcMemoryRecord("conversation",pair.get(1).getCharacterId(),"在已知地点完成一次交谈",2,10,now,now+24000),now);
+                    UUID speaker = pair.get(0).getCharacterId();
+                    UUID listener = pair.get(1).getCharacterId();
+                    var record = life.record(speaker);
+                    if (record == null || record.memories().stream().anyMatch(memory -> memory.type().equals("conversation")
+                            && listener.equals(memory.subjectCharacterId()) && memory.active(now))) continue;
+                    life.adjustRelationship(speaker, listener, relationship, 2, "真实交谈后印象");
+                    life.remember(speaker, new NpcMemoryRecord("conversation", listener,
+                            "在已知地点完成一次交谈", 2, 10, now, now + 24_000), now);
                 }
             }
             data.done(sharedKey);
-        } else if (!"DONE".equals(data.settlement(sharedKey))) return fail(npc,data,plan,now,"社会结算中断，需要核对关系记录");
+        } else if (!"DONE".equals(data.settlement(sharedKey))) {
+            if (!com.jgeted.sagadyssey.social.household.NeighborAidService.recoverMeeting(e.level(), session.id())) {
+                return fail(npc,data,plan,now,"社会结算中断，需要核对关系记录");
+            }
+            data.done(sharedKey);
+        }
         data.pending(key); data.done(key); data.defer(npc.getUUID(),now+400);
         resumeWorkScan(npc);
         return TaskTickResult.stepSucceeded("双人会话已结束，关系和记忆仅结算一次");
@@ -308,12 +362,19 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
             return recipient!=null && household!=null && household.contains(recipient.getCharacterId());
         }
         if(op.equals("HOME")) return target.equals(life.bedPosition()) || target.equals(life.privateStoragePosition());
-        if(op.equals("READ")) return knownFacility(npc,target,"READ") && npc.level().getBlockState(target).is(net.minecraft.world.level.block.Blocks.LECTERN)
-                && npc.level().getBlockState(target).getValue(LecternBlock.HAS_BOOK);
+        if(op.equals("READ")) return knownFacility(npc,target,"READ") && canReadLectern(npc, target);
         if(op.equals("TAVERN")) return knownFacility(npc,target,"TAVERN") && npc.level().getBlockState(target).is(BlockTags.CAMPFIRES);
         if(op.equals("TALK") || op.equals("VISIT")) return true; // Mutual plan/consent validated at rendezvous.
         return op.equals("WAIT") || op.equals("OBSERVE") || op.equals("TAVERN");
     }
+    static boolean canReadLectern(NpcBase npc, BlockPos target) {
+        var state = npc.level().getBlockState(target);
+        return state.is(net.minecraft.world.level.block.Blocks.LECTERN) && state.getValue(LecternBlock.HAS_BOOK)
+                && npc.level().getBlockEntity(target) instanceof net.minecraft.world.level.block.entity.LecternBlockEntity lectern
+                && com.jgeted.sagadyssey.social.religion.life.ChurchLifeService.canReadBook(
+                        MinecraftApi.server(npc), npc.getCharacterId(), lectern.getBook());
+    }
+
     private static boolean knownFacility(NpcBase npc,BlockPos target,String op) {
         return LifeActivityData.get(MinecraftApi.server(npc)).knownPlaces(npc.getUUID()).stream().anyMatch(p->p.position().equals(target)
                 && p.dimension().equals(npc.level().dimension().identifier().toString()) &&
@@ -321,8 +382,11 @@ public final class LifeTaskExecutor implements NpcTaskExecutor {
                         .map(a->a.kind().name().equals(op)).orElse(false));
     }
     private TaskTickResult fail(NpcBase npc,LifeActivityData data,NpcPlan plan,long now,String reason) {
-        npc.getNavigation().stop(); if(npc.isSleeping())npc.stopSleeping(); data.defer(npc.getUUID(),now);
         data.deferPlace(npc.getUUID(),npc.level().dimension().identifier().toString(),LifePlanFactory.target(plan.currentStep().params()),now);
+        return interrupt(npc, data, plan, now, reason);
+    }
+    private TaskTickResult interrupt(NpcBase npc, LifeActivityData data, NpcPlan plan, long now, String reason) {
+        npc.getNavigation().stop(); if(npc.isSleeping())npc.stopSleeping(); data.defer(npc.getUUID(),now);
         resumeWorkScan(npc);
         motions.remove(plan.id()); return TaskTickResult.failed(reason);
     }

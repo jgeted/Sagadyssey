@@ -1,0 +1,3172 @@
+[
+  {
+    "id": "sagadyssey:atlas_b",
+    "name": "勃艮第坡地村",
+    "type": "village",
+    "use": "farming",
+    "width": 112,
+    "depth": 88,
+    "waterEdge": false,
+    "relief": 12,
+    "beds": [
+      [
+        26,
+        15,
+        14
+      ],
+      [
+        48,
+        15,
+        13
+      ],
+      [
+        59,
+        15,
+        12
+      ]
+    ],
+    "spawns": [
+      [
+        25,
+        15,
+        14
+      ],
+      [
+        47,
+        15,
+        13
+      ],
+      [
+        58,
+        15,
+        12
+      ]
+    ],
+    "stores": [
+      [
+        38,
+        11,
+        33
+      ],
+      [
+        22,
+        15,
+        19
+      ],
+      [
+        63,
+        15,
+        20
+      ],
+      [
+        23,
+        15,
+        20
+      ],
+      [
+        65,
+        15,
+        22
+      ]
+    ],
+    "crops": [
+      [
+        39,
+        11,
+        33
+      ],
+      [
+        39,
+        11,
+        35
+      ],
+      [
+        39,
+        11,
+        37
+      ],
+      [
+        41,
+        11,
+        33
+      ],
+      [
+        41,
+        11,
+        35
+      ],
+      [
+        41,
+        11,
+        37
+      ],
+      [
+        43,
+        11,
+        33
+      ],
+      [
+        43,
+        11,
+        35
+      ],
+      [
+        43,
+        11,
+        37
+      ],
+      [
+        45,
+        11,
+        33
+      ],
+      [
+        45,
+        11,
+        35
+      ],
+      [
+        45,
+        11,
+        37
+      ]
+    ],
+    "lamps": [
+      [
+        25,
+        15,
+        15
+      ],
+      [
+        47,
+        15,
+        14
+      ],
+      [
+        58,
+        15,
+        11
+      ],
+      [
+        24,
+        15,
+        19
+      ],
+      [
+        25,
+        15,
+        20
+      ],
+      [
+        44,
+        15,
+        18
+      ],
+      [
+        46,
+        15,
+        18
+      ],
+      [
+        67,
+        15,
+        20
+      ]
+    ],
+    "plots": [
+      {
+        "id": "b01",
+        "category": "house",
+        "witness": [
+          20,
+          20,
+          11
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "b02",
+        "category": "house",
+        "witness": [
+          42,
+          20,
+          10
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "b03",
+        "category": "house",
+        "witness": [
+          28,
+          16,
+          37
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "b04",
+        "category": "house",
+        "witness": [
+          52,
+          12,
+          56
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "b05",
+        "category": "workshop",
+        "witness": [
+          64,
+          9,
+          63
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "b06",
+        "category": "workshop",
+        "witness": [
+          36,
+          6,
+          79
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "b07",
+        "category": "house",
+        "witness": [
+          57,
+          14,
+          10
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "b08",
+        "category": "workshop",
+        "witness": [
+          97,
+          5,
+          65
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          23,
+          15,
+          16
+        ],
+        "inside": [
+          23,
+          15,
+          15
+        ],
+        "outside": [
+          23,
+          15,
+          17
+        ],
+        "min": [
+          20,
+          15,
+          11
+        ],
+        "max": [
+          28,
+          22,
+          18
+        ]
+      },
+      {
+        "door": [
+          45,
+          15,
+          15
+        ],
+        "inside": [
+          45,
+          15,
+          14
+        ],
+        "outside": [
+          45,
+          15,
+          16
+        ],
+        "min": [
+          42,
+          15,
+          10
+        ],
+        "max": [
+          50,
+          22,
+          17
+        ]
+      },
+      {
+        "door": [
+          65,
+          15,
+          19
+        ],
+        "inside": [
+          65,
+          15,
+          18
+        ],
+        "outside": [
+          65,
+          15,
+          20
+        ],
+        "min": [
+          57,
+          15,
+          10
+        ],
+        "max": [
+          73,
+          22,
+          19
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_c",
+    "name": "多尔多涅方格集镇",
+    "type": "town",
+    "use": "farming",
+    "width": 160,
+    "depth": 128,
+    "waterEdge": false,
+    "relief": 5,
+    "beds": [
+      [
+        34,
+        7,
+        31
+      ],
+      [
+        36,
+        7,
+        31
+      ],
+      [
+        52,
+        7,
+        32
+      ]
+    ],
+    "spawns": [
+      [
+        35,
+        7,
+        30
+      ],
+      [
+        36,
+        7,
+        29
+      ],
+      [
+        53,
+        7,
+        31
+      ]
+    ],
+    "stores": [
+      [
+        34,
+        7,
+        15
+      ],
+      [
+        29,
+        7,
+        35
+      ],
+      [
+        47,
+        7,
+        36
+      ],
+      [
+        30,
+        7,
+        36
+      ],
+      [
+        48,
+        7,
+        37
+      ]
+    ],
+    "crops": [
+      [
+        35,
+        7,
+        15
+      ],
+      [
+        35,
+        7,
+        17
+      ],
+      [
+        35,
+        7,
+        19
+      ],
+      [
+        37,
+        7,
+        15
+      ],
+      [
+        37,
+        7,
+        17
+      ],
+      [
+        37,
+        7,
+        19
+      ],
+      [
+        39,
+        7,
+        15
+      ],
+      [
+        39,
+        7,
+        17
+      ],
+      [
+        39,
+        7,
+        19
+      ],
+      [
+        41,
+        7,
+        15
+      ],
+      [
+        41,
+        7,
+        17
+      ],
+      [
+        41,
+        7,
+        19
+      ]
+    ],
+    "lamps": [
+      [
+        35,
+        7,
+        29
+      ],
+      [
+        35,
+        7,
+        28
+      ],
+      [
+        53,
+        7,
+        30
+      ],
+      [
+        31,
+        7,
+        35
+      ],
+      [
+        49,
+        7,
+        36
+      ]
+    ],
+    "plots": [
+      {
+        "id": "c01",
+        "category": "house",
+        "witness": [
+          24,
+          7,
+          29
+        ],
+        "witnessBlock": "minecraft:mossy_cobblestone_stairs"
+      },
+      {
+        "id": "c02",
+        "category": "house",
+        "witness": [
+          42,
+          7,
+          30
+        ],
+        "witnessBlock": "minecraft:mossy_cobblestone_stairs"
+      },
+      {
+        "id": "c03",
+        "category": "house",
+        "witness": [
+          25,
+          11,
+          79
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "c04",
+        "category": "house",
+        "witness": [
+          42,
+          11,
+          79
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "c05",
+        "category": "house",
+        "witness": [
+          112,
+          9,
+          34
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "c06",
+        "category": "house",
+        "witness": [
+          128,
+          9,
+          36
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "c07",
+        "category": "workshop",
+        "witness": [
+          116,
+          7,
+          87
+        ],
+        "witnessBlock": "minecraft:brick_wall"
+      },
+      {
+        "id": "c08",
+        "category": "workshop",
+        "witness": [
+          34,
+          6,
+          53
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "c09",
+        "category": "workshop",
+        "witness": [
+          18,
+          9,
+          60
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "c10",
+        "category": "house",
+        "witness": [
+          66,
+          6,
+          31
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "c11",
+        "category": "house",
+        "witness": [
+          74,
+          6,
+          31
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "c12",
+        "category": "house",
+        "witness": [
+          82,
+          6,
+          31
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "c13",
+        "category": "house",
+        "witness": [
+          90,
+          6,
+          31
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "c14",
+        "category": "house",
+        "witness": [
+          74,
+          6,
+          79
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "c15",
+        "category": "house",
+        "witness": [
+          82,
+          6,
+          79
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "c16",
+        "category": "workshop",
+        "witness": [
+          72,
+          6,
+          54
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "c17",
+        "category": "church",
+        "witness": [
+          110,
+          6,
+          53
+        ],
+        "witnessBlock": "minecraft:polished_andesite"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          30,
+          7,
+          29
+        ],
+        "inside": [
+          30,
+          7,
+          28
+        ],
+        "outside": [
+          30,
+          7,
+          30
+        ],
+        "min": [
+          24,
+          7,
+          22
+        ],
+        "max": [
+          40,
+          14,
+          34
+        ]
+      },
+      {
+        "door": [
+          48,
+          7,
+          30
+        ],
+        "inside": [
+          48,
+          7,
+          29
+        ],
+        "outside": [
+          48,
+          7,
+          31
+        ],
+        "min": [
+          42,
+          7,
+          23
+        ],
+        "max": [
+          58,
+          14,
+          35
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_d",
+    "name": "北方河港城区",
+    "type": "town",
+    "use": "farming",
+    "width": 224,
+    "depth": 160,
+    "waterEdge": true,
+    "relief": 6,
+    "beds": [
+      [
+        153,
+        9,
+        31
+      ],
+      [
+        155,
+        9,
+        31
+      ],
+      [
+        168,
+        9,
+        44
+      ]
+    ],
+    "spawns": [
+      [
+        154,
+        9,
+        30
+      ],
+      [
+        155,
+        9,
+        29
+      ],
+      [
+        169,
+        9,
+        45
+      ]
+    ],
+    "stores": [
+      [
+        155,
+        9,
+        15
+      ],
+      [
+        148,
+        9,
+        35
+      ],
+      [
+        173,
+        9,
+        40
+      ],
+      [
+        149,
+        9,
+        36
+      ],
+      [
+        174,
+        9,
+        39
+      ]
+    ],
+    "crops": [
+      [
+        156,
+        9,
+        15
+      ],
+      [
+        156,
+        9,
+        17
+      ],
+      [
+        156,
+        9,
+        19
+      ],
+      [
+        158,
+        9,
+        15
+      ],
+      [
+        158,
+        9,
+        17
+      ],
+      [
+        158,
+        9,
+        19
+      ],
+      [
+        160,
+        9,
+        15
+      ],
+      [
+        160,
+        9,
+        17
+      ],
+      [
+        160,
+        9,
+        19
+      ],
+      [
+        162,
+        9,
+        15
+      ],
+      [
+        162,
+        9,
+        17
+      ],
+      [
+        162,
+        9,
+        19
+      ]
+    ],
+    "lamps": [
+      [
+        154,
+        9,
+        29
+      ],
+      [
+        154,
+        9,
+        28
+      ],
+      [
+        169,
+        9,
+        46
+      ],
+      [
+        150,
+        9,
+        35
+      ],
+      [
+        175,
+        9,
+        40
+      ]
+    ],
+    "plots": [
+      {
+        "id": "d01",
+        "category": "workshop",
+        "witness": [
+          88,
+          11,
+          25
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "d02",
+        "category": "workshop",
+        "witness": [
+          98,
+          8,
+          125
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "d03",
+        "category": "workshop",
+        "witness": [
+          147,
+          9,
+          88
+        ],
+        "witnessBlock": "minecraft:brick_wall"
+      },
+      {
+        "id": "d04",
+        "category": "workshop",
+        "witness": [
+          170,
+          9,
+          84
+        ],
+        "witnessBlock": "minecraft:brick_wall"
+      },
+      {
+        "id": "d05",
+        "category": "house",
+        "witness": [
+          143,
+          9,
+          29
+        ],
+        "witnessBlock": "minecraft:mossy_cobblestone_stairs"
+      },
+      {
+        "id": "d06",
+        "category": "house",
+        "witness": [
+          165,
+          13,
+          41
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "d07",
+        "category": "house",
+        "witness": [
+          185,
+          11,
+          27
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "d08",
+        "category": "house",
+        "witness": [
+          184,
+          11,
+          104
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "d09",
+        "category": "house",
+        "witness": [
+          65,
+          8,
+          45
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d10",
+        "category": "house",
+        "witness": [
+          65,
+          8,
+          56
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d11",
+        "category": "house",
+        "witness": [
+          65,
+          8,
+          88
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d12",
+        "category": "house",
+        "witness": [
+          65,
+          8,
+          100
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d13",
+        "category": "house",
+        "witness": [
+          86,
+          8,
+          53
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d14",
+        "category": "house",
+        "witness": [
+          86,
+          8,
+          94
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d15",
+        "category": "workshop",
+        "witness": [
+          43,
+          6,
+          48
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "d16",
+        "category": "workshop",
+        "witness": [
+          43,
+          6,
+          91
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "d17",
+        "category": "workshop",
+        "witness": [
+          16,
+          6,
+          53
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d18",
+        "category": "workshop",
+        "witness": [
+          16,
+          6,
+          97
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d19",
+        "category": "workshop",
+        "witness": [
+          103,
+          8,
+          54
+        ],
+        "witnessBlock": "minecraft:smooth_stone"
+      },
+      {
+        "id": "d20",
+        "category": "workshop",
+        "witness": [
+          104,
+          8,
+          87
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "d21",
+        "category": "church",
+        "witness": [
+          150,
+          8,
+          122
+        ],
+        "witnessBlock": "minecraft:polished_andesite"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          149,
+          9,
+          29
+        ],
+        "inside": [
+          149,
+          9,
+          28
+        ],
+        "outside": [
+          149,
+          9,
+          30
+        ],
+        "min": [
+          143,
+          9,
+          22
+        ],
+        "max": [
+          159,
+          16,
+          34
+        ]
+      },
+      {
+        "door": [
+          174,
+          9,
+          46
+        ],
+        "inside": [
+          174,
+          9,
+          47
+        ],
+        "outside": [
+          174,
+          9,
+          45
+        ],
+        "min": [
+          164,
+          9,
+          41
+        ],
+        "max": [
+          180,
+          16,
+          53
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_e",
+    "name": "什一谷仓式独立农庄",
+    "type": "hamlet",
+    "use": "farming",
+    "width": 86,
+    "depth": 68,
+    "waterEdge": false,
+    "relief": 6,
+    "beds": [
+      [
+        14,
+        7,
+        18
+      ],
+      [
+        20,
+        7,
+        44
+      ]
+    ],
+    "spawns": [
+      [
+        15,
+        7,
+        18
+      ],
+      [
+        19,
+        7,
+        44
+      ]
+    ],
+    "stores": [
+      [
+        26,
+        7,
+        24
+      ],
+      [
+        19,
+        7,
+        24
+      ],
+      [
+        15,
+        7,
+        38
+      ],
+      [
+        18,
+        7,
+        24
+      ],
+      [
+        14,
+        7,
+        38
+      ]
+    ],
+    "crops": [
+      [
+        27,
+        7,
+        24
+      ],
+      [
+        27,
+        7,
+        26
+      ],
+      [
+        27,
+        7,
+        28
+      ],
+      [
+        29,
+        7,
+        24
+      ],
+      [
+        29,
+        7,
+        26
+      ],
+      [
+        29,
+        7,
+        28
+      ],
+      [
+        31,
+        7,
+        24
+      ],
+      [
+        31,
+        7,
+        26
+      ],
+      [
+        31,
+        7,
+        28
+      ],
+      [
+        33,
+        7,
+        24
+      ],
+      [
+        33,
+        7,
+        26
+      ],
+      [
+        33,
+        7,
+        28
+      ]
+    ],
+    "lamps": [
+      [
+        15,
+        7,
+        19
+      ],
+      [
+        19,
+        7,
+        43
+      ],
+      [
+        19,
+        8,
+        24
+      ],
+      [
+        15,
+        8,
+        38
+      ]
+    ],
+    "plots": [
+      {
+        "id": "e01",
+        "category": "house",
+        "witness": [
+          12,
+          9,
+          16
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "e02",
+        "category": "house",
+        "witness": [
+          12,
+          7,
+          42
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "e03",
+        "category": "workshop",
+        "witness": [
+          51,
+          6,
+          12
+        ],
+        "witnessBlock": "minecraft:packed_mud"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          19,
+          7,
+          21
+        ],
+        "inside": [
+          19,
+          7,
+          20
+        ],
+        "outside": [
+          19,
+          7,
+          22
+        ],
+        "min": [
+          12,
+          7,
+          15
+        ],
+        "max": [
+          22,
+          14,
+          22
+        ]
+      },
+      {
+        "door": [
+          15,
+          7,
+          41
+        ],
+        "inside": [
+          15,
+          7,
+          42
+        ],
+        "outside": [
+          15,
+          7,
+          40
+        ],
+        "min": [
+          12,
+          7,
+          40
+        ],
+        "max": [
+          22,
+          14,
+          47
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_f",
+    "name": "引水谷磨与工屋",
+    "type": "hamlet",
+    "use": "watermill",
+    "width": 90,
+    "depth": 66,
+    "waterEdge": true,
+    "relief": 6,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "f01",
+        "category": "workshop",
+        "witness": [
+          22,
+          6,
+          42
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "f02",
+        "category": "workshop",
+        "witness": [
+          49,
+          6,
+          27
+        ],
+        "witnessBlock": "minecraft:andesite"
+      },
+      {
+        "id": "f03",
+        "category": "workshop",
+        "witness": [
+          67,
+          8,
+          33
+        ],
+        "witnessBlock": "minecraft:stripped_spruce_log"
+      }
+    ],
+    "doors": []
+  },
+  {
+    "id": "sagadyssey:atlas_g",
+    "name": "河谷修道院内外院",
+    "type": "sanctuary",
+    "use": "farming",
+    "width": 158,
+    "depth": 112,
+    "waterEdge": false,
+    "relief": 6,
+    "beds": [
+      [
+        29,
+        7,
+        25
+      ],
+      [
+        31,
+        7,
+        25
+      ]
+    ],
+    "spawns": [
+      [
+        30,
+        7,
+        24
+      ],
+      [
+        31,
+        7,
+        23
+      ]
+    ],
+    "stores": [
+      [
+        37,
+        7,
+        27
+      ],
+      [
+        24,
+        7,
+        29
+      ],
+      [
+        25,
+        7,
+        30
+      ],
+      [
+        26,
+        7,
+        29
+      ],
+      [
+        24,
+        7,
+        30
+      ]
+    ],
+    "crops": [
+      [
+        38,
+        7,
+        27
+      ],
+      [
+        38,
+        7,
+        29
+      ],
+      [
+        38,
+        7,
+        31
+      ],
+      [
+        40,
+        7,
+        27
+      ],
+      [
+        40,
+        7,
+        29
+      ],
+      [
+        40,
+        7,
+        31
+      ],
+      [
+        42,
+        7,
+        27
+      ],
+      [
+        42,
+        7,
+        29
+      ],
+      [
+        42,
+        7,
+        31
+      ],
+      [
+        44,
+        7,
+        27
+      ],
+      [
+        44,
+        7,
+        29
+      ],
+      [
+        44,
+        7,
+        31
+      ]
+    ],
+    "lamps": [
+      [
+        30,
+        7,
+        23
+      ],
+      [
+        30,
+        7,
+        22
+      ],
+      [
+        24,
+        8,
+        29
+      ]
+    ],
+    "plots": [
+      {
+        "id": "g01",
+        "category": "house",
+        "witness": [
+          19,
+          7,
+          23
+        ],
+        "witnessBlock": "minecraft:mossy_cobblestone_stairs"
+      },
+      {
+        "id": "g02",
+        "category": "workshop",
+        "witness": [
+          29,
+          6,
+          55
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "g03",
+        "category": "workshop",
+        "witness": [
+          49,
+          9,
+          19
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "g04",
+        "category": "church",
+        "witness": [
+          85,
+          6,
+          12
+        ],
+        "witnessBlock": "minecraft:polished_andesite"
+      },
+      {
+        "id": "g05",
+        "category": "workshop",
+        "witness": [
+          88,
+          6,
+          51
+        ],
+        "witnessBlock": "minecraft:polished_andesite"
+      },
+      {
+        "id": "g06",
+        "category": "workshop",
+        "witness": [
+          130,
+          6,
+          59
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "g07",
+        "category": "workshop",
+        "witness": [
+          17,
+          6,
+          71
+        ],
+        "witnessBlock": "minecraft:packed_mud"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          25,
+          7,
+          23
+        ],
+        "inside": [
+          25,
+          7,
+          22
+        ],
+        "outside": [
+          25,
+          7,
+          24
+        ],
+        "min": [
+          19,
+          7,
+          16
+        ],
+        "max": [
+          35,
+          14,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_h",
+    "name": "石桥、桥上礼拜堂与两岸接驳",
+    "type": "hamlet",
+    "use": "bridge",
+    "width": 108,
+    "depth": 76,
+    "waterEdge": true,
+    "relief": 6,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "h01",
+        "category": "workshop",
+        "witness": [
+          15,
+          6,
+          46
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "h02",
+        "category": "house",
+        "witness": [
+          82,
+          9,
+          17
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "h03",
+        "category": "church",
+        "witness": [
+          49,
+          10,
+          20
+        ],
+        "witnessBlock": "minecraft:polished_andesite"
+      }
+    ],
+    "doors": []
+  },
+  {
+    "id": "sagadyssey:atlas_i",
+    "name": "罗弗敦季节性渔站",
+    "type": "hamlet",
+    "use": "fishing",
+    "workshopBench": [78, 7, 16],
+    "width": 110,
+    "depth": 80,
+    "waterEdge": true,
+    "relief": 6,
+    "beds": [
+      [
+        74,
+        7,
+        16
+      ],
+      [
+        97,
+        7,
+        43
+      ]
+    ],
+    "spawns": [
+      [
+        75,
+        7,
+        16
+      ],
+      [
+        96,
+        7,
+        43
+      ]
+    ],
+    "stores": [
+      [
+        79,
+        7,
+        22
+      ],
+      [
+        78,
+        7,
+        22
+      ],
+      [
+        92,
+        7,
+        37
+      ],
+      [
+        79,
+        8,
+        22
+      ],
+      [
+        91,
+        7,
+        37
+      ]
+    ],
+    "crops": [],
+    "lamps": [
+      [
+        75,
+        7,
+        17
+      ],
+      [
+        96,
+        7,
+        42
+      ],
+      [
+        80,
+        7,
+        22
+      ],
+      [
+        92,
+        8,
+        37
+      ]
+    ],
+    "plots": [
+      {
+        "id": "i01",
+        "category": "house",
+        "witness": [
+          72,
+          9,
+          14
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "i02",
+        "category": "house",
+        "witness": [
+          89,
+          7,
+          41
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "i03",
+        "category": "workshop",
+        "witness": [
+          67,
+          6,
+          46
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "i04",
+        "category": "workshop",
+        "witness": [
+          38,
+          6,
+          16
+        ],
+        "witnessBlock": "minecraft:coarse_dirt"
+      },
+      {
+        "id": "i05",
+        "category": "workshop",
+        "witness": [
+          40,
+          6,
+          44
+        ],
+        "witnessBlock": "minecraft:coarse_dirt"
+      },
+      {
+        "id": "i06",
+        "category": "workshop",
+        "witness": [
+          11,
+          6,
+          32
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "i07",
+        "category": "workshop",
+        "witness": [
+          72,
+          6,
+          58
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          79,
+          7,
+          19
+        ],
+        "inside": [
+          79,
+          7,
+          18
+        ],
+        "outside": [
+          79,
+          7,
+          20
+        ],
+        "min": [
+          72,
+          7,
+          13
+        ],
+        "max": [
+          82,
+          14,
+          20
+        ]
+      },
+      {
+        "door": [
+          92,
+          7,
+          40
+        ],
+        "inside": [
+          92,
+          7,
+          41
+        ],
+        "outside": [
+          92,
+          7,
+          39
+        ],
+        "min": [
+          89,
+          7,
+          39
+        ],
+        "max": [
+          99,
+          14,
+          46
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_j",
+    "name": "坡脚矿口与选料工场",
+    "type": "camp",
+    "use": "quarry",
+    "width": 118,
+    "depth": 84,
+    "waterEdge": false,
+    "relief": 10,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "j01",
+        "category": "workshop",
+        "witness": [
+          64,
+          7,
+          50
+        ],
+        "witnessBlock": "minecraft:brick_wall"
+      },
+      {
+        "id": "j02",
+        "category": "workshop",
+        "witness": [
+          29,
+          9,
+          19
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "j03",
+        "category": "workshop",
+        "witness": [
+          48,
+          6,
+          8
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "j04",
+        "category": "workshop",
+        "witness": [
+          55,
+          6,
+          26
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      }
+    ],
+    "doors": []
+  },
+  {
+    "id": "sagadyssey:atlas_k",
+    "name": "陶窑、晾坯棚与制坯院",
+    "type": "hamlet",
+    "use": "pottery",
+    "width": 84,
+    "depth": 62,
+    "waterEdge": false,
+    "relief": 6,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "k01",
+        "category": "workshop",
+        "witness": [
+          13,
+          9,
+          13
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "k02",
+        "category": "house",
+        "witness": [
+          22,
+          7,
+          43
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "k03",
+        "category": "workshop",
+        "witness": [
+          33,
+          6,
+          15
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "k04",
+        "category": "workshop",
+        "witness": [
+          62,
+          6,
+          34
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      }
+    ],
+    "doors": []
+  },
+  {
+    "id": "sagadyssey:atlas_l",
+    "name": "滨海盐场作业点",
+    "type": "hamlet",
+    "use": "saltworks",
+    "width": 104,
+    "depth": 72,
+    "waterEdge": true,
+    "relief": 6,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "l01",
+        "category": "workshop",
+        "witness": [
+          41,
+          9,
+          12
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "l02",
+        "category": "workshop",
+        "witness": [
+          50,
+          6,
+          37
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "l03",
+        "category": "workshop",
+        "witness": [
+          76,
+          6,
+          18
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      }
+    ],
+    "doors": []
+  },
+  {
+    "id": "sagadyssey:atlas_m",
+    "name": "安纳托利亚商队驿院",
+    "type": "hamlet",
+    "use": "farming",
+    "width": 120,
+    "depth": 96,
+    "waterEdge": false,
+    "relief": 6,
+    "beds": [
+      [
+        25,
+        7,
+        51
+      ],
+      [
+        89,
+        7,
+        46
+      ]
+    ],
+    "spawns": [
+      [
+        25,
+        7,
+        50
+      ],
+      [
+        89,
+        7,
+        47
+      ]
+    ],
+    "stores": [
+      [
+        39,
+        7,
+        69
+      ],
+      [
+        31,
+        7,
+        46
+      ],
+      [
+        83,
+        7,
+        51
+      ],
+      [
+        31,
+        7,
+        45
+      ],
+      [
+        83,
+        7,
+        50
+      ]
+    ],
+    "crops": [
+      [
+        40,
+        7,
+        69
+      ],
+      [
+        40,
+        7,
+        71
+      ],
+      [
+        40,
+        7,
+        73
+      ],
+      [
+        42,
+        7,
+        69
+      ],
+      [
+        42,
+        7,
+        71
+      ],
+      [
+        42,
+        7,
+        73
+      ],
+      [
+        44,
+        7,
+        69
+      ],
+      [
+        44,
+        7,
+        71
+      ],
+      [
+        44,
+        7,
+        73
+      ],
+      [
+        46,
+        7,
+        69
+      ],
+      [
+        46,
+        7,
+        71
+      ],
+      [
+        46,
+        7,
+        73
+      ]
+    ],
+    "lamps": [
+      [
+        26,
+        7,
+        50
+      ],
+      [
+        88,
+        7,
+        47
+      ],
+      [
+        31,
+        7,
+        47
+      ],
+      [
+        83,
+        7,
+        52
+      ]
+    ],
+    "plots": [
+      {
+        "id": "m01",
+        "category": "house",
+        "witness": [
+          23,
+          7,
+          46
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "m02",
+        "category": "house",
+        "witness": [
+          85,
+          6,
+          49
+        ],
+        "witnessBlock": "minecraft:cobblestone_slab"
+      },
+      {
+        "id": "m03",
+        "category": "workshop",
+        "witness": [
+          52,
+          6,
+          68
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "m04",
+        "category": "workshop",
+        "witness": [
+          42,
+          6,
+          17
+        ],
+        "witnessBlock": "minecraft:smooth_sandstone"
+      },
+      {
+        "id": "m05",
+        "category": "workshop",
+        "witness": [
+          65,
+          6,
+          43
+        ],
+        "witnessBlock": "minecraft:cut_sandstone"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          28,
+          7,
+          46
+        ],
+        "inside": [
+          27,
+          7,
+          46
+        ],
+        "outside": [
+          29,
+          7,
+          46
+        ],
+        "min": [
+          22,
+          7,
+          43
+        ],
+        "max": [
+          29,
+          14,
+          53
+        ]
+      },
+      {
+        "door": [
+          86,
+          7,
+          51
+        ],
+        "inside": [
+          87,
+          7,
+          51
+        ],
+        "outside": [
+          85,
+          7,
+          51
+        ],
+        "min": [
+          85,
+          7,
+          44
+        ],
+        "max": [
+          92,
+          14,
+          54
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_n",
+    "name": "山城朝圣者旅舍与照护院",
+    "type": "sanctuary",
+    "use": "farming",
+    "width": 112,
+    "depth": 88,
+    "waterEdge": false,
+    "relief": 9,
+    "beds": [
+      [
+        30,
+        11,
+        25
+      ],
+      [
+        32,
+        11,
+        25
+      ]
+    ],
+    "spawns": [
+      [
+        31,
+        11,
+        24
+      ],
+      [
+        32,
+        11,
+        23
+      ]
+    ],
+    "stores": [
+      [
+        34,
+        11,
+        9
+      ],
+      [
+        25,
+        11,
+        29
+      ],
+      [
+        26,
+        11,
+        30
+      ],
+      [
+        27,
+        11,
+        29
+      ],
+      [
+        25,
+        11,
+        30
+      ]
+    ],
+    "crops": [
+      [
+        35,
+        11,
+        9
+      ],
+      [
+        35,
+        11,
+        11
+      ],
+      [
+        35,
+        11,
+        13
+      ],
+      [
+        37,
+        11,
+        9
+      ],
+      [
+        37,
+        11,
+        11
+      ],
+      [
+        37,
+        11,
+        13
+      ],
+      [
+        39,
+        11,
+        9
+      ],
+      [
+        39,
+        11,
+        11
+      ],
+      [
+        39,
+        11,
+        13
+      ],
+      [
+        41,
+        11,
+        9
+      ],
+      [
+        41,
+        11,
+        11
+      ],
+      [
+        41,
+        11,
+        13
+      ]
+    ],
+    "lamps": [
+      [
+        31,
+        11,
+        23
+      ],
+      [
+        31,
+        11,
+        22
+      ],
+      [
+        25,
+        12,
+        29
+      ]
+    ],
+    "plots": [
+      {
+        "id": "n01",
+        "category": "house",
+        "witness": [
+          20,
+          11,
+          23
+        ],
+        "witnessBlock": "minecraft:mossy_cobblestone_stairs"
+      },
+      {
+        "id": "n02",
+        "category": "workshop",
+        "witness": [
+          18,
+          9,
+          52
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "n03",
+        "category": "workshop",
+        "witness": [
+          46,
+          10,
+          15
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "n04",
+        "category": "workshop",
+        "witness": [
+          50,
+          6,
+          51
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          26,
+          11,
+          23
+        ],
+        "inside": [
+          26,
+          11,
+          22
+        ],
+        "outside": [
+          26,
+          11,
+          24
+        ],
+        "min": [
+          20,
+          11,
+          16
+        ],
+        "max": [
+          36,
+          18,
+          28
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_o",
+    "name": "环水庄园与外农院",
+    "type": "village",
+    "use": "farming",
+    "width": 124,
+    "depth": 104,
+    "waterEdge": false,
+    "relief": 6,
+    "beds": [
+      [
+        18,
+        7,
+        30
+      ],
+      [
+        20,
+        7,
+        30
+      ]
+    ],
+    "spawns": [
+      [
+        19,
+        7,
+        29
+      ],
+      [
+        20,
+        7,
+        28
+      ]
+    ],
+    "stores": [
+      [
+        44,
+        7,
+        29
+      ],
+      [
+        13,
+        7,
+        34
+      ],
+      [
+        14,
+        7,
+        35
+      ],
+      [
+        15,
+        7,
+        34
+      ],
+      [
+        13,
+        7,
+        35
+      ]
+    ],
+    "crops": [
+      [
+        45,
+        7,
+        29
+      ],
+      [
+        45,
+        7,
+        31
+      ],
+      [
+        45,
+        7,
+        33
+      ],
+      [
+        47,
+        7,
+        29
+      ],
+      [
+        47,
+        7,
+        31
+      ],
+      [
+        47,
+        7,
+        33
+      ],
+      [
+        49,
+        7,
+        29
+      ],
+      [
+        49,
+        7,
+        31
+      ],
+      [
+        49,
+        7,
+        33
+      ],
+      [
+        51,
+        7,
+        29
+      ],
+      [
+        51,
+        7,
+        31
+      ],
+      [
+        51,
+        7,
+        33
+      ]
+    ],
+    "lamps": [
+      [
+        19,
+        7,
+        28
+      ],
+      [
+        19,
+        7,
+        27
+      ],
+      [
+        13,
+        8,
+        34
+      ]
+    ],
+    "plots": [
+      {
+        "id": "o01",
+        "category": "house",
+        "witness": [
+          8,
+          7,
+          28
+        ],
+        "witnessBlock": "minecraft:mossy_cobblestone_stairs"
+      },
+      {
+        "id": "o02",
+        "category": "workshop",
+        "witness": [
+          18,
+          6,
+          71
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "o03",
+        "category": "workshop",
+        "witness": [
+          58,
+          6,
+          29
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "o04",
+        "category": "workshop",
+        "witness": [
+          58,
+          6,
+          67
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "o05",
+        "category": "workshop",
+        "witness": [
+          90,
+          6,
+          42
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "o06",
+        "category": "workshop",
+        "witness": [
+          45,
+          6,
+          42
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          14,
+          7,
+          28
+        ],
+        "inside": [
+          14,
+          7,
+          27
+        ],
+        "outside": [
+          14,
+          7,
+          29
+        ],
+        "min": [
+          8,
+          7,
+          21
+        ],
+        "max": [
+          24,
+          14,
+          33
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_p",
+    "name": "双院山脊城堡",
+    "type": "fort",
+    "use": "farming",
+    "width": 152,
+    "depth": 106,
+    "waterEdge": false,
+    "relief": 12,
+    "beds": [
+      [
+        107,
+        12,
+        39
+      ],
+      [
+        109,
+        12,
+        39
+      ]
+    ],
+    "spawns": [
+      [
+        108,
+        12,
+        38
+      ],
+      [
+        109,
+        12,
+        37
+      ]
+    ],
+    "stores": [
+      [
+        138,
+        12,
+        41
+      ],
+      [
+        102,
+        12,
+        43
+      ],
+      [
+        103,
+        12,
+        44
+      ],
+      [
+        104,
+        12,
+        43
+      ],
+      [
+        102,
+        12,
+        44
+      ]
+    ],
+    "crops": [
+      [
+        139,
+        12,
+        41
+      ],
+      [
+        139,
+        12,
+        43
+      ],
+      [
+        139,
+        12,
+        45
+      ],
+      [
+        141,
+        12,
+        41
+      ],
+      [
+        141,
+        12,
+        43
+      ],
+      [
+        141,
+        12,
+        45
+      ],
+      [
+        143,
+        12,
+        41
+      ],
+      [
+        143,
+        12,
+        43
+      ],
+      [
+        143,
+        12,
+        45
+      ],
+      [
+        145,
+        12,
+        41
+      ],
+      [
+        145,
+        12,
+        43
+      ],
+      [
+        145,
+        12,
+        45
+      ]
+    ],
+    "lamps": [
+      [
+        108,
+        12,
+        37
+      ],
+      [
+        108,
+        12,
+        36
+      ],
+      [
+        102,
+        13,
+        43
+      ]
+    ],
+    "plots": [
+      {
+        "id": "p01",
+        "category": "workshop",
+        "witness": [
+          30,
+          14,
+          39
+        ],
+        "witnessBlock": "minecraft:dark_oak_stairs"
+      },
+      {
+        "id": "p02",
+        "category": "workshop",
+        "witness": [
+          50,
+          11,
+          62
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "p03",
+        "category": "house",
+        "witness": [
+          97,
+          12,
+          37
+        ],
+        "witnessBlock": "minecraft:mossy_cobblestone_stairs"
+      },
+      {
+        "id": "p04",
+        "category": "workshop",
+        "witness": [
+          40,
+          11,
+          77
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      },
+      {
+        "id": "p05",
+        "category": "workshop",
+        "witness": [
+          104,
+          11,
+          63
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "p06",
+        "category": "workshop",
+        "witness": [
+          72,
+          11,
+          46
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      }
+    ],
+    "doors": [
+      {
+        "door": [
+          103,
+          12,
+          37
+        ],
+        "inside": [
+          103,
+          12,
+          38
+        ],
+        "outside": [
+          103,
+          12,
+          36
+        ],
+        "min": [
+          97,
+          12,
+          37
+        ],
+        "max": [
+          113,
+          19,
+          42
+        ]
+      },
+      {
+        "door": [137, 12, 42],
+        "inside": [136, 12, 42],
+        "outside": [138, 12, 42],
+        "min": [0, 0, 0],
+        "max": [137, 63, 105]
+      }
+    ]
+  },
+  {
+    "id": "sagadyssey:atlas_q",
+    "name": "串联鱼塘与堤岸看护点",
+    "type": "hamlet",
+    "use": "pond",
+    "width": 102,
+    "depth": 70,
+    "waterEdge": true,
+    "relief": 6,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "q01",
+        "category": "house",
+        "witness": [
+          18,
+          9,
+          13
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "q02",
+        "category": "workshop",
+        "witness": [
+          46,
+          6,
+          39
+        ],
+        "witnessBlock": "minecraft:stone_bricks"
+      }
+    ],
+    "doors": []
+  },
+  {
+    "id": "sagadyssey:atlas_r",
+    "name": "两岸渡口与候渡院",
+    "type": "hamlet",
+    "use": "ferry",
+    "width": 112,
+    "depth": 72,
+    "waterEdge": true,
+    "relief": 6,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "r01",
+        "category": "house",
+        "witness": [
+          16,
+          9,
+          18
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "r02",
+        "category": "house",
+        "witness": [
+          89,
+          7,
+          44
+        ],
+        "witnessBlock": "minecraft:spruce_slab"
+      },
+      {
+        "id": "r03",
+        "category": "workshop",
+        "witness": [
+          33,
+          6,
+          33
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      },
+      {
+        "id": "r04",
+        "category": "workshop",
+        "witness": [
+          64,
+          6,
+          35
+        ],
+        "witnessBlock": "minecraft:spruce_planks"
+      }
+    ],
+    "doors": []
+  },
+  {
+    "id": "sagadyssey:atlas_s",
+    "name": "风口柱式风磨与小谷场",
+    "type": "hamlet",
+    "use": "windmill",
+    "width": 76,
+    "depth": 62,
+    "waterEdge": false,
+    "relief": 8,
+    "beds": [],
+    "spawns": [],
+    "stores": [],
+    "crops": [],
+    "lamps": [],
+    "plots": [
+      {
+        "id": "s01",
+        "category": "workshop",
+        "witness": [
+          17,
+          6,
+          40
+        ],
+        "witnessBlock": "minecraft:cobblestone"
+      },
+      {
+        "id": "s02",
+        "category": "workshop",
+        "witness": [
+          44,
+          9,
+          13
+        ],
+        "witnessBlock": "minecraft:packed_mud"
+      }
+    ],
+    "doors": []
+  }
+]

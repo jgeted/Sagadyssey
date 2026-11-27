@@ -100,7 +100,8 @@ public final class WarMapRuntime {
             int org=field.flatMap(f->f.cohesion(actor,u.armyId(),u.id())).map(WarCohesion::organization).orElse(-1);
             String name = WarMusterRuntime.existing(server).map(m -> m.book()).flatMap(book ->
                     book.unit(u.id()).map(info -> book.army(info.army()).map(a -> a.name() + " / ").orElse("") + info.name())).orElse("");
-            rows.add(new WarMapView.Unit(u.id(),u.armyId(),u.troopType(),u.revision(),combatants.size(),reports.size(),org,u.pendingOrders().size(),observed,name));
+            rows.add(new WarMapView.Unit(u.id(),u.armyId(),u.troopType(),u.revision(),combatants.size(),reports.size(),org,u.pendingOrders().size(),observed,name,
+                    u.currentOrder().map(order -> order.intent().kind())));
         }
         var view=new WarMapView(lease.id(),lease.revision(),now(),lease.expiresAt(),lease.sheet(),page,units.size(),rows,service.preview(lease,now()),service.receipt(lease));
         return new Update(lease.id(),open,Optional.of(view),message);

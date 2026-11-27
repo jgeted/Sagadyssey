@@ -21,6 +21,11 @@ public final class ModCreativeTabs {
                     .displayItems((params, output) -> {
                         output.accept(ModBlocks.TEST_BLOCK.get());
                         output.accept(ModItems.NPC_COMMAND_WAND.get());
+                        output.accept(ModItems.FIELD_SIGNAL_FLAG.get());
+                        output.accept(ModItems.JOINT_SIGNAL_FLAG.get());
+                        output.accept(ModItems.FORMATION_SIGNAL_FLAG.get());
+                        output.accept(ModItems.BUILDING_WAND.get());
+                        output.accept(ModItems.BLANK_BUILDING_PAPER.get());
                     })
                     .build());
 }

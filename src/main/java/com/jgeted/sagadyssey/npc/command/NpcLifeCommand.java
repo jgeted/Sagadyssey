@@ -67,12 +67,15 @@ public final class NpcLifeCommand {
                         .then(Commands.literal("nearest")
                                 .executes(ctx -> contract(ctx.getSource(),
                                         NpcEmploymentContract.DEFAULT_DURATION_DAYS,
-                                        NpcEmploymentContract.DEFAULT_WAGE))
+                                        NpcEmploymentContract.DEFAULT_WAGE, false))
                                 .then(Commands.argument("days", IntegerArgumentType.integer(1, 30))
                                         .then(Commands.argument("wage", IntegerArgumentType.integer(1, 64))
                                                 .executes(ctx -> contract(ctx.getSource(),
                                                         IntegerArgumentType.getInteger(ctx, "days"),
-                                                        IntegerArgumentType.getInteger(ctx, "wage"))))))
+                                                        IntegerArgumentType.getInteger(ctx, "wage"), false))
+                                                .then(Commands.literal("care").executes(ctx -> contract(ctx.getSource(),
+                                                        IntegerArgumentType.getInteger(ctx, "days"),
+                                                        IntegerArgumentType.getInteger(ctx, "wage"), true))))))
                         .then(Commands.literal("renew")
                                 .then(Commands.argument("days", IntegerArgumentType.integer(1, 30))
                                         .executes(ctx -> renewContract(ctx.getSource(),
@@ -215,7 +218,7 @@ public final class NpcLifeCommand {
         return changed;
     }
 
-    private static int contract(CommandSourceStack source, int days, int wage)
+    private static int contract(CommandSourceStack source, int days, int wage, boolean morningOnly)
             throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         List<NpcBase> selected = selectedOwned(player);
@@ -239,17 +242,38 @@ public final class NpcLifeCommand {
         NpcLifeData data = NpcLifeData.get(source.getServer());
         int changed = 0;
         ServiceRelationshipData services = ServiceRelationshipData.get(source.getServer());
+        var customs = com.jgeted.sagadyssey.social.settlement.SettlementCustomsData.get(source.getServer())
+                .forSettlement(settlement.id());
+        boolean publicHiring = customs != null && customs.publicHiringRequired();
+        if (publicHiring && player.blockPosition().distSqr(settlement.center()) > 64) {
+            source.sendFailure(Component.literal("这处聚落的外派雇佣需在公开登记地点签订。"));
+            return 0;
+        }
         for (NpcBase npc : selected) {
+            if (publicHiring && (npc.level() != player.level() || npc.blockPosition().distSqr(settlement.center()) > 64)) {
+                continue;
+            }
+            boolean care = com.jgeted.sagadyssey.social.household.HouseholdCareEvents.hasVisibleCareDuty(npc);
+            if (care != morningOnly) continue;
+            if (morningOnly && (npc.level() != player.level() || player.distanceToSqr(npc) > 36
+                    || !npc.hasLineOfSight(player) || !player.hasLineOfSight(npc)
+                    || !com.jgeted.sagadyssey.social.language.SocialLanguageData.get(source.getServer())
+                            .canConverse(characterId, npc.getCharacterId()))) continue;
             if (!data.beginContract(npc.getCharacterId(), characterId,
                     settlement.id(), settlement.center(), days, wage,
-                    player.level().getGameTime())) continue;
+                    player.level().getGameTime(), morningOnly)) continue;
             services.beginWageContract(data.contract(npc.getCharacterId()), dimension);
             changed++;
         }
         int result = changed;
+        if (result == 0 && morningOnly) {
+            source.sendFailure(Component.literal("晨间合同需要与可核实照料责任的当事人当面商议。"));
+            return 0;
+        }
         source.sendSuccess(() -> Component.literal("§a已为 " + result + " 名 NPC 签订 "
                 + settlement.name() + " 外派合同：期限 " + days + " 日、日薪 " + wage
-                + " 枚绿宝石。工资将从该聚落实体仓库转入 NPC 私人储物。"), false);
+                + " 枚绿宝石。" + (morningOnly ? "每日仅安排晨间工作，正午后留给家庭照料。" : "")
+                + "工资将从该聚落实体仓库转入 NPC 私人储物。"), false);
         return changed;
     }
 

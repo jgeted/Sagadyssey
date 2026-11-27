@@ -1,5 +1,6 @@
 package com.jgeted.sagadyssey.worldsim.transfer;
 
+import com.jgeted.sagadyssey.social.religion.life.IntestateEstateService;
 import com.jgeted.sagadyssey.worldsim.rights.AssetClaim;
 import com.jgeted.sagadyssey.worldsim.rights.AssetRight;
 import com.jgeted.sagadyssey.worldsim.rights.ContainerContext;
@@ -71,6 +72,9 @@ public final class TransferService {
             if (!endpoints.containsKey(id)) {
                 return fail(request, TransferReceipt.Status.ENDPOINT_MISSING, "容器当前不可用: " + id, completedAt);
             }
+            if (endpoints.get(id).container() instanceof net.minecraft.world.level.block.entity.BlockEntity block
+                    && !IntestateEstateService.permitsTransfer(block, request))
+                return fail(request, TransferReceipt.Status.RIGHTS_DENIED, "无遗嘱遗产已封存，等待教区核验", completedAt);
             ContainerContext context = rights.context(id);
             if (context == null) {
                 return fail(request, TransferReceipt.Status.ENDPOINT_MISSING, "容器尚未登记权利上下文: " + id,
@@ -97,11 +101,12 @@ public final class TransferService {
         Map<SlotRef, ClaimMeta> metadata = new HashMap<>();
         Set<SlotRef> changedSlots = new HashSet<>();
         for (UUID id : involved) {
-            Container container = endpoints.get(id).container();
-            ItemStack[] snapshot = new ItemStack[container.getContainerSize()];
-            ItemStack[] copy = new ItemStack[container.getContainerSize()];
+            TransferEndpoint endpoint = endpoints.get(id);
+            Container container = endpoint.container();
+            ItemStack[] snapshot = new ItemStack[endpoint.slots()];
+            ItemStack[] copy = new ItemStack[endpoint.slots()];
             ContainerContext context = rights.context(id);
-            for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            for (int slot = 0; slot < endpoint.slots(); slot++) {
                 snapshot[slot] = container.getItem(slot).copy();
                 copy[slot] = snapshot[slot].copy();
                 if (!copy[slot].isEmpty()) {

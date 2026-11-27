@@ -250,7 +250,6 @@ public class NpcBase extends PathfinderMob implements IFactionInteractable {
     @Nullable private BlockPos workActivityTarget = null;
     private long workActivityUpdatedAt = -1L;
     /** 只用于轮换当面话题，不属于需要持久化的世界真相。 */
-    private int conversationTurn;
 
     /** 巡逻 Goal 提供的临时移动点；让骑乘中的守卫也能沿驻地路线移动。 */
     @Nullable
@@ -703,6 +702,7 @@ public class NpcBase extends PathfinderMob implements IFactionInteractable {
         if(!level().isClientSide()&&isPassenger()&&(tickCount<=1||(tickCount+getId())%20==0))
             com.jgeted.sagadyssey.npc.appearance.NpcClothingVisualEvents.refresh(this);
         if(!level().isClientSide()&&getServer()!=null){
+            com.jgeted.sagadyssey.social.life.NpcSleepSafety.wakeIfUnsafe(this);
             com.jgeted.sagadyssey.social.growth.SettlementSafetyRuntime.maintain(this);
             com.jgeted.sagadyssey.npc.brain.command.NpcDutyTask.emergency(this);
             com.jgeted.sagadyssey.social.combat.NpcCombatRuntime.maintain(this);
@@ -1431,22 +1431,28 @@ public class NpcBase extends PathfinderMob implements IFactionInteractable {
     public boolean requestMutex(AiMutex... mutexes) {
         for (AiMutex m : mutexes) {
             if (activeMutexes.contains(m)) {
-                Sagadyssey.LOGGER.debug("[MUTEX] {} requestMutex {} DENIED (held: {})",
-                        getNpcName(), Arrays.toString(mutexes), activeMutexes);
+                if (Sagadyssey.LOGGER.isTraceEnabled()) {
+                    Sagadyssey.LOGGER.trace("[MUTEX] {} requestMutex {} DENIED (held: {})",
+                            getNpcName(), Arrays.toString(mutexes), activeMutexes);
+                }
                 return false;
             }
         }
         Collections.addAll(activeMutexes, mutexes);
-        Sagadyssey.LOGGER.debug("[MUTEX] {} requestMutex {} GRANTED (held: {})",
-                getNpcName(), Arrays.toString(mutexes), activeMutexes);
+        if (Sagadyssey.LOGGER.isTraceEnabled()) {
+            Sagadyssey.LOGGER.trace("[MUTEX] {} requestMutex {} GRANTED (held: {})",
+                    getNpcName(), Arrays.toString(mutexes), activeMutexes);
+        }
         return true;
     }
 
     /** 释放 mutex 位 */
     public void releaseMutex(AiMutex... mutexes) {
         for (AiMutex m : mutexes) activeMutexes.remove(m);
-        Sagadyssey.LOGGER.debug("[MUTEX] {} releaseMutex {} (held: {})",
-                getNpcName(), Arrays.toString(mutexes), activeMutexes);
+        if (Sagadyssey.LOGGER.isTraceEnabled()) {
+            Sagadyssey.LOGGER.trace("[MUTEX] {} releaseMutex {} (held: {})",
+                    getNpcName(), Arrays.toString(mutexes), activeMutexes);
+        }
     }
 
     // === 武器模式切换 ===
@@ -1487,6 +1493,11 @@ public class NpcBase extends PathfinderMob implements IFactionInteractable {
         // 自动换远程武器：主手是剑/斧或空手时，从背包/弓槽找回弓
         // （补箭切回远程时重新拿弓）
         equipBestRangedWeapon();
+    }
+
+    public void shootFromSignalPost(LivingEntity target) {
+        if (target != null && !isRangedMode) ensureRangedMode();
+        if (rangedGoal != null) rangedGoal.tickAtPost(target);
     }
 
     // === 武器自动装备辅助 ===
@@ -1912,12 +1923,6 @@ public class NpcBase extends PathfinderMob implements IFactionInteractable {
         return workActivityUpdatedAt < 0L ? -1L : Math.max(0L, level().getGameTime() - workActivityUpdatedAt);
     }
 
-    public int nextConversationTurn() {
-        int current = conversationTurn;
-        conversationTurn = conversationTurn == Integer.MAX_VALUE ? 0 : conversationTurn + 1;
-        return current;
-    }
-
     public long getLastDamageGameTime() { return lastDamageGameTime; }
 
     public boolean wasRecentlyDamaged(long safetyTicks) {
@@ -2068,16 +2073,20 @@ public class NpcBase extends PathfinderMob implements IFactionInteractable {
 
     @Override
     protected void registerGoals() {
+        this.goalSelector.addGoal(0, new com.jgeted.sagadyssey.npc.ai.AtlasBankExitGoal(this));
         this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new com.jgeted.sagadyssey.social.growth.SettlementSelfProtectionGoal(this));
         this.goalSelector.addGoal(0, new com.jgeted.sagadyssey.npc.brain.execution.NpcPrimaryWorkGoal(this));
         this.goalSelector.addGoal(0, new com.jgeted.sagadyssey.npc.ai.LowHpRetreatGoal(this));
         this.goalSelector.addGoal(0, new com.jgeted.sagadyssey.npc.ai.NpcHomeSleepGoal(this));
+        this.goalSelector.addGoal(0, new com.jgeted.sagadyssey.npc.ai.IntestateVisitGoal(this));
         // 新行为桥只在单个 NPC 被管理员显式切为 PLANNED 后运行。
         this.goalSelector.addGoal(1,
                 new com.jgeted.sagadyssey.npc.brain.execution.NpcPlanExecutionGoal(this));
         this.goalSelector.addGoal(1, new com.jgeted.sagadyssey.npc.ai.NpcEatGoal(this));
         this.goalSelector.addGoal(2, new com.jgeted.sagadyssey.npc.ai.StayGoal(this));
         this.goalSelector.addGoal(1, meleeAttackGoal = new MeleeAttackGoal(this, 1.0D, true));
+        this.goalSelector.addGoal(1, new com.jgeted.sagadyssey.npc.command.flag.SignalMovementGoal(this));
         this.goalSelector.addGoal(1, new com.jgeted.sagadyssey.npc.ai.MountGoal(this));
         this.goalSelector.addGoal(2, new com.jgeted.sagadyssey.npc.ai.NpcWorkCommuteGoal(this));
         this.goalSelector.addGoal(2, new com.jgeted.sagadyssey.npc.ai.NpcWarehouseDepositGoal(this));
@@ -2130,6 +2139,7 @@ public class NpcBase extends PathfinderMob implements IFactionInteractable {
 
     @Override
     public boolean hurtServer(ServerLevel damageLevel, DamageSource source, float amount) {
+        if (amount > 0) com.jgeted.sagadyssey.npc.command.flag.SquadSignals.noteIncomingArrow(this, source);
         boolean interruptedRest = this.isSleeping()
                 || "回家休息".equals(this.workActivity)
                 || "等待休息出发".equals(this.workActivity)

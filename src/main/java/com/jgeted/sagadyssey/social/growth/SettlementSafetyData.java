@@ -64,14 +64,25 @@ public final class SettlementSafetyData extends NbtSavedData {
         r.put("ProtectedEdits",new CompoundTag());
         // Template common floor, excluding the private animal pen, crop beds and resource patch.
         var permit=new ArrayList<Long>();
+        if (DartmoorLayout.matches(b)) {
+            for (int x=5;x<=74;x+=3) {
+                permit.add(NaturalVillageLayout.at(b,DartmoorLayout.point(x,30)).asLong());
+                permit.add(NaturalVillageLayout.at(b,DartmoorLayout.point(x,34)).asLong());
+            }
+        } else {
         for(int x=1;x<=24;x++)for(int z=9;z<=20;z++) {
             if(x>=2&&x<=7&&z>=16||x>=21&&z>=15)continue;
             permit.add(NaturalVillageLayout.at(b,new BlockPos(x,1,z)).asLong());
         }
         for(int x=9;x<=12;x++)for(int z=3;z<=8;z++)permit.add(NaturalVillageLayout.at(b,new BlockPos(x,1,z)).asLong());
+        }
         if(SettlementDevelopmentLayout.supports(b))for(int lot=0;lot<2;lot++){
-            var base=SettlementDevelopmentLayout.localLot(lot);
+            var base=SettlementDevelopmentLayout.localLot(b,lot);
             // Only each declared home's aisle and front access. Beds/crops/private stores are excluded.
+            if(DartmoorLayout.matches(b)) {
+                permit.add(NaturalVillageLayout.at(b,base.offset(4,1,2)).asLong());
+                continue;
+            }
             permit.add(NaturalVillageLayout.at(b,base.offset(3,1,1)).asLong());
             for(int x=1;x<=3;x++)permit.add(NaturalVillageLayout.at(b,base.offset(x,1,-1)).asLong());
         }

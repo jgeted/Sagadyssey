@@ -6,6 +6,7 @@ import com.jgeted.sagadyssey.social.life.NpcLifeBehavior;
 import com.jgeted.sagadyssey.social.life.NpcLifeData;
 import com.jgeted.sagadyssey.social.life.NpcLifeRecord;
 import com.jgeted.sagadyssey.social.life.NpcResidenceFixtures;
+import com.jgeted.sagadyssey.social.life.NpcSleepSafety;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -60,10 +61,11 @@ public final class NpcHomeSleepGoal extends Goal {
         life = NpcLifeData.get(level.getServer()).record(npc.getCharacterId());
         if (life == null || life.bedPosition() == null
                 || !life.dimension().equals(level.dimension().identifier().toString())
-                || !NpcLifeBehavior.isRestWindow(life.shift(), level.getDayTime())) return false;
+                || !level.hasChunkAt(life.bedPosition())
+                || !NpcLifeBehavior.isRestWindow(NpcLifeData.get(level.getServer()).effectiveShift(life), level.getDayTime())) return false;
         bed = NpcResidenceFixtures.normalizeBedHead(level, life.bedPosition());
         if (!level.hasChunkAt(bed) || !level.getBlockState(bed).is(BlockTags.BEDS)) return false;
-        if (npc.isSleeping()) return true;
+        if (npc.isSleeping()) return NpcSleepSafety.canSleep(npc, level, bed);
 
         long now = level.getGameTime();
         if (earliestDepartureTick < 0L) {
@@ -89,6 +91,7 @@ public final class NpcHomeSleepGoal extends Goal {
             return false;
         }
         awaitingSafety = false;
+        if (!NpcSleepSafety.canSleep(npc, level, bed)) return false;
         if (canEnterBed(level)) {
             path = null;
             return true;
@@ -121,8 +124,8 @@ public final class NpcHomeSleepGoal extends Goal {
                     "受到伤害，已中断休息");
             return false;
         }
-        return NpcLifeBehavior.isRestWindow(life.shift(), level.getDayTime())
-                && level.getBlockState(bed).is(BlockTags.BEDS)
+        return NpcLifeBehavior.isRestWindow(NpcLifeData.get(level.getServer()).effectiveShift(life), level.getDayTime())
+                && (!NpcSleepSafety.due(npc) || NpcSleepSafety.canSleep(npc, level, bed))
                 && (npc.isSleeping() || travelTicks < MAX_TRAVEL_TICKS);
     }
 
@@ -175,7 +178,7 @@ public final class NpcHomeSleepGoal extends Goal {
 
     private boolean canEnterBed(ServerLevel level) {
         if (bed == null || !bed.closerToCenterThan(npc.position(), SLEEP_DISTANCE)) return false;
-        return hasClearViewOfBed(level);
+        return hasClearViewOfBed(level) && NpcSleepSafety.canSleep(npc, level, bed);
     }
 
     private boolean hasClearViewOfBed(ServerLevel level) {
@@ -204,10 +207,10 @@ public final class NpcHomeSleepGoal extends Goal {
 
     private boolean shouldWake() {
         if (!(npc.level() instanceof ServerLevel level) || life == null || bed == null) return true;
-        return !NpcLifeBehavior.isRestWindow(life.shift(), level.getDayTime())
+        return !NpcLifeBehavior.isRestWindow(NpcLifeData.get(level.getServer()).effectiveShift(life), level.getDayTime())
                 || npc.getTarget() != null
                 || npc.wasRecentlyDamaged(POST_DAMAGE_SAFETY_TICKS)
-                || !level.getBlockState(bed).is(BlockTags.BEDS);
+                || !NpcSleepSafety.canSleep(npc, level, bed);
     }
 
     private void postponeForDanger(long safeAfter, String detail) {

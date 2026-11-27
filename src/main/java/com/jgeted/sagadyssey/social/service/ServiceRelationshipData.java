@@ -34,6 +34,8 @@ public final class ServiceRelationshipData extends NbtSavedData {
     private final Map<UUID, ServiceRelationship> relationships = new LinkedHashMap<>();
     private final Map<UUID, Set<UUID>> byAgent = new HashMap<>();
     private final Deque<ServiceAuthorityAudit> audits = new ArrayDeque<>();
+    private final Map<UUID, NeighborLabor> neighborLabor = new LinkedHashMap<>();
+    private final Map<UUID, UUID> laborByPerson = new LinkedHashMap<>();
 
     public static ServiceRelationshipData get(MinecraftServer server) {
         return com.jgeted.sagadyssey.worldsim.PersistentDataAccess.getOrCreate(server, FACTORY, DATA_NAME);
@@ -93,6 +95,62 @@ public final class ServiceRelationshipData extends NbtSavedData {
     private void insert(ServiceRelationship value) { relationships.put(value.id(),value);byAgent.computeIfAbsent(value.agentId(),ignored->new LinkedHashSet<>()).add(value.id()); }
 
     public List<ServiceAuthorityAudit> audits() { return List.copyOf(audits); }
+
+    public NeighborLabor neighborLabor(UUID meeting) { return neighborLabor.get(meeting); }
+
+    public NeighborLabor currentLabor(UUID person) { return neighborLabor.get(laborByPerson.get(person)); }
+
+    public boolean offerLabor(NeighborLabor offer) {
+        if (offer.stage() != NeighborLabor.Stage.OFFERED || neighborLabor.size() >= 4096
+                || neighborLabor.containsKey(offer.meeting()) || currentLabor(offer.first().worker()) != null
+                || currentLabor(offer.second().worker()) != null) return false;
+        loadLabor(offer);
+        setDirty();
+        return true;
+    }
+
+    public void acceptLabor(UUID meeting) {
+        updateLabor(neighborLabor.get(meeting).accept());
+    }
+
+    public void beginLabor(UUID meeting, long now) {
+        updateLabor(neighborLabor.get(meeting).begin(now));
+    }
+
+    public void finishLabor(UUID meeting, UUID worker) {
+        updateLabor(neighborLabor.get(meeting).finish(worker));
+    }
+
+    public void expireLabor(long now) {
+        if (laborByPerson.isEmpty()) return;
+        for (UUID meeting : new java.util.HashSet<>(laborByPerson.values())) {
+            var agreement = neighborLabor.get(meeting);
+            if (now >= agreement.expiresAt()) updateLabor(agreement.expire());
+        }
+    }
+
+    public void withdrawLabor(UUID meeting) {
+        var agreement = neighborLabor.get(meeting);
+        if (agreement != null && !agreement.stage().closed()) updateLabor(agreement.expire());
+    }
+
+    private void updateLabor(NeighborLabor agreement) {
+        neighborLabor.put(agreement.meeting(), agreement);
+        if (agreement.stage().closed()) {
+            laborByPerson.remove(agreement.first().worker(), agreement.meeting());
+            laborByPerson.remove(agreement.second().worker(), agreement.meeting());
+        }
+        setDirty();
+    }
+
+    private void loadLabor(NeighborLabor agreement) {
+        if (neighborLabor.putIfAbsent(agreement.meeting(), agreement) != null)
+            throw new IllegalArgumentException("duplicate neighbor agreement");
+        if (agreement.stage().closed()) return;
+        if (laborByPerson.putIfAbsent(agreement.first().worker(), agreement.meeting()) != null
+                || laborByPerson.putIfAbsent(agreement.second().worker(), agreement.meeting()) != null)
+            throw new IllegalArgumentException("overlapping neighbor obligations");
+    }
 
     public List<ServiceRelationship> activeForAgent(UUID agentId, long gameTime) {
         return byAgent.getOrDefault(agentId,Set.of()).stream().map(relationships::get).filter(relationship -> relationship.agentId().equals(agentId)
@@ -181,7 +239,8 @@ public final class ServiceRelationshipData extends NbtSavedData {
                                 "按期把实物工资送入代理人的私人储物", contract.wageEmeralds(),
                                 "minecraft:emerald", contract.nextPaymentAt(), ObligationStatus.PENDING),
                         new ServiceObligation(ObligationParty.AGENT, "work",
-                                "在约定聚落和期限内履行工作与物流任务", 0, "",
+                                contract.morningOnly() ? "在约定聚落履行晨间工作，正午后留给家庭照料"
+                                        : "在约定聚落和期限内履行工作与物流任务", 0, "",
                                 contract.endsAt(), ObligationStatus.PENDING)),
                 new ServiceLimits(contract.settlementId(), dimension, false, false),
                 ServiceStatus.ACTIVE, contract.startedAt(), contract.endsAt(), 0L,
@@ -317,6 +376,9 @@ public final class ServiceRelationshipData extends NbtSavedData {
         ListTag auditList = new ListTag();
         audits.forEach(value -> auditList.add(value.save()));
         tag.put("Audits", auditList);
+        var labor = new ListTag();
+        neighborLabor.values().forEach(value -> labor.add(value.save()));
+        tag.put("NeighborLabor", labor);
         return tag;
     }
 
@@ -329,6 +391,11 @@ public final class ServiceRelationshipData extends NbtSavedData {
             } catch (RuntimeException exception) {
                 throw new IllegalArgumentException("Invalid service relationship at " + index, exception);
             }
+        }
+        if (tag.contains("NeighborLabor")) {
+            var labor = com.jgeted.sagadyssey.worldsim.PersistentDataAccess.compounds(tag, "NeighborLabor");
+            if (labor.size() > 4096) throw new IllegalArgumentException("neighbor labor ledger full");
+            for (int i = 0; i < labor.size(); i++) data.loadLabor(NeighborLabor.load(labor.getCompoundOrEmpty(i)));
         }
         ListTag audits = com.jgeted.sagadyssey.worldsim.PersistentDataAccess.compounds(tag, "Audits");
         int start = Math.max(0, audits.size() - MAX_AUDITS);

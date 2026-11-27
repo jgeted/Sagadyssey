@@ -11,6 +11,7 @@ import com.jgeted.sagadyssey.npc.entity.*;
 import com.jgeted.sagadyssey.npc.profession.NpcProfession;
 import com.jgeted.sagadyssey.npc.registry.NpcEntityTypes;
 import com.jgeted.sagadyssey.social.life.NpcLifeData;
+import com.jgeted.sagadyssey.social.life.NpcSchedulePlanner;
 import com.jgeted.sagadyssey.social.production.*;
 import com.jgeted.sagadyssey.worldsim.rights.*;
 import net.minecraft.core.*;
@@ -38,8 +39,134 @@ public final class LodGameTests {
     static void force(ServerLevel level,BlockPos pos,boolean forced) {for(int x=-1;x<=1;x++)for(int z=-1;z<=1;z++){level.setChunkForced((pos.getX()>>4)+x,(pos.getZ()>>4)+z,forced);if(forced)level.getChunk((pos.getX()>>4)+x,(pos.getZ()>>4)+z);}}
     static void floor(ServerLevel level,BlockPos pos,int radius){for(int x=-radius;x<=radius;x++)for(int z=-radius;z<=radius;z++)level.setBlock(pos.offset(x,-1,z),Blocks.STONE.defaultBlockState(),3);}
     static ProductionOrder order(NpcBase n,BlockPos pos,int work) {
+        var order = declareOrder(n, pos, work);
+        NpcBrainRuntime.createBlacksmithOrderPlan(n, order.id());
+        return order;
+    }
+    private static ProductionOrder declareOrder(NpcBase n,BlockPos pos,int work) {
         var level=(ServerLevel)n.level();var boxPos=pos.offset(-1,0,0);var station=pos.offset(1,0,0);level.setBlockAndUpdate(boxPos,Blocks.BARREL.defaultBlockState());level.setBlockAndUpdate(station,Blocks.ANVIL.defaultBlockState());var box=(Container)level.getBlockEntity(boxPos);box.setItem(0,new ItemStack(Items.IRON_INGOT,3));box.setItem(1,new ItemStack(Items.COAL));var owner=SubjectRef.character(n.getCharacterId());var id=ProductionContainerIds.resolve(MinecraftApi.server(n),"minecraft:overworld",boxPos);RightsStateData.get(MinecraftApi.server(n)).ensureContext(id,"phase10:real-material",owner,owner,AccessPolicy.PRIVATE);
-        var d=ProductionOrder.open(UUID.randomUUID(),owner,owner,"sagadyssey:test_iron_pickaxe",List.of(new ProductionMaterial(ItemFingerprint.of(new ItemStack(Items.IRON_INGOT)),3),new ProductionMaterial(ItemFingerprint.of(new ItemStack(Items.COAL)),1)),new ProductionMaterial(ItemFingerprint.of(new ItemStack(Items.IRON_PICKAXE)),1),work,UUID.randomUUID(),"minecraft:overworld",station,id,"minecraft:overworld",boxPos,level.getGameTime(),"stage10 real physical order");ProductionOrderData.get(MinecraftApi.server(n)).put(d);NpcBrainRuntime.createBlacksmithOrderPlan(n,d.id());return d;
+        var d=ProductionOrder.open(UUID.randomUUID(),owner,owner,"sagadyssey:test_iron_pickaxe",List.of(new ProductionMaterial(ItemFingerprint.of(new ItemStack(Items.IRON_INGOT)),3),new ProductionMaterial(ItemFingerprint.of(new ItemStack(Items.COAL)),1)),new ProductionMaterial(ItemFingerprint.of(new ItemStack(Items.IRON_PICKAXE)),1),work,UUID.randomUUID(),"minecraft:overworld",station,id,"minecraft:overworld",boxPos,level.getGameTime(),"stage10 real physical order");ProductionOrderData.get(MinecraftApi.server(n)).put(d);return d;
+    }
+
+    @BeforeBatch(batch = "npc_guild_training")
+    public static void guildTrainingDay(ServerLevel level) { level.setDayTime(1_000); }
+
+    @GameTest(template = "fieldwork_empty", batch = "npc_guild_training", timeoutTicks = 3_500)
+    public static void guildTrainingRequiresPhysicalGuidanceAndASeparateFinishedPiece(GameTestHelper h) {
+        trainAtPhysicalWorkshop(h, NpcProfession.BLACKSMITH);
+    }
+
+    @GameTest(template = "fieldwork_empty", batch = "npc_guild_training", timeoutTicks = 3_500)
+    public static void carpentryApprenticeUsesOnlyTheDeclaredOwnedWorkshop(GameTestHelper h) {
+        trainAtPhysicalWorkshop(h, NpcProfession.WORKER);
+    }
+
+    private static void trainAtPhysicalWorkshop(GameTestHelper h, NpcProfession profession) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        boolean smithing = profession == NpcProfession.BLACKSMITH;
+        // The empty test marker is smaller than either workshop. Give each physical
+        // workshop its own loaded area so concurrently started tests cannot share benches.
+        var center = h.absolutePos(new BlockPos(smithing ? 256 : 512, 1, 256));
+        force(level, center, true);
+        floor(level, center, 7);
+        var mentor = actor(level, center.offset(1, 0, 0), profession);
+        var apprentice = actor(level, center.offset(-1, 0, 0), profession);
+        var registrar = net.neoforged.neoforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "GuildRegistrar"));
+        registrar.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        registrar.setPos(center.getX() + .5, center.getY(), center.getZ() + 1.5);
+        var registered = com.jgeted.sagadyssey.social.character.CharacterRegistry.ensureCurrent(registrar);
+        var original = smithing ? order(mentor, mentor.blockPosition(), 60) : null;
+        var orders = ProductionOrderData.get(server);
+        var enrollment = new java.util.concurrent.atomic.AtomicReference<com.jgeted.sagadyssey.social.guild.GuildTrainingData.Training>();
+        h.succeedWhen(() -> {
+            h.assertTrue(original == null || orders.byId(original.id()).orElseThrow().status() == ProductionOrderStatus.COMPLETED,
+                    "The master's credential refers to an actual completed production order");
+            if (enrollment.get() == null) {
+                long now = level.getGameTime();
+                var town = com.jgeted.sagadyssey.social.settlement.SettlementRegistryData.get(server).create(server,
+                        "Training market", com.jgeted.sagadyssey.social.settlement.SettlementType.HAMLET,
+                        level.dimension().identifier().toString(), center, 16, "sagadyssey:wilderness", registered.id(), now);
+                var institutions = com.jgeted.sagadyssey.social.institution.InstitutionData.get(server);
+                var certifier = SubjectRef.character(registered.id());
+                var master = SubjectRef.character(mentor.getCharacterId());
+                var student = SubjectRef.character(apprentice.getCharacterId());
+                var treasury = center.offset(0, 0, 2);
+                level.setBlockAndUpdate(treasury, Blocks.BARREL.defaultBlockState());
+                com.jgeted.sagadyssey.social.politics.PoliticalStateData.get(server).grantTitle(server, town.id(),
+                        town.name(), town.factionId(), registered.id(), "GuildRegistrar", now);
+                var guild = com.jgeted.sagadyssey.social.guild.GuildTrainingService.found(registrar, town.id(),
+                        treasury, smithing ? "Smiths" : "Carpenters");
+                com.jgeted.sagadyssey.social.guild.GuildTrainingService.enrollApprentice(registrar, guild.id(), apprentice);
+                if (original != null) {
+                    com.jgeted.sagadyssey.social.guild.GuildTrainingService.recognizeMentor(registrar, guild.id(), mentor, original.id());
+                } else {
+                    institutions.addMembership(new com.jgeted.sagadyssey.social.institution.InstitutionMembership(UUID.randomUUID(),
+                            guild.id(), master, com.jgeted.sagadyssey.social.institution.MembershipRank.MASTER, 60, now, true, ""));
+                    com.jgeted.sagadyssey.social.guild.GuildService.certify(institutions,
+                            com.jgeted.sagadyssey.social.guild.GuildData.get(server), guild.id(), certifier, master,
+                            "sagadyssey:carpentry", com.jgeted.sagadyssey.social.guild.CraftRank.MASTER,
+                            List.of(guild.id()), now, 0, "Existing carpenter qualification in the workshop fixture");
+                }
+                var guided = smithing ? declareOrder(apprentice, center.offset(-2, 0, 3), 80)
+                        : declarePlanks(apprentice, center.offset(-2, 0, 3));
+                var practice = smithing ? declareOrder(apprentice, center.offset(2, 0, 3), 80)
+                        : declarePlanks(apprentice, center.offset(2, 0, 3));
+                enrollment.set(com.jgeted.sagadyssey.social.guild.GuildTrainingService.propose(
+                        registrar, guild.id(), mentor, apprentice, guided.id(), practice.id()));
+            }
+            var session = enrollment.get();
+            var guided = orders.byId(session.guided()).orElseThrow();
+            var practice = orders.byId(session.practice()).orElseThrow();
+            var labor = ProductionLaborData.get(server);
+            h.assertTrue(guided.status() == ProductionOrderStatus.COMPLETED
+                    && practice.status() == ProductionOrderStatus.COMPLETED,
+                    "Two physical pieces were made in sequence"
+                            + " guided=" + guided.status() + " practice=" + practice.status()
+                            + " coached=" + labor.coached(guided.id(), session.id(), 0)
+                            + " awaitingMeeting=" + com.jgeted.sagadyssey.social.guild.GuildTrainingService.waitingForMeeting(
+                                    server, apprentice.getCharacterId(), level.getGameTime())
+                            + " dayTime=" + level.getDayTime()
+                            + " schedule=" + NpcSchedulePlanner.current(apprentice).activity()
+                            + " apprentice=" + apprentice.blockPosition() + " " + apprentice.getWorkActivityDetail()
+                            + " mentor=" + mentor.blockPosition() + " " + mentor.getWorkActivityDetail());
+            h.assertTrue(labor.coached(guided.id(), session.id(), 0) == guided.requiredWorkTicks()
+                    && labor.coached(practice.id(), session.id(), 0) == 0, "Only the supervised batch records coaching");
+            for (var piece : List.of(guided, practice)) {
+                var stock = (Container) level.getBlockEntity(piece.targetContainerPosition());
+                h.assertTrue(com.jgeted.sagadyssey.social.needs.SupplyFlowService.count(stock, piece.output().fingerprint())
+                        == piece.output().quantity(), "The original stock holds the real output exactly once");
+            }
+            var credential = com.jgeted.sagadyssey.social.guild.GuildTrainingService.certify(registrar, session.id(), apprentice);
+            var repeated = com.jgeted.sagadyssey.social.guild.GuildTrainingService.certify(registrar, session.id(), apprentice);
+            var membership = com.jgeted.sagadyssey.social.institution.InstitutionData.get(server)
+                    .membership(session.guild(), SubjectRef.character(apprentice.getCharacterId()));
+            h.assertTrue(credential.equals(repeated) && credential.evidenceIds().containsAll(List.of(guided.id(), practice.id()))
+                            && membership.rank() == com.jgeted.sagadyssey.social.institution.MembershipRank.JOURNEYMAN,
+                    "Both original receipts grant the journeyman qualification once and advance guild membership");
+        });
+    }
+
+    private static ProductionOrder declarePlanks(NpcBase npc, BlockPos site) {
+        var level = (ServerLevel) npc.level();
+        var server = level.getServer();
+        String dimension = level.dimension().identifier().toString();
+        var box = site.west();
+        var bench = site.east();
+        var owner = SubjectRef.character(npc.getCharacterId());
+        level.setBlockAndUpdate(box, Blocks.BARREL.defaultBlockState());
+        level.setBlockAndUpdate(bench, Blocks.CRAFTING_TABLE.defaultBlockState());
+        var stockId = ProductionContainerIds.resolve(server, dimension, box);
+        var benchId = ProductionContainerIds.resolve(server, dimension, bench);
+        var rights = RightsStateData.get(server);
+        rights.ensureContext(stockId, "training test stock", owner, owner, AccessPolicy.PRIVATE);
+        rights.ensureContext(benchId, "training test bench", owner, owner, AccessPolicy.PRIVATE);
+        ((Container) level.getBlockEntity(box)).setItem(0, new ItemStack(Items.OAK_LOG, 3));
+        var stock = new com.jgeted.sagadyssey.npc.brain.fieldwork.FieldworkStorage(dimension, box, stockId, owner,
+                AccessPolicy.PRIVATE, com.jgeted.sagadyssey.worldsim.transfer.TransferIntent.DELIVERY, "training:" + stockId);
+        return com.jgeted.sagadyssey.social.industry.workshop.WorkshopTask.requestPlanks(npc,
+                "training-test:" + stockId, stock, bench, level.getGameTime());
     }
     @GameTest(template="fieldwork_empty",batch="phase10_unload",timeoutTicks=20000)
     public static void realChunkUnloadKeepsOriginalBodyAndCannotEarnOfflineForgeWork(GameTestHelper h) {

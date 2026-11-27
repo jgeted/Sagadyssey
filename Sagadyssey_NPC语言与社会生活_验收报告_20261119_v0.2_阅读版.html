@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagadyssey NPC 语言与社会生活复验报告</title>
+<style>
+:root { color-scheme:light; color:#25372c; background:#f2f0e8; font:16px/1.75 "Microsoft YaHei",sans-serif }
+* { box-sizing:border-box } body { margin:0 } a { color:#276046; text-underline-offset:.2em }
+main { width:min(1120px,100%); margin:auto; padding:28px 24px 60px }
+header { background:#254937; color:#f5f2e8; border-radius:16px; padding:32px clamp(18px,5vw,56px) }
+header p { margin:10px 0 16px; color:#d9e8da } header a { color:#fff }
+h1 { font-size:clamp(24px,4vw,40px); margin:0; line-height:1.4 }
+nav { display:flex; flex-wrap:wrap; gap:8px 20px; padding:14px 4px }
+nav a { padding:4px 0; font-weight:600 }
+section { margin:14px 0 22px; padding:clamp(14px,3vw,32px); border:1px solid #dce3d7; border-radius:12px; background:#fffefa }
+h2 { font-size:clamp(19px,3vw,27px); margin:0 0 14px }
+.table-scroll { overflow:auto } table { width:100%; border-collapse:collapse; font-size:.94rem }
+th,td { vertical-align:top; text-align:left; border-bottom:1px solid #dce3d7; padding:12px }
+th { background:#e9f0e6 } td:first-child { width:13em; font-weight:600 } tr:nth-child(even) { background:#f7f8f3 }
+code { font-size:.86em; background:#edf2e9; border-radius:3px; padding:.13em .3em; overflow-wrap:anywhere } li { margin:.4em 0 }
+:focus-visible { outline:3px solid #a66821; outline-offset:3px }
+@media(max-width:640px) { main { padding:12px 10px 35px } table { min-width:620px } td:first-child { width:9em } }
+@media print { main { padding:0 } header { background:white; color:#18261c; padding:0 } header p { color:#35453a } header a,nav { display:none } section { border:0; margin:0; padding:15px 0 } table { min-width:0 } tr { break-inside:avoid } }
+</style>
+</head>
+<body><main>
+<header><h1>Sagadyssey NPC 语言与社会生活复验报告</h1><p>2026-11-19 &#183; v0.2 &#183; Minecraft 1.21.11 &#183; Sagadyssey 1.9.0 &#183; 联机协议 28</p><a href="Sagadyssey_NPC语言与社会生活_验收报告_20261119_v0.2.md">查看 Markdown 原稿</a></header>
+<nav aria-label="章节目录"><a href="#section-1">验收结论</a><a href="#section-2">构建和自动测试</a><a href="#section-3">两个真实客户端</a><a href="#section-4">B05 异常退出与恢复</a><a href="#section-5">原计划未结项</a><a href="#section-6">复验环境</a></nav>
+<section aria-labelledby="section-1"><h2 id="section-1">验收结论</h2>
+<p><strong>本轮修复复验通过，原实施计划的整体验收仍未通过。</strong> 文书库存保密、外语译文及重启续办、书记复工均通过。B05 的同意借粮、取货、交付、偿还四个已保存节点均通过强制退出后的复验。A21 完整战后复员仍依赖战争模块的征召、正式复员和职责交接记录。<a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB%E5%AE%9E%E6%96%BD%E8%AE%A1%E5%88%92_20261112_v0.1.md">原实施计划</a> · <a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB_P4%E5%AE%9E%E6%96%BD%E8%AF%B4%E6%98%8E_20261119_v0.7.md">本轮被验版本 v0.7</a> · <a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB_%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A_20261119_v0.1.md">首次验收全项记录</a></p>
+</section>
+<section aria-labelledby="section-2"><h2 id="section-2">构建和自动测试</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单元测试与生产包</td>
+<td>776 项单元测试通过，0 失败、0 错误、0 跳过。社会系统检查与生产 JAR 校验通过。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-full.log">本轮构建日志</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/p4-social-20261113/reports/tests/test/index.html">单元测试报告</a></td>
+</tr>
+<tr>
+<td>全量常规 GameTest</td>
+<td>新的隔离测试世界中 233 项必测全部通过，并写出后续复验所需检查点。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-full.log">常规结果</a></td>
+</tr>
+<tr>
+<td>强制跨进程恢复</td>
+<td>从本轮检查点打开强制恢复断言，234 项必测全部通过。原书记完成同一抄写任务，只消耗一套材料。借粮的原结清回执可重放，余额保持不变。此为复验模式独立计数。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-forced.log">强制恢复结果</a></td>
+</tr>
+<tr>
+<td>外语译文存档续办</td>
+<td>从含独立译文和未完成报价的快照加载，在新进程完成原报价，只结算一次。原样外语文书缺译文时拒绝办理，不先扣款。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-translation-resume.log">译文重启结果</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-full.log">缺译文的常规回归</a></td>
+</tr>
+<tr>
+<td>旧存档与个人信用</td>
+<td>旧教区样本保留原 1,030 名人物、686 条生活记录、102 份文书正文及实物指纹。既有玩家世界「新的世界」副本保留源档中的 1 名人物，该源档的教区文书和 NPC 生活记录为空。原绿宝石欠款在读取旧信用档后仍能偿还。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-old-archive.log">旧教区存档</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-player-replay.log">玩家世界副本</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-old-credit.log">旧信用回归</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="section-3"><h2 id="section-3">两个真实客户端</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>场景</th>
+<th>实测结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A08 · 库存与文书保密</td>
+<td>两名玩家的客户端库存均收到通用「登记文书」封面。授权玩家持书和在真实讲台上都能阅读正文，并能从讲台取回原书。未授权玩家在两处均被拒绝，客户端没有打开正文。一般对话的私密回答、拒绝话术和话题列表另有服务端自动回归。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/run/npc-reaccept-20261119-clients/evidence/screenshots/a-held.png">手持阅读截图</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/run/npc-reaccept-20261119-clients/evidence/screenshots/a-lectern.png">讲台阅读截图</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/run/npc-reaccept-20261119-clients/evidence/b-denied.txt">未授权拒绝</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-client-server.log">文书场景服务端日志</a></td>
+</tr>
+<tr>
+<td>B01 · 同一 NPC 多人会话</td>
+<td>A 能提出工作问题并收到公开回答。A 使用会话时 B 收到忙碌提示，A 退出后 B 可独立开启会话。原 NPC 死亡时 B 的对话窗口自动关闭。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/run/npc-reaccept-20261119-talk/evidence/screenshots/a-work.png">工作问答</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/run/npc-reaccept-20261119-talk/evidence/screenshots/b-busy.png">忙碌提示</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/run/npc-reaccept-20261119-talk/evidence/screenshots/b-own.png">独立会话</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/run/npc-reaccept-20261119-talk/evidence/b-death.txt">死亡关闭</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-talk-server.log">会话场景服务端日志</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="section-4"><h2 id="section-4">B05 异常退出与恢复</h2>
+<p>在隔离测试世界观察原业务节点，完成一致性保存后立即强制终止进程，退出码 74 为故障注入的预期结果。每份快照在另一个进程重新加载。偿还样本从已真实结清的存档副本触发退出。<strong>续办、库存、欠款及回执核验均达到本轮预期。</strong> 写盘过程中突然断电、跨文件部分落盘未纳入本轮。</p>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>退出前节点</th>
+<th>重启后核对</th>
+<th>原始日志</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同意借粮</td>
+<td>保留原双方人物、原协议与修订号。已接受、未交付时没有欠款。随后由原双方交付 2 份口粮，只产生一笔原欠款。</td>
+<td><a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-halt-accepted-b.log">强制退出</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-check-accepted-c.log">重启通过</a></td>
+</tr>
+<tr>
+<td>承运人取货</td>
+<td>恢复原承运人及其携带的 3 份煤，由原承运人完成一次交付。</td>
+<td><a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-halt-pickup.log">强制退出</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-check-pickup.log">重启通过</a></td>
+</tr>
+<tr>
+<td>借粮已交付</td>
+<td>两人及其背包数量保留，原欠款仍为 2 份。重复确认原交付回执不会再次移货或记账。</td>
+<td><a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-halt-delivered.log">强制退出</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-check-delivered-b.log">重启通过</a></td>
+</tr>
+<tr>
+<td>原借款已清偿</td>
+<td>原付款回执与原借款均保留，余额为 0。重放结清回执不会重复扣减。</td>
+<td><a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-halt-repaid-b.log">强制退出</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/reports/npc-dialogue/npc-reaccept-20261119-check-repaid-c.log">重启通过</a></td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section aria-labelledby="section-5"><h2 id="section-5">原计划未结项</h2>
+<div class="table-scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>状态</th>
+<th>仍需的验收证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A01</td>
+<td>部分验证</td>
+<td>原玩家身份在真实客户端重连后的会话延续。</td>
+</tr>
+<tr>
+<td>A14</td>
+<td>部分验证</td>
+<td>现有忙碌和工作连续性样本已通过，完整劳动与对话调度仍需观察。</td>
+</tr>
+<tr>
+<td>A21</td>
+<td>依赖阻塞</td>
+<td>有限冲突后的返乡已通过早期样本。其他战争类型需要原征召、正式复员与职责交接记录，才能验证身份、家庭与军事和民用职责的连续性。</td>
+</tr>
+<tr>
+<td>A24</td>
+<td>部分验证</td>
+<td>实际中文客户端问答和按钮已复核，完整台词和场景覆盖仍需验收。</td>
+</tr>
+<tr>
+<td>B03</td>
+<td>部分验证</td>
+<td>原 NPC 死亡关闭窗口已通过，实体替换和客户端重连组合待验证。</td>
+</tr>
+<tr>
+<td>B08</td>
+<td>部分验证</td>
+<td>NPC 日常作息已覆盖，睡眠跳时、修改昼夜及未结义务的完整组合待验证。</td>
+</tr>
+<tr>
+<td>B10</td>
+<td>部分验证</td>
+<td>缺译文和权限拒绝的相关场景通过。完整缺模板、缺译文、权限信息缺失的组合仍缺逐项证据。</td>
+</tr>
+<tr>
+<td>B12</td>
+<td>部分验证</td>
+<td>社会开关已有对照。关闭期间保留未结义务、再次启用后续办且无重放的完整过程待验证。</td>
+</tr>
+</tbody>
+</table></div>
+<p>A20 的人物、货物、义务连续性在本轮复工、存档回放与退出样本中通过。A22、B11 的长时运行结果沿用首次验收的 72,000 刻样本。本报告记录本轮新增证据与影响结论的未结项，其他逐项依据见首次验收矩阵。<a href="Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB_%E9%AA%8C%E6%94%B6%E6%8A%A5%E5%91%8A_20261119_v0.1.md">首次验收全项记录</a></p>
+</section>
+<section aria-labelledby="section-6"><h2 id="section-6">复验环境</h2>
+<p>使用迁移工作区的 <code>minecraft_version=1.21.11</code>。构建入口为 <code>test verifySocialSystem verifyProductionJar runGameTestServer</code>。强制恢复从本轮快照启动，打开 <code>phase4RequireRestart=true</code>，并用 <code>npcSocialCheckpoint=read</code> 重放原借粮回执。双客户端、强制退出夹具和测试世界均在隔离目录中运行。生产 JAR SHA-256 为 <code>c5ffd85c09c855703ab6db878b844a26349fe247fbdac8936a518ba0c4da1cbb</code>。<a href="increments/minecraft-1.21.11-migration-20261111/workspace/gradle.properties">版本配置</a> · <a href="increments/minecraft-1.21.11-migration-20261111/workspace/build/p4-social-20261113/libs/sagadyssey-1.9.0.jar">本轮生产 JAR</a></p>
+</section>
+</main></body>
+</html>

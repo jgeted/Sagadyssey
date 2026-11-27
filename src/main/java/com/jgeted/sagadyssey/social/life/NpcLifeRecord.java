@@ -166,9 +166,11 @@ public record NpcLifeRecord(
         List<NpcMemoryRecord> updated = new ArrayList<>();
         for (NpcMemoryRecord existing : memories) {
             if (!existing.active(gameTime)) continue;
-            boolean replacesRecent = existing.type().equals(memory.type())
-                    && Objects.equals(existing.subjectCharacterId(), memory.subjectCharacterId())
-                    && gameTime - existing.happenedAt() < 200L;
+            boolean sameListener = Objects.equals(existing.subjectCharacterId(), memory.subjectCharacterId());
+            boolean replacesRecent = sameListener && (
+                    existing.type().equals(memory.type())
+                            && ("player_conversation".equals(memory.type()) || gameTime - existing.happenedAt() < 200L)
+                    || existing.type().startsWith("player_news:") && memory.type().startsWith("player_news:"));
             if (!replacesRecent) updated.add(existing);
         }
         updated.add(memory);

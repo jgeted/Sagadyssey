@@ -122,7 +122,12 @@ public final class FieldworkWorldMutation implements FieldworkCommitService.Muta
         if (recovery && FieldworkData.get(level.getServer()).outstandingScaffolds(npc.getUUID()).stream()
                 .noneMatch(value -> value.action().target().equals(action.target()) && value.action().dimension().equals(action.dimension())
                         && value.resultingState().equals(action.expectedState()))) return denied("NO_SCAFFOLD_RECEIPT", "不能回收没有本劳动者放置回执的方块");
-        if (!recovery && !workAuthority.getAsBoolean()) return denied("OUTSIDE_WORK_AREA", "工作范围或原授权已变化");
+        if (!recovery && !workAuthority.getAsBoolean()
+                && !com.jgeted.sagadyssey.social.household.ResidentPaidTrial.authorizedCut(npc, action, now))
+            return denied("OUTSIDE_WORK_AREA", "工作范围已变化");
+        if (action.operation() == FieldworkAction.Operation.HARVEST
+                && com.jgeted.sagadyssey.social.service.NeighborHarvestTask.promisedToNeighbor(npc, action.target(), now))
+            return denied("NEIGHBOR_COMMITMENT", "本格已约定由邻户代收");
         if (recovery && !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
                 new net.minecraft.world.phys.AABB(action.target()).move(0, 1, 0)).isEmpty()) {
             return denied("SCAFFOLD_OCCUPIED", "承重方块上仍有活体，不能拆除");

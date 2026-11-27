@@ -22,12 +22,13 @@ class WarDefinitionsTest {
         }
     }
 
-    @Test void initialCatalogContains48LoadoutsSixLegacyIdsAndFivePositionOrders() {
+    @Test void initialCatalogContainsAllMapAndLocalFlagOrders() {
         WarDefinitions catalog = InitialWarDefinitions.create();
         assertEquals(48, InitialWarDefinitions.TROOPS.size());
         assertEquals(6, InitialWarDefinitions.LEGACY_TROOPS.size());
         assertEquals(54, catalog.entries().values().stream().filter(d -> d.kind() == WarDefinitions.Kind.TROOP).count());
-        assertEquals(5, catalog.entries().values().stream().filter(d -> d.kind() == WarDefinitions.Kind.ORDER).count());
+        assertEquals(12, catalog.entries().values().stream().filter(d -> d.kind() == WarDefinitions.Kind.ORDER).count());
+        InitialWarDefinitions.LOCAL_ORDERS.forEach(order -> assertTrue(catalog.supports(order, WarDefinitions.Kind.ORDER, 1)));
         assertTrue(catalog.supports(InitialWarDefinitions.RETREAT,WarDefinitions.Kind.ORDER,1));
         assertTrue(catalog.supports(InitialWarDefinitions.RALLY,WarDefinitions.Kind.ORDER,1));
         assertTrue(catalog.supports(InitialWarDefinitions.CHARGE,WarDefinitions.Kind.ORDER,1));

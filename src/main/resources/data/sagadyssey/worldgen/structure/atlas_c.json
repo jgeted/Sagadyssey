@@ -1,0 +1,15 @@
+{
+  "type": "sagadyssey:atlas_settlement",
+  "layout": "sagadyssey:atlas_c",
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:meadow",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:taiga",
+    "minecraft:savanna"
+  ],
+  "step": "surface_structures",
+  "spawn_overrides": {},
+  "terrain_adaptation": "none"
+}

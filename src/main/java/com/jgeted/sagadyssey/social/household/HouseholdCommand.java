@@ -53,6 +53,7 @@ public final class HouseholdCommand {
                 .then(Commands.literal("add")
                         .then(Commands.literal("spouse").executes(ctx -> add(ctx.getSource(), HouseholdRole.SPOUSE)))
                         .then(Commands.literal("child").executes(ctx -> add(ctx.getSource(), HouseholdRole.CHILD)))
+                        .then(Commands.literal("minor-child").executes(ctx -> add(ctx.getSource(), HouseholdRole.MINOR_CHILD)))
                         .then(Commands.literal("kin").executes(ctx -> add(ctx.getSource(), HouseholdRole.KIN)))
                         .then(Commands.literal("dependent").executes(ctx -> add(ctx.getSource(), HouseholdRole.DEPENDENT)))
                         .then(Commands.literal("servant").executes(ctx -> add(ctx.getSource(), HouseholdRole.SERVANT)))
@@ -156,7 +157,10 @@ public final class HouseholdCommand {
         }
         NpcBase npc = selected.getFirst();
         if (!HouseholdData.get(source.getServer()).setHead(household.id(), npc.getCharacterId(),
-                player.level().getGameTime())) return 0;
+                player.level().getGameTime())) {
+            source.sendFailure(Component.literal("只有本户符合条件的成年成员才能担任户主。"));
+            return 0;
+        }
         source.sendSuccess(() -> Component.literal("§a" + npc.getNpcName()
                 + " 已成为新户主；原户主变为亲属。"), false);
         return 1;
@@ -324,7 +328,7 @@ public final class HouseholdCommand {
 
     private static NpcRelationKind relationKind(HouseholdRole role) {
         return switch (role) {
-            case SPOUSE, CHILD, KIN -> NpcRelationKind.FAMILY;
+            case SPOUSE, CHILD, MINOR_CHILD, KIN -> NpcRelationKind.FAMILY;
             case DEPENDENT, SERVANT -> NpcRelationKind.DEPENDENT;
             case LODGER, HEAD -> NpcRelationKind.FRIEND;
         };
@@ -333,7 +337,7 @@ public final class HouseholdCommand {
     private static int relationStrength(HouseholdRole role) {
         return switch (role) {
             case SPOUSE -> 72;
-            case CHILD -> 78;
+            case CHILD, MINOR_CHILD -> 78;
             case KIN -> 55;
             case DEPENDENT -> 42;
             case SERVANT -> 24;

@@ -34,6 +34,8 @@ public final class CreditSettlementService {
             if (replayedReceipt != null) return replayedReceipt;
             throw new IllegalStateException("还款记录存在，但实体转移凭据缺失");
         }
+        if (credits.institutionLoan(agreementId) != null)
+            throw new IllegalStateException("机构借款须由原财库或教区遗产流程收款");
         // A payment arriving after the deadline must not bypass delinquency merely because no
         // periodic ledger review happened earlier in this tick.
         credits.reviewDue(now);

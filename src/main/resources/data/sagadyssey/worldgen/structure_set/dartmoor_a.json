@@ -1,0 +1,4 @@
+{
+  "structures": [{"structure": "sagadyssey:dartmoor_a", "weight": 1}],
+  "placement": {"type": "minecraft:random_spread", "salt": 39171, "spacing": 24, "separation": 9}
+}

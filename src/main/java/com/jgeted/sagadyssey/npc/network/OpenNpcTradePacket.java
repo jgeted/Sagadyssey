@@ -4,11 +4,13 @@ import com.jgeted.sagadyssey.Sagadyssey;
 import com.jgeted.sagadyssey.core.network.NetworkRateLimiter;
 import com.jgeted.sagadyssey.npc.entity.NpcBase;
 import com.jgeted.sagadyssey.npc.faction.FactionAttachments;
+import com.jgeted.sagadyssey.npc.profession.NpcProfession;
 import com.jgeted.sagadyssey.npc.trade.NpcTradeAccessPolicy;
 import com.jgeted.sagadyssey.npc.trade.TradeSession;
 import com.jgeted.sagadyssey.npc.trade.TradeSessionData;
 import com.jgeted.sagadyssey.social.character.CharacterRegistry;
 import com.jgeted.sagadyssey.social.service.ServiceRelationshipData;
+import com.jgeted.sagadyssey.social.settlement.SettlementCustomsData;
 import com.jgeted.sagadyssey.worldsim.rights.AccessPolicy;
 import com.jgeted.sagadyssey.worldsim.rights.RightsStateData;
 import com.jgeted.sagadyssey.worldsim.rights.SubjectRef;
@@ -45,6 +47,13 @@ public record OpenNpcTradePacket(int npcEntityId) implements CustomPacketPayload
             }
             UUID npcId = npc.getCharacterId();
             long now = player.level().getGameTime();
+            var customs = SettlementCustomsData.get(player.level().getServer()).forSettlement(npc.getHomeSettlementId());
+            if (npc.getProfession() == NpcProfession.TRADER && customs != null
+                    && !customs.marketOpen(now, player.level().getDayTime())) {
+                player.displayClientMessage(Component.translatable("dialogue.sagadyssey.social.market.closed",
+                        customs.marketDay() + 1), true);
+                return;
+            }
             boolean directServiceParty = ServiceRelationshipData.get(player.level().getServer())
                     .hasActiveBetween(playerId, npcId, now);
             NpcTradeAccessPolicy.Decision access = NpcTradeAccessPolicy.evaluate(

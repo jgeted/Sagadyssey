@@ -10,6 +10,8 @@ import com.jgeted.sagadyssey.npc.faction.network.FactionStandingsUpdatePayload;
 import com.jgeted.sagadyssey.npc.network.ClientHandoverPromptHandler;
 import com.jgeted.sagadyssey.npc.network.ClientNpcViewSnapshotPayloadHandler;
 import com.jgeted.sagadyssey.npc.network.ClientTradeSessionHandler;
+import com.jgeted.sagadyssey.npc.network.NpcConversationReplyPayload;
+import com.jgeted.sagadyssey.npc.gui.NpcConversationScreen;
 import com.jgeted.sagadyssey.npc.network.HandoverPromptPayload;
 import com.jgeted.sagadyssey.npc.network.NpcViewSnapshotPayload;
 import com.jgeted.sagadyssey.npc.network.TradeSessionPayload;
@@ -82,10 +84,16 @@ public class SagadysseyClient {
 
     @SubscribeEvent
     public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+        com.jgeted.sagadyssey.core.structure.client.BuildingWandClient.registerPackets(event);
         if (LegacyFeatureFlags.LEGACY_RESEARCH_ENABLED) {
             event.register(ResearchSyncPayload.TYPE, ResearchSyncPayload::handle);
         }
         event.register(NpcViewSnapshotPayload.TYPE, ClientNpcViewSnapshotPayloadHandler::handle);
+        event.register(NpcConversationReplyPayload.TYPE, (payload, context) -> context.enqueueWork(() -> {
+            if (Minecraft.getInstance().screen instanceof NpcConversationScreen screen) {
+                screen.receive(payload);
+            }
+        }));
         event.register(HandoverPromptPayload.TYPE, ClientHandoverPromptHandler::handle);
         event.register(TradeSessionPayload.TYPE, ClientTradeSessionHandler::handle);
         event.register(CommandGroupSyncPayload.TYPE, ClientCommandGroupSyncHandler::handle);
@@ -95,6 +103,7 @@ public class SagadysseyClient {
 
     @SubscribeEvent
     public static void registerKeys(RegisterKeyMappingsEvent event) {
+        com.jgeted.sagadyssey.core.structure.client.BuildingWandClient.registerKeys(event);
         if (LegacyFeatureFlags.LEGACY_RESEARCH_ENABLED) {
             event.register(RESEARCH_KEY);
         }

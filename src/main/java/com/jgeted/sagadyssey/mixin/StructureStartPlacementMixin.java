@@ -46,7 +46,7 @@ public class StructureStartPlacementMixin implements NaturalVillageRegistration.
                                            CallbackInfoReturnable<CompoundTag> cir) {
         var start = (StructureStart) (Object) this;
         var id = context.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
-        if (start.isValid() && sagadyssey$registrationEligible && NaturalVillageBuilding.SUPPORTED.equals(id)) {
+        if (start.isValid() && sagadyssey$registrationEligible && NaturalVillageBuilding.supportsStructure(id)) {
             cir.getReturnValue().putInt(NaturalVillageRegistration.ELIGIBILITY_TAG, 1);
         }
     }

@@ -12,7 +12,11 @@
         "StructureStartPlacementMixin",
         "PoolElementPlacementMixin",
         "RemoteCropTickMixin",
-        "RegionChunkCaptureMixin"
+        "HopperEstateSealMixin",
+        "ChurchBookComponentsMixin",
+        "RegionChunkCaptureMixin",
+        "StairShapeAccessor",
+        "StairShapeMixin"
     ],
     "client": [],
     "server": []

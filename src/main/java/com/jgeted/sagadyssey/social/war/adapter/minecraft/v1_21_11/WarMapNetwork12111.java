@@ -23,21 +23,21 @@ import java.util.*;
 @EventBusSubscriber(modid="sagadyssey")
 public final class WarMapNetwork12111 {
     public record RequestPayload(Request value) implements CustomPacketPayload {
-        public static final Type<RequestPayload> TYPE = new Type<>(Identifier.parse("sagadyssey:war_map_action_v2"));
+        public static final Type<RequestPayload> TYPE = new Type<>(Identifier.parse("sagadyssey:war_map_action_v3"));
         public static final StreamCodec<ByteBuf,RequestPayload> CODEC = StreamCodec.of(
                 (b, p) -> writeRequest(b, p.value()), b -> new RequestPayload(readRequest(b)));
         public RequestPayload { Objects.requireNonNull(value); }
         public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     public record UpdatePayload(Update value) implements CustomPacketPayload {
-        public static final Type<UpdatePayload> TYPE = new Type<>(Identifier.parse("sagadyssey:war_map_view_v2"));
+        public static final Type<UpdatePayload> TYPE = new Type<>(Identifier.parse("sagadyssey:war_map_view_v3"));
         public static final StreamCodec<ByteBuf,UpdatePayload> CODEC = StreamCodec.of(
                 (b, p) -> write(b, p.value()), b -> new UpdatePayload(read(b)));
         public UpdatePayload { Objects.requireNonNull(value); }
         public Type<? extends CustomPacketPayload> type(){return TYPE;}
     }
     @SubscribeEvent public static void register(RegisterPayloadHandlersEvent event){
-        var registrar=event.registrar("war-map-2");
+        var registrar=event.registrar("war-map-3");
         registrar.playToServer(RequestPayload.TYPE,RequestPayload.CODEC,(r,c)->c.enqueueWork(()->{
             if (c.player() instanceof ServerPlayer p && NetworkRateLimiter.allow(p,"war_map",2)) {
                 var update = WarMapRuntime.get(p.level().getServer()).act(p, r.value());
@@ -80,6 +80,8 @@ public final class WarMapNetwork12111 {
                 uuid(b,u.id());uuid(b,u.army());key(b,u.loadout());b.writeLong(u.revision());b.writeInt(u.members());b.writeInt(u.reports());b.writeInt(u.organization());b.writeInt(u.pending());b.writeBoolean(u.observation().isPresent());
                 u.observation().ifPresent(o->{position(b,o.position());b.writeLong(o.observedAt());b.writeByte(o.state().ordinal());});
                 text(b,u.name());
+                b.writeBoolean(u.currentOrder().isPresent());
+                u.currentOrder().ifPresent(kind -> key(b, kind));
             }
             b.writeBoolean(v.preview().isPresent());v.preview().ifPresent(p->{uuid(b,p.ticket());uuid(b,p.unit());b.writeByte(p.mode().ordinal());position(b,p.target());b.writeLong(p.expiresAt());b.writeByte(p.delivery().ordinal());b.writeLong(p.delay());});
             b.writeBoolean(v.receipt().isPresent());v.receipt().ifPresent(r->{b.writeByte(r.outcome().ordinal());text(b,r.reason());b.writeBoolean(r.order().isPresent());r.order().ifPresent(id->uuid(b,id));b.writeLong(r.dueAt());});
@@ -94,7 +96,9 @@ public final class WarMapNetwork12111 {
             for(int i=0;i<count;i++){
                 var id=uuid(b);var army=uuid(b);var loadout=key(b);long rev=b.readLong();int members=b.readInt(),reports=b.readInt(),org=b.readInt(),pending=b.readInt();
                 var observed=b.readBoolean()?Optional.of(new WarMapView.Observation(position(b),b.readLong(),value(b,WarFieldReport.State.values()))):Optional.<WarMapView.Observation>empty();
-                units.add(new WarMapView.Unit(id,army,loadout,rev,members,reports,org,pending,observed,text(b)));
+                String name=text(b);
+                var current=b.readBoolean()?Optional.of(key(b)):Optional.<WarKey>empty();
+                units.add(new WarMapView.Unit(id,army,loadout,rev,members,reports,org,pending,observed,name,current));
             }
             var preview=b.readBoolean()?Optional.of(new WarMapView.Preview(uuid(b),uuid(b),value(b,WarMapView.Mode.values()),position(b),b.readLong(),value(b,WarMapView.Delivery.values()),b.readLong())):Optional.<WarMapView.Preview>empty();
             Optional<WarMapView.Receipt> receipt=Optional.empty();if(b.readBoolean()){var outcome=value(b,WarMapView.Outcome.values());var reason=text(b);var order=b.readBoolean()?Optional.of(uuid(b)):Optional.<UUID>empty();receipt=Optional.of(new WarMapView.Receipt(outcome,reason,order,b.readLong()));}

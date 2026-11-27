@@ -14,6 +14,8 @@ public class SagadysseyConfig {
     public static final ModConfigSpec.BooleanValue ENABLE_DEBUG_LOG;
     public static final ModConfigSpec.DoubleValue NPC_SPAWN_CHANCE;
     public static final ModConfigSpec.BooleanValue ENABLE_SETTLEMENT_INDUSTRIES;
+    public static final ModConfigSpec.BooleanValue ENABLE_ATLAS_FISHING;
+    public static final ModConfigSpec.BooleanValue ENABLE_NPC_SOCIAL_ACTIVITY;
 
     /** NPC 出生带坐骑概率（默认 50%） */
     public static final ModConfigSpec.DoubleValue MOUNT_SPAWN_CHANCE;
@@ -78,6 +80,12 @@ public class SagadysseyConfig {
         ENABLE_SETTLEMENT_INDUSTRIES = builder
                 .comment("允许已登记且具备合法设施与投入的自然聚落使用内部产业；不建立新的产权或设施")
                 .define("enableSettlementIndustries", false);
+        ENABLE_ATLAS_FISHING = builder
+                .comment("自然渔站 I 的首户可在核验过的近处河海岸钓鱼和补本户粮仓")
+                .define("enableAtlasFishing", true);
+        ENABLE_NPC_SOCIAL_ACTIVITY = builder
+                .comment("允许NPC发起新的邻里物资协商、聚餐与当面消息交换")
+                .define("enableNpcSocialActivity", true);
         builder.pop();
         SPEC = builder.build();
     }

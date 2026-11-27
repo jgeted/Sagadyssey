@@ -23,9 +23,10 @@ public final class GovernanceLedgerData extends NbtSavedData {
             new Factory<>(GovernanceLedgerData::new, GovernanceLedgerData::load);
     private final Map<UUID, LevyAssessment> assessments = new HashMap<>();
     private final Map<UUID, LevyPaymentRecord> payments = new HashMap<>();
+    private final Map<UUID, LevyDeferral> deferrals = new HashMap<>();
 
     public static GovernanceLedgerData get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(FACTORY.type(DATA_NAME));
+        return com.jgeted.sagadyssey.worldsim.PersistentDataAccess.getOrCreate(server, FACTORY, DATA_NAME);
     }
 
     boolean add(LevyAssessment assessment) {
@@ -36,6 +37,34 @@ public final class GovernanceLedgerData extends NbtSavedData {
 
     @Nullable public LevyAssessment assessment(UUID id) { return assessments.get(id); }
     @Nullable public LevyPaymentRecord payment(UUID id) { return payments.get(id); }
+
+    @Nullable public LevyDeferral deferral(UUID assessment) { return deferrals.get(assessment); }
+
+    LevyDeferral requestDeferral(LevyAssessment assessment, long proposedDue, long now) {
+        if (assessment.type() != LevyType.GUILD_DUES || !assessment.status().payable()
+                || !assessment.equals(assessments.get(assessment.id()))) throw new IllegalStateException("当前会费无法申请缓缴");
+        var prior = deferrals.get(assessment.id());
+        if (prior != null) return prior;
+        var request = new LevyDeferral(assessment.id(), assessment.dueAt(), proposedDue, now,
+                null, -1, LevyDeferral.Status.REQUESTED);
+        deferrals.put(assessment.id(), request);
+        setDirty();
+        return request;
+    }
+
+    LevyDeferral decideDeferral(LevyAssessment assessment, UUID actor, boolean approve, long now) {
+        var request = deferrals.get(assessment.id());
+        if (request == null || !assessment.equals(assessments.get(assessment.id())))
+            throw new IllegalStateException("缺少当前会费申请");
+        if (request.status() != LevyDeferral.Status.REQUESTED) return request;
+        if (request.originalDue() != assessment.dueAt() || approve && now >= request.proposedDue())
+            throw new IllegalStateException("原期限已变化或拟议期限已过");
+        var decision = request.decide(actor, approve, now);
+        if (approve) assessments.put(assessment.id(), assessment.deferred(request.proposedDue(), now));
+        deferrals.put(assessment.id(), decision);
+        setDirty();
+        return decision;
+    }
 
     public List<LevyAssessment> obligationsOf(SubjectRef debtor, long now) {
         reviewDue(now);
@@ -73,6 +102,9 @@ public final class GovernanceLedgerData extends NbtSavedData {
         ListTag paymentTags = new ListTag();
         payments.values().forEach(value -> paymentTags.add(value.save()));
         tag.put("Payments", paymentTags);
+        var requests = new ListTag();
+        deferrals.values().forEach(request -> requests.add(request.save()));
+        tag.put("Deferrals", requests);
         return tag;
     }
 
@@ -87,6 +119,17 @@ public final class GovernanceLedgerData extends NbtSavedData {
         for (int index = 0; index < payments.size(); index++) {
             LevyPaymentRecord value = LevyPaymentRecord.load(payments.getCompoundOrEmpty(index));
             data.payments.put(value.paymentId(), value);
+        }
+        if (tag.contains("Deferrals")) {
+            var requests = com.jgeted.sagadyssey.worldsim.PersistentDataAccess.compounds(tag, "Deferrals");
+            for (int i = 0; i < requests.size(); i++) {
+                var request = LevyDeferral.load(requests.getCompoundOrEmpty(i));
+                var assessment = data.assessments.get(request.assessment());
+                long expected = request.status() == LevyDeferral.Status.APPROVED ? request.proposedDue() : request.originalDue();
+                if (assessment == null || assessment.type() != LevyType.GUILD_DUES || assessment.dueAt() != expected
+                        || data.deferrals.putIfAbsent(request.assessment(), request) != null)
+                    throw new IllegalArgumentException("invalid deferral assessment reference");
+            }
         }
         return data;
     }

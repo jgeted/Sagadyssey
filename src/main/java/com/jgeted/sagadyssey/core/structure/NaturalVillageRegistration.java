@@ -29,7 +29,7 @@ public final class NaturalVillageRegistration {
     public static void duringPiece(StructureStart start, StructurePiece piece, WorldGenLevel level,
                                    Runnable vanillaPlacement) {
         var id = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(start.getStructure());
-        if (!NaturalVillageBuilding.SUPPORTED.equals(id)
+        if (!NaturalVillageBuilding.supportsStructure(id)
                 || !(piece instanceof PoolElementStructurePiece poolPiece)
                 || poolPiece.getElement().getClass() != SinglePoolElement.class) {
             vanillaPlacement.run();
@@ -40,7 +40,7 @@ public final class NaturalVillageRegistration {
                 level.registryAccess().createSerializationContext(NbtOps.INSTANCE),
                 (SinglePoolElement) poolPiece.getElement()).result();
         if (encoded.isEmpty() || !(encoded.get() instanceof CompoundTag tag)
-                || !NaturalVillageLayout.supportedTemplate(tag.getStringOr("location", ""))) {
+                || !NaturalVillageBuilding.supportsTemplate(id, tag.getStringOr("location", ""))) {
             vanillaPlacement.run();
             return;
         }

@@ -1,0 +1,82 @@
+{
+  "structures": [
+    {
+      "structure": "sagadyssey:atlas_b",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_c",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_d",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_e",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_f",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_g",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_h",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_i",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_j",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_k",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_l",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_m",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_n",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_o",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_p",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_q",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_r",
+      "weight": 1
+    },
+    {
+      "structure": "sagadyssey:atlas_s",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 476129,
+    "spacing": 46,
+    "separation": 20
+  }
+}

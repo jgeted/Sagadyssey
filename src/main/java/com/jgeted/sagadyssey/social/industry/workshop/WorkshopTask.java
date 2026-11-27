@@ -11,6 +11,7 @@ import com.jgeted.sagadyssey.npc.brain.plan.*;
 import com.jgeted.sagadyssey.social.industry.common.*;
 import com.jgeted.sagadyssey.social.production.*;
 import com.jgeted.sagadyssey.social.needs.SupplyFlowService;
+import com.jgeted.sagadyssey.social.guild.GuildTrainingService;
 import com.jgeted.sagadyssey.social.work.NpcWorkContext;
 import com.jgeted.sagadyssey.social.life.NpcSchedulePlanner;
 import com.jgeted.sagadyssey.worldsim.rights.*;
@@ -80,15 +81,26 @@ public final class WorkshopTask implements NpcTaskExecutor {
         return o;
     }
     public static boolean recognized(ProductionOrder o){var spec=recipe(o.recipeId());return spec!=null&&o.inputs().equals(spec.inputs())&&o.output().equals(spec.output())&&o.requiredWorkTicks()==spec.work();}
+    public static boolean trainingWorkshop(NpcBase worker, ProductionOrder order) {
+        return recognized(MinecraftApi.server(worker), order) && !FISHING_ROD.equals(order.recipeId())
+                && order.issuer().equals(order.outputOwner()) && order.outputOwner().equals(SubjectRef.character(worker.getCharacterId()))
+                && SupplyFlowService.validOwner(MinecraftApi.server(worker), storage(order))
+                && ownLoadedBench(worker, order);
+    }
+
     public static Optional<NpcPlan> choose(NpcBase n,long now){
-        if(!EntityResourceTask.enabled(n)||n.getProfession()!=NpcProfession.WORKER||n.getCommand()!=NpcCommand.WORK||!NpcSchedulePlanner.allowsWork(n))return Optional.empty();
+        if(n.getProfession()!=NpcProfession.WORKER||n.getCommand()!=NpcCommand.WORK||!NpcSchedulePlanner.allowsWork(n))return Optional.empty();
+        boolean settlementIndustry = EntityResourceTask.enabled(n);
+        if (!settlementIndustry && !GuildTrainingService.waitingForWork(n, now)) return Optional.empty();
         var nativeFacts=com.jgeted.sagadyssey.social.industry.common.EntityResourceActionData.existing(MinecraftApi.server(n));
         if(nativeFacts!=null && nativeFacts.sources().stream().anyMatch(src->{var need=com.jgeted.sagadyssey.social.needs.NeedRequestData.get(MinecraftApi.server(n)).request(src.read("Need", UUIDUtil.CODEC).orElseThrow());return (src.getStringOr("Kind", "").equals("SHEAR")||src.getStringOr("Kind", "").equals("FISH_COD"))
                     && src.read("Actor", UUIDUtil.CODEC).orElseThrow().equals(n.getCharacterId()) && need!=null && need.remaining()>0;}))return Optional.empty();
         var orders=ProductionOrderData.get(MinecraftApi.server(n));var list=new ArrayList<>(orders.assignedTo(n.getCharacterId()));list.addAll(orders.openOrders());
         for(var order:list){
             if(!recognized(MinecraftApi.server(n),order)||order.status()==ProductionOrderStatus.BLOCKED||!mayWork(n,order))continue;
-            if(!benchAvailable(n,order))continue;
+            if (!settlementIndustry && !GuildTrainingService.assignedTrainingOrder(n, order, now)) continue;
+            if(!GuildTrainingService.mayDispatch(n,order,now))continue;
+            if (!benchAvailable(n, order, now)) continue;
             var store=storage(order);var box=SupplyFlowService.container(MinecraftApi.server(n),store);if(box==null)continue;
             if(order.status()==ProductionOrderStatus.OPEN){
                 var owner=order.outputOwner();
@@ -111,15 +123,28 @@ public final class WorkshopTask implements NpcTaskExecutor {
         if(o.status()==ProductionOrderStatus.COMPLETED)return TaskTickResult.stepSucceeded("original batch already completed");
         if(!recognized(MinecraftApi.server(n),o))return TaskTickResult.failed("original concrete wood recipe no longer verifiable; retain order");
         if(!mayWork(n,o)||n.getCommand()!=NpcCommand.WORK||!NpcSchedulePlanner.allowsWork(n))return waitFor("original authority or schedule unavailable",c.gameTime());
-        if(!benchAvailable(n,o))return waitFor("actual authorized workbench unavailable",c.gameTime());
-        if(!FieldworkRoutes.closeEnough(n,o.workstationPosition())){var route=FieldworkRoutes.plan(n,o.workstationPosition(),false);if(route!=null)n.getNavigation().moveTo(route.stand().getX()+.5,route.stand().getY(),route.stand().getZ()+.5,1.1);return TaskTickResult.running("walking to actual crafting table");}
+        if(!benchAvailable(n,o,c.gameTime()))return waitFor("actual authorized workbench unavailable",c.gameTime());
+        if (!FieldworkRoutes.closeEnough(n, o.workstationPosition())) {
+            var route = FieldworkRoutes.plan(n, o.workstationPosition(), false, true);
+            if (route != null && (n.tickCount % 20 == 0 || n.getNavigation().isDone()))
+                FieldworkRoutes.move(n, route.stand());
+            return TaskTickResult.running("walking to actual crafting table");
+        }
+        n.getNavigation().stop();
         var stock=storage(o);var box=SupplyFlowService.container(MinecraftApi.server(n),stock);if(box==null)return waitFor("owned workshop stock unloaded",c.gameTime());
+        if(!GuildTrainingService.mayWork(n,o,c.gameTime())) {
+            if (GuildTrainingService.assignedTrainingOrder(n, o, c.gameTime())
+                    && GuildTrainingService.mayDispatch(n, o, c.gameTime()))
+                return TaskTickResult.running("留在工作台旁等待原师傅到场");
+            return waitFor("等待原师傅实际到场或前置工序完成",c.gameTime());
+        }
         try{
             var batch=ProductionService.begin(MinecraftApi.server(n),o.batchId(),n.getCharacterId(),o.outputOwner(),o.targetContainerId(),box,o.recipeId(),o.inputs(),o.output(),o.requiredWorkTicks(),c.gameTime());
             if(o.status()==ProductionOrderStatus.CLAIMED){o=o.transition(ProductionOrderStatus.RESERVED,c.gameTime(),"original materials really reserved");orders.put(o);}
             if(o.status()==ProductionOrderStatus.RESERVED){o=o.transition(ProductionOrderStatus.IN_PROGRESS,c.gameTime(),"original worker begins real nearby labour");orders.put(o);}
             if(batch.status()!=ProductionBatchStatus.COMPLETED){
-                int actual=ProductionLaborData.get(MinecraftApi.server(n)).tick(o.id(),o.requiredWorkTicks(),c.gameTime());n.playAction(NpcAction.HARVEST,10);
+                int actual = GuildTrainingService.workTick(n, o, o.requiredWorkTicks(), c.gameTime());
+                n.playAction(NpcAction.HARVEST,10);
                 if(actual<o.requiredWorkTicks())return TaskTickResult.running("actual nearby carpentry labour "+actual);
                 batch=ProductionService.complete(MinecraftApi.server(n),o.batchId(),box,actual,c.gameTime());
             }
@@ -131,16 +156,25 @@ public final class WorkshopTask implements NpcTaskExecutor {
     }
     private static boolean mayWork(NpcBase n,ProductionOrder o){return o.outputOwner().equals(SubjectRef.character(n.getCharacterId()))
             || o.outputOwner().type()==SubjectRef.SubjectType.CHARACTER && o.outputOwner().id().equals(NpcWorkContext.from(n).employerCharacterId());}
-    private static boolean benchAvailable(NpcBase npc, ProductionOrder order) {
+    private static boolean loadedBench(NpcBase npc, ProductionOrder order) {
         var position = order.workstationPosition();
-        if (position == null || !npc.level().dimension().identifier().toString().equals(order.workstationDimension())
-                || !npc.level().hasChunkAt(position) || !npc.level().getBlockState(position).is(Blocks.CRAFTING_TABLE)) {
-            return false;
-        }
-        return SettlementIndustryAccess.fixture(npc, "sagadyssey.industry.native")
-                || SettlementIndustryAccess.local(npc, position)
+        return position != null && npc.level().dimension().identifier().toString().equals(order.workstationDimension())
+                && npc.level().hasChunkAt(position) && npc.level().getBlockState(position).is(Blocks.CRAFTING_TABLE);
+    }
+
+    private static boolean ownLoadedBench(NpcBase npc, ProductionOrder order) {
+        return loadedBench(npc, order) && FurnaceWorkAdapter.ownsStation(MinecraftApi.server(npc), order.workstationDimension(),
+                order.workstationPosition(), order.outputOwner());
+    }
+
+    private static boolean benchAvailable(NpcBase npc, ProductionOrder order, long now) {
+        if (!loadedBench(npc, order)) return false;
+        if (GuildTrainingService.assignedTrainingOrder(npc, order, now))
+            return trainingWorkshop(npc, order);
+        return EntityResourceTask.enabled(npc) && (SettlementIndustryAccess.fixture(npc, "sagadyssey.industry.native")
+                || SettlementIndustryAccess.local(npc, order.workstationPosition())
                 && SettlementIndustryAccess.servesLocalPrincipal(npc, order.outputOwner())
-                && FurnaceWorkAdapter.ownsStation(MinecraftApi.server(npc), order.workstationDimension(), position, order.outputOwner());
+                && ownLoadedBench(npc, order));
     }
     private static FieldworkStorage storage(ProductionOrder o){return new FieldworkStorage(o.targetContainerDimension(),o.targetContainerPosition(),o.targetContainerId(),o.outputOwner(),AccessPolicy.PRIVATE,com.jgeted.sagadyssey.worldsim.transfer.TransferIntent.DELIVERY,o.token());}
     private static TaskTickResult waitFor(String detail,long now){return TaskTickResult.blocked(detail,new NpcPlanBlocker("WORKSHOP_WAIT",detail,now+100,null));}

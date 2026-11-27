@@ -4,6 +4,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.world.item.Items;
 import net.minecraft.resources.RegistryOps;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import com.mojang.serialization.JsonOps;
@@ -31,10 +33,19 @@ public record ItemFingerprint(String itemId, int componentsHash) {
     // Component types use identity hash codes: hashing their map is not stable
     // across JVMs. Hash the persisted codec representation in canonical key order.
     private static int persistentComponentsHash(ItemStack stack) {
+        var patch = stack.getComponentsPatch();
+        if (stack.is(Items.WRITTEN_BOOK)) {
+            var original = com.jgeted.sagadyssey.social.religion.life.ChurchBooks.originalComponents(patch);
+            if (original != null) return original;
+        }
         var server = ServerLifecycleHooks.getCurrentServer();
-        com.mojang.serialization.DynamicOps<JsonElement> ops = server == null
-                ? JsonOps.INSTANCE : RegistryOps.create(JsonOps.INSTANCE, server.registryAccess());
-        JsonElement encoded = DataComponentPatch.CODEC.encodeStart(ops, stack.getComponentsPatch()).getOrThrow();
+        return encodeComponents(patch, server == null ? null : server.registryAccess());
+    }
+
+    public static int encodeComponents(DataComponentPatch patch, HolderLookup.Provider registries) {
+        com.mojang.serialization.DynamicOps<JsonElement> ops = registries == null
+                ? JsonOps.INSTANCE : RegistryOps.create(JsonOps.INSTANCE, registries);
+        JsonElement encoded = DataComponentPatch.CODEC.encodeStart(ops, patch).getOrThrow();
         String canonical = canonicalJson(encoded);
         return canonical.equals("{}") ? 0 : ("persistent-components-v1:" + canonical).hashCode();
     }

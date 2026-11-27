@@ -24,14 +24,15 @@ final class WarBattleRuntime implements Engagement<NpcBase>{
     private final BiFunction<NpcBase,Long,Optional<WarMilitiaRequest>> service;
     private final Function<UUID,Optional<WarMilitiaRequest>> membership;
     private final Function<UUID,List<WarMobilization>> roster;
+    private final Function<WarMilitiaRequest, UUID> fieldUnit;
     private final Map<UUID, List<NpcBase>> nearbyVictims = new HashMap<>();
     private long witnessTick = -1;
     private record Evidence(Source source,boolean immediate,NpcBase victim){}
 
     WarBattleRuntime(MinecraftServer server,WarFieldRuntime.Sources sources,
-                    BiFunction<NpcBase,Long,Optional<WarMilitiaRequest>> service,Function<UUID,Optional<WarMilitiaRequest>> membership,Function<UUID,List<WarMobilization>> roster){
+                    BiFunction<NpcBase,Long,Optional<WarMilitiaRequest>> service,Function<UUID,Optional<WarMilitiaRequest>> membership,Function<UUID,List<WarMobilization>> roster, Function<WarMilitiaRequest, UUID> fieldUnit){
         this.server=Objects.requireNonNull(server);this.sources=Objects.requireNonNull(sources);
-        this.service=Objects.requireNonNull(service);this.membership=Objects.requireNonNull(membership);this.roster=Objects.requireNonNull(roster);
+        this.service=Objects.requireNonNull(service);this.membership=Objects.requireNonNull(membership);this.roster=Objects.requireNonNull(roster);this.fieldUnit=Objects.requireNonNull(fieldUnit);
     }
     public Optional<Permit> current(NpcBase actor,NpcBase target,long now){
         var request=service.apply(actor,now);if(request.isEmpty()||!valid(actor,target)||friendly(actor,target,request.get(),now))return Optional.empty();
@@ -127,7 +128,7 @@ final class WarBattleRuntime implements Engagement<NpcBase>{
     }
     private Set<UUID> members(NpcBase actor,NpcBase target,WarMilitiaRequest request,CombatEncounter encounter,long now){
         var result=new HashSet<UUID>();result.add(actor.getCharacterId());
-        for(var value:roster.apply(request.unitId())){
+        for(var value:roster.apply(fieldUnit.apply(request))){
             var other=body(actor,value.request().characterId());if(other==null||other==target||other.distanceToSqr(actor)>CONTACT_RADIUS_SQUARED)continue;
             var current=service.apply(other,now);if(current.isEmpty()||!sameForce(request,current.get())||friendly(other,target,current.get(),now))continue;
             if(encounter!=null&&!inside(encounter,other))continue;

@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sagadyssey · NPC语言与社会生活实施计划</title>
+<meta name="description" content="Minecraft 1.21.11 下的 NPC 语言与社会生活实施计划：现有基础、分阶段任务、依赖、24项设计验收与12项补充验收。">
+<style>
+:root{--bg:#f2f1eb;--paper:#fffefa;--ink:#23342e;--muted:#64746b;--line:#dce1d7;--accent:#365f46;--wash:#edf2e9;--font:17px;color-scheme:light}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI","Microsoft YaHei",sans-serif;font-size:var(--font);line-height:1.85}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #b89036;outline-offset:3px}.skip{position:absolute;left:10px;top:-90px;background:white;padding:10px;z-index:10}.skip:focus{top:10px}
+aside{position:fixed;inset:0 auto 0 0;width:276px;background:#e8ede3;border-right:1px solid var(--line);padding:27px 18px;overflow-y:auto}.brand{font-size:12px;letter-spacing:2px;color:var(--muted)}aside h1{font-size:19px;line-height:1.5;margin:9px 8px 19px}.baseline{font-size:12px;padding:8px 10px;background:#dce6d6;color:#35583f;border-radius:5px;margin-bottom:18px}nav a{display:flex;gap:10px;padding:7px 9px;border-radius:5px;text-decoration:none;font-size:13px;line-height:1.6}nav a:hover,nav a.active{background:var(--paper);color:#1c4c2e}nav span{font-size:11px;color:var(--muted);min-width:20px;padding-top:2px}.aside-note{font-size:12px;color:var(--muted);margin:24px 9px}
+.page{margin-left:276px}.toolbar{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:11px 28px;background:rgba(242,241,235,.97);border-bottom:1px solid var(--line)}.toolbar input{width:min(410px,55%);font-size:14px;padding:9px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}.toolbar button{border:1px solid var(--line);border-radius:5px;padding:8px 11px;background:var(--paper);color:var(--ink);font-size:13px}.toolbar button:hover{background:var(--wash)}.toolbar .spacer{flex:1}#result{font-size:12px;color:var(--muted)}
+main{max-width:1110px;padding:36px 46px 70px;margin:auto}.hero{padding:38px 39px;background:#294e3a;color:#f6f6ed;border-radius:12px}.hero .eyebrow{color:#c6d9bb}.hero h1{font-family:"Microsoft YaHei",sans-serif;font-size:36px;font-weight:600;line-height:1.35;margin:13px 0 19px;letter-spacing:.2px}.hero p{color:#e2e9dd;margin:0;max-width:740px;font-size:16px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}.chips span{padding:5px 10px;background:rgba(255,255,255,.1);border:1px solid #668367;border-radius:4px;font-size:12px}.goal{margin:21px 0 28px;border:1px solid #ccdac4;border-left:4px solid #6c8b56;border-radius:6px;padding:20px 24px;background:var(--wash)}.goal strong{display:block;font-size:18px;margin-bottom:6px}.goal p{margin:0;font-size:15px}.routes{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.routes a{font-size:13px;padding:6px 11px;background:var(--paper);border:1px solid var(--line);border-radius:4px;text-decoration:none}
+.metadata{font-size:13px;color:var(--muted);padding:15px 20px;border:1px solid var(--line);border-radius:7px;margin-bottom:28px;background:var(--paper)}.metadata summary{cursor:pointer;color:var(--accent);font-weight:600}.metadata ul{padding-left:20px}.metadata blockquote{display:none}.chapter{background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:34px 35px;margin-bottom:23px;overflow-wrap:anywhere}.eyebrow{font-size:11px;letter-spacing:1.4px;color:var(--muted)}h2{font-size:27px;line-height:1.45;font-weight:650;margin:6px 0 23px}h3{font-size:19px;line-height:1.5;margin:30px 0 12px;color:#36583f}p{margin:12px 0}li{margin:6px 0}ul,ol{padding-left:25px}strong{font-weight:650}code{background:#edf0e8;padding:2px 5px;border-radius:3px;font-size:.84em;overflow-wrap:anywhere}pre{padding:18px;background:#edf0e8;border:1px solid var(--line);border-radius:5px;overflow-x:auto;line-height:1.6}pre code{padding:0;font-size:13px;white-space:pre}blockquote{margin:18px 0;padding:4px 18px;border-left:3px solid #96aa7d;background:var(--wash)}.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:6px}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.75}th{background:var(--wash);text-align:left;font-weight:600;color:#35513d}th,td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;min-width:95px}td:first-child{font-weight:550}tbody tr:nth-child(even){background:#fafbf6}tbody tr:last-child td{border-bottom:0}.empty{padding:40px;text-align:center;border:1px dashed var(--line);border-radius:8px;color:var(--muted)}[hidden]{display:none!important}footer{color:var(--muted);font-size:12px;padding:12px 4px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}footer a{font-size:12px}.mobile-nav{display:none}
+@media(max-width:1150px){aside{width:238px}.page{margin-left:238px}main{padding:25px}.chapter{padding:28px}.toolbar{padding:11px 25px}.hero{padding:30px}.hero h1{font-size:31px}}
+@media(max-width:800px){aside{position:static;width:100%;height:auto;padding:18px 21px;border-right:0;border-bottom:1px solid var(--line)}aside h1{margin:6px 0 12px;font-size:20px}aside .brand{margin:0}aside nav{display:none}aside.open nav{display:block;columns:2}aside .aside-note{display:none}.baseline{display:inline-block;margin:0 9px 0 0}.mobile-nav{display:inline-block;background:var(--paper);color:var(--accent);border:1px solid var(--line);border-radius:4px;padding:6px 11px;font-size:12px}.page{margin:0}.toolbar{padding:10px 16px;flex-wrap:wrap}.toolbar input{flex:1;width:100px;min-width:100px}.toolbar .spacer{display:none}#result{display:none}main{padding:20px 14px}.hero{padding:27px 23px}.hero h1{font-size:29px}.hero p{font-size:15px}.chapter{padding:25px 20px}h2{font-size:24px}h3{font-size:18px}.goal{padding:17px 20px}.table-wrap{overflow:visible;border:0}table,tbody,tr{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:5px;margin:12px 0;padding:9px 12px}td{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;border:0;min-width:0;padding:6px 0;font-size:13px}td:before{content:attr(data-label);color:var(--muted);font-size:11px;font-weight:500}td:first-child{font-weight:650}pre{margin-left:-5px;margin-right:-5px;padding:12px}.metadata{font-size:12px}.chips{gap:5px}.chips span{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{aside,.toolbar,.routes,.metadata,footer,.skip,.empty{display:none!important}.page{margin:0}main{padding:0;max-width:none}body{background:white;font-size:10.5pt;color:#111}.hero{background:white;color:#111;border:0;padding:0}.hero .eyebrow,.hero p{color:#444}.hero h1{font-size:27pt}.chips span{border:1px solid #aaa;color:#333;background:white}.goal{background:white;margin:20px 0}.chapter,.chapter[hidden]{display:block!important;border:0;border-radius:0;margin:0;padding:20px 0;break-before:page}.chapter h2{font-size:21pt}h3{break-after:avoid}table{font-size:9pt}th,td{padding:8px;min-width:0}.table-wrap{overflow:visible}tr{break-inside:avoid}pre{white-space:pre-wrap}pre code{white-space:pre-wrap;font-size:9pt}.chips{margin-top:12px}@page{size:A4;margin:17mm}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<aside id="sidebar"><div class="brand">SAGADYSSEY / DEVELOPMENT</div><h1>NPC语言与社会生活<br>实施计划</h1><div class="baseline">Minecraft 1.21.11 · v0.1</div><button class="mobile-nav" id="menu" aria-expanded="false" aria-controls="toc">展开目录</button><nav id="toc" aria-label="章节目录"><a href="#s01"><span>01</span>一页路线图</a><a href="#s02"><span>02</span>现有基础与实际缺口</a><a href="#s03"><span>03</span>本轮范围与默认决定</a><a href="#s04"><span>04</span>数据归属与接入方式</a><a href="#s05"><span>05</span>P0 基线与接入准备</a><a href="#s06"><span>06</span>P1 有背景的连续对话</a><a href="#s07"><span>07</span>P2 NPC自主交往与借还闭环</a><a href="#s08"><span>08</span>P3 公共生活与消息传播</a><a href="#s09"><span>09</span>P4 语言能力与人生延续</a><a href="#s10"><span>10</span>人物与事件内容制作顺序</a><a href="#s11"><span>11</span>持续性与异常处理</a><a href="#s12"><span>12</span>规模与可读性约束</a><a href="#s13"><span>13</span>验收矩阵</a><a href="#s14"><span>14</span>交付、顺序与工作量评估</a><a href="#s15"><span>15</span>本地依据与状态声明</a></nav><p class="aside-note">先读路线图，再按批次执行。<br>所有任务与新增验收均为待实施。</p></aside>
+<div class="page"><div class="toolbar"><input id="search" type="search" placeholder="搜索章节，例如：借还、P1、A20" aria-label="搜索全文"><button id="clear">清除</button><span id="result" role="status" aria-live="polite">15个章节</span><span class="spacer"></span><button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="增大字号">A＋</button><button id="print">打印</button></div>
+<main id="main"><header class="hero"><div class="eyebrow">实施计划 / 2026.11.12</div><h1>让NPC有话可说，<br>也让说过的话有后续。</h1><p>以现有家庭、工作、知识和产权系统为基础，逐步接通连续对话、自主求助、真实履约与公共生活。</p><div class="chips"><span>5个阶段</span><span>7批核心开发安排</span><span>24项设计验收</span><span>12项补充验收</span></div></header>
+<div class="goal"><strong>第一项完整交付：一个16人的生活闭环</strong><p>玩家能连续问事；居民能主动协商粮食借还，完成实际交付与偿还，并在之后的谈话中记住这段经历。</p><div class="routes"><a href="#s01">先看路线图</a><a href="#s06">第一版对话</a><a href="#s07">自主互助闭环</a><a href="#s13">如何验收</a><a href="implementation-plan-20261112.md" download>下载Markdown</a></div></div>
+<details class="metadata"><summary>依据、工作目录与执行范围</summary><blockquote>
+<p>先让一个小聚落中的人能够解释处境、提出请求、商量条件、实际履约，再逐步扩展公共生活、传闻、识字和人生经历。</p>
+</blockquote>
+<ul>
+<li>版本：v0.1，2026年11月12日。</li>
+<li>性质：供后续开发执行的计划；本文所列新增功能与验收均为待实施，不代表已经完成。</li>
+<li>设计依据：<a href="../../../../../Sagadyssey_NPC%E8%AF%AD%E8%A8%80%E4%B8%8E%E4%B8%AD%E4%B8%96%E7%BA%AA%E7%A4%BE%E4%BC%9A%E7%94%9F%E6%B4%BB%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E_20261109_v0.1.md">NPC语言与中世纪社会生活完整设计说明 v0.1</a>。沿用其中 P0—P4、D01—D32、E01—E10、A01—A24 的编号。</li>
+<li>唯一开发目录：<code>C:/Users/jgeted/Desktop/A-Idea/increments/minecraft-1.21.11-migration-20261111/workspace</code>。</li>
+<li>本次已核对：<code>minecraft_version=1.21.11</code>、<code>neo_version=21.11.48</code>。修改或运行前仍须重新检查 <code>gradle.properties</code>。</li>
+<li>本次依据：上述目录的局部源码阅读；没有重新运行游戏测试。之前在 <code>publish-repository</code> 得到的测试结果不能替代本工作目录的新基线。</li>
+</ul>
+</details>
+<div id="empty" class="empty" hidden>没有匹配的章节。请试试“会话”“信用”或“A20”。</div>
+<section id="s01" class="chapter"><div class="eyebrow">实施计划 / 01</div><h2>一页路线图</h2><p>第一项完整交付定义为：<strong>16名居民的小聚落中，玩家可以连续问事；居民能主动协商一次粮食借还，完成真实交付与偿还，并记住这次经历。</strong> 场景中的16人、时长和数量是测试配置，不是历史人口统计。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>玩家首先看到什么</th>
+<th>核心交付</th>
+<th>进入下一阶段的条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="阶段">P0 接入与基线</td>
+<td data-label="玩家首先看到什么">日常交谈不再直读后台决策文字</td>
+<td data-label="核心交付">数据归属、接入清单、可重现测试村、历史配置、文本规则</td>
+<td data-label="进入下一阶段的条件">基线可复现；每项新数据都有唯一归属</td>
+</tr>
+<tr>
+<td data-label="阶段">P1 连续且有依据的对话</td>
+<td data-label="玩家首先看到什么">可以追问“为何”“谁说的”“后来呢”；NPC会承认不知道</td>
+<td data-label="核心交付">人物背景投影、会话、知识过滤、说话意图、主题记忆</td>
+<td data-label="进入下一阶段的条件">多人分别交谈不串话；秘密与未知事实不泄露</td>
+</tr>
+<tr>
+<td data-label="阶段">P2 自主交往与履约</td>
+<td data-label="玩家首先看到什么">NPC主动找熟人求助；对方能拒绝、少借一些或改条件</td>
+<td data-label="核心交付">会面计划、物品提案、赠与、实物借还、回执与关系反馈</td>
+<td data-label="进入下一阶段的条件">无玩家操作也能完成；库存、债务、重启连续性通过</td>
+</tr>
+<tr>
+<td data-label="阶段">P3 公共生活与消息</td>
+<td data-label="玩家首先看到什么">聚餐、集会、公告、传闻与澄清；机构成员有不同责任</td>
+<td data-label="核心交付">地方章程、活动接入、信息传播、有限争议、互助劳动</td>
+<td data-label="进入下一阶段的条件">到场与知情对应；错误消息能局部更正；事务可结束</td>
+</tr>
+<tr>
+<td data-label="阶段">P4 语言与人生延续</td>
+<td data-label="玩家首先看到什么">不同语言、代读代写、迁居、学徒与服役返乡有连续经历</td>
+<td data-label="核心交付">语言能力、文书服务、长事件链、时代配置、规模验证</td>
+<td data-label="进入下一阶段的条件">各扩展分别通过验收；依赖未就绪的能力明确保持关闭</td>
+</tr>
+</tbody>
+</table></div>
+<p>执行顺序：<strong>P0 → P1 → P2A 会面与赠与 → P2B 实物借还 → P3A 公共活动 → P3B 传播与争议 → P4各扩展。</strong></p>
+<p>“第一项完整交付”到 P2B 为止。P1可以先交付体验，但不能据此宣布居民已经形成自主社会。每阶段完成一个可观察闭环后再增加内容量。</p>
+</section>
+<section id="s02" class="chapter"><div class="eyebrow">实施计划 / 02</div><h2>现有基础与实际缺口</h2><p>下表中的“已有”仅表示本次读到了相应实现。运行正确性和全部调用路径仍由 P0 的测试与接口核对确认。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>已读源码</th>
+<th>可复用的基础</th>
+<th>本轮需要补齐的部分</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="已读源码"><code>npc/identity/NpcDialogue.java</code>、<code>NpcDialogueContext.java</code></td>
+<td data-label="可复用的基础">问候、闲谈、命令、交易；闲谈汇总工作、物流、记忆、决策和随身物品</td>
+<td data-label="本轮需要补齐的部分">当前以单条输出和轮选为主；改为有受众、有来源、可连续回应的表达</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>npc/network/NpcInteractionPacket.java</code></td>
+<td data-label="可复用的基础">已有 <code>talk</code>、人物查看与命令入口</td>
+<td data-label="本轮需要补齐的部分">新增会话动作及只读回复；保留招募、交易等现有流程</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>social/life/NpcLifeRecord.java</code></td>
+<td data-label="可复用的基础">出身聚落、住宅、班次、性格、目标、关系、记忆</td>
+<td data-label="本轮需要补齐的部分">背景由真实登记与经历组成；为玩家生成可披露的摘要</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>knowledge/KnowledgeStateData.java</code>、<code>BeliefRecord.java</code></td>
+<td data-label="可复用的基础">知情人、事实键、来源、时间、精度、置信度、传播链、披露标记</td>
+<td data-label="本轮需要补齐的部分">听者特定的授权判断、原始来源去重、反证与更正版本</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>npc/brain/life/LifePlanFactory.java</code></td>
+<td data-label="可复用的基础">预约、移动、实际活动；已有 TALK、VISIT 等生活计划接点</td>
+<td data-label="本轮需要补齐的部分">让会话依赖真实会面和可用时间；接入现有计划抢占规则</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>social/household/HouseholdCareEvents.java</code></td>
+<td data-label="可复用的基础">家庭存粮、已加载成员需求、供养压力与记忆</td>
+<td data-label="本轮需要补齐的部分">将已知压力转为适量的求助机会，避免持续缺粮导致无限请求</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>worldsim/rights/</code>、<code>worldsim/transfer/</code></td>
+<td data-label="可复用的基础">权利校验、预约、物品转移、转移记录</td>
+<td data-label="本轮需要补齐的部分">统一供对话提案调用；明确失败、恢复和回执重放语义</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>social/credit/</code></td>
+<td data-label="可复用的基础">债务、担保、抵押、付款记录</td>
+<td data-label="本轮需要补齐的部分">当前 <code>CreditAgreement</code> 以绿宝石计价；不能直接当成粮食借还</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>social/institution/</code>、<code>social/justice/</code></td>
+<td data-label="可复用的基础">机构、成员、任职授权、争议和证据</td>
+<td data-label="本轮需要补齐的部分">面向日常交谈的查询与申请；权限判断仍在所属业务中</td>
+</tr>
+<tr>
+<td data-label="已读源码"><code>social/religion/life/ChurchLifeService.java</code> 等</td>
+<td data-label="可复用的基础">活动安排、同意、实际到场、文书访问、地方协定、申诉、日历</td>
+<td data-label="本轮需要补齐的部分">统一对话接入和语言能力；不再建立一套教会活动或文书库</td>
+</tr>
+</tbody>
+</table></div>
+<h3>四个必须在开工前明确的接点</h3>
+<ol>
+<li><strong>原始决策不再当作台词。</strong> <code>lastDecision</code>、<code>lastDecisionReason</code>、<code>getWorkActivity()</code> 中的后台文字只用于诊断或转换为受控意图，不能直接拼入日常回答。</li>
+<li><strong>看见货物不等于有权出售。</strong> 当前随身物品展示与物流解释需要经过所有权、保管义务和披露条件过滤。</li>
+<li><strong>知道与获准知道是两道条件。</strong> <code>DisclosurePolicy</code> 目前只有 PRIVATE、SHAREABLE、PUBLIC；需要额外判断实际接收者与场合，PUBLIC 也不能自动写入全体居民知识。</li>
+<li><strong>更正不能继续调用只增置信度的确认路径。</strong> <code>BeliefRecord.reconfirmed()</code> 使用已有值与新值的最大置信度；同一知识记录的反证、撤回、修订需要明确的新路径，保留先后版本和原始来源。</li>
+</ol>
+</section>
+<section id="s03" class="chapter"><div class="eyebrow">实施计划 / 03</div><h2>本轮范围与默认决定</h2><h3>历史与内容基线</h3>
+<p>沿用原设计的<strong>约1300年英格兰乡村与市镇</strong>作为主配置。庄园习惯、集市、教区和行会规则按地方配置生效；比较地区与较晚资料有单独标签。中文台词属于可读性转译，不冒充史料原话。</p>
+<p>本计划不新增历史结论。内容制作继续使用原设计第28章的真实资料目录，新的制度或历史细节须补充查证；游戏、小说和其他游戏设定不作为史实来源。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>内容主题</th>
+<th>沿用原设计的资料编号</th>
+<th>实施时的约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="内容主题">地方权利、公共义务、争议</td>
+<td data-label="沿用原设计的资料编号">R01、R16</td>
+<td data-label="实施时的约束">地方习惯与实际授权决定行为；不按爵位直接授予全部权力</td>
+</tr>
+<tr>
+<td data-label="内容主题">信用与互助</td>
+<td data-label="沿用原设计的资料编号">R02；R11作为较晚比较</td>
+<td data-label="实施时的约束">不把15世纪个案提前套给所有约1300年聚落</td>
+</tr>
+<tr>
+<td data-label="内容主题">行会与学徒</td>
+<td data-label="沿用原设计的资料编号">R03、R04</td>
+<td data-label="实施时的约束">地域、年代、组织类型单独标记</td>
+</tr>
+<tr>
+<td data-label="内容主题">教区、礼仪与文书</td>
+<td data-label="沿用原设计的资料编号">R06、R09</td>
+<td data-label="实施时的约束">规范和实际行为分开；后期书信不能当作普遍识字证据</td>
+</tr>
+<tr>
+<td data-label="内容主题">多语言与转述</td>
+<td data-label="沿用原设计的资料编号">R08</td>
+<td data-label="实施时的约束">界面语言与角色语言能力分离</td>
+</tr>
+<tr>
+<td data-label="内容主题">女性、迁入者与个人经历</td>
+<td data-label="沿用原设计的资料编号">R12、R13</td>
+<td data-label="实施时的约束">人物依据具体家庭、职业和权利生成；不以单一刻板印象代替背景</td>
+</tr>
+</tbody>
+</table></div>
+<h3>首轮实施决定</h3>
+<ul>
+<li>使用本地化文本和可点击回应，不把自由输入、完整配音或外部语言模型列为前置条件。</li>
+<li>试验村固定16名居民、4个家庭；两名同职业者至少在家庭责任、目标或重要关系上存在实际差异。</li>
+<li>初始人物背景只引用已存在的家庭、出生地、职业与关系。缺失经历显示未知，不能随机编造已发生的死亡、战争或债务。</li>
+<li>先做馈赠，再做借还。馈赠可验证会面与转移；借还必须额外验证义务、期限和偿还。</li>
+<li>初始对话覆盖工作、生计、家庭公开情况、熟人往事、附近公共消息。伤病、季节、司法结果等主题仅在对应业务事实存在时开放。</li>
+<li>整套系统可在没有玩家参与谈话的情况下推进。开发观察工具不能替NPC决定接受、完成转移或自动结清欠款。</li>
+</ul>
+</section>
+<section id="s04" class="chapter"><div class="eyebrow">实施计划 / 04</div><h2>数据归属与接入方式</h2><p>建议的新名称是待实现的概念，并非已存在接口。P0核对后才固定正式类名与序列化格式。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>信息或行为</th>
+<th>唯一权威来源</th>
+<th>对话系统可以做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="信息或行为">人物身份与生命状态</td>
+<td data-label="唯一权威来源"><code>CharacterRegistry</code> 与人物生命周期</td>
+<td data-label="对话系统可以做什么">引用稳定人物ID；拒绝向死亡或已替换的人物提交动作</td>
+</tr>
+<tr>
+<td data-label="信息或行为">家庭、职位、住宅、班次</td>
+<td data-label="唯一权威来源">家庭、生活、机构模块</td>
+<td data-label="对话系统可以做什么">查询经过过滤的状态；提交有权限的申请</td>
+</tr>
+<tr>
+<td data-label="信息或行为">人物知道什么</td>
+<td data-label="唯一权威来源"><code>KnowledgeStateData</code></td>
+<td data-label="对话系统可以做什么">记录实际获取的知识，保留来源与修订</td>
+</tr>
+<tr>
+<td data-label="信息或行为">谁能使用或转移物品</td>
+<td data-label="唯一权威来源"><code>RightsStateData</code>、<code>RightsService</code></td>
+<td data-label="对话系统可以做什么">在提案、接受、交付各关键时点请求校验</td>
+</tr>
+<tr>
+<td data-label="信息或行为">实际交付与位置变化</td>
+<td data-label="唯一权威来源">转移服务及现有执行器</td>
+<td data-label="对话系统可以做什么">提交带稳定操作号的动作，引用业务回执</td>
+</tr>
+<tr>
+<td data-label="信息或行为">欠款、实物偿还义务</td>
+<td data-label="唯一权威来源">扩展后的信用领域</td>
+<td data-label="对话系统可以做什么">读取未结义务，申请开立或偿还；不另存一份数额</td>
+</tr>
+<tr>
+<td data-label="信息或行为">劳动互助</td>
+<td data-label="唯一权威来源">现有服务关系及义务领域</td>
+<td data-label="对话系统可以做什么">提交协商结果，由劳动与计划系统安排真实时间</td>
+</tr>
+<tr>
+<td data-label="信息或行为">机构活动、文书、争议</td>
+<td data-label="唯一权威来源">既有机构、教会生活和司法模块</td>
+<td data-label="对话系统可以做什么">申请参加、查阅、代读、申诉；不直接写裁判结果</td>
+</tr>
+<tr>
+<td data-label="信息或行为">会话与发言</td>
+<td data-label="唯一权威来源">新增交流领域</td>
+<td data-label="对话系统可以做什么">保存参与者、轮次、主题、声明和回复选择</td>
+</tr>
+<tr>
+<td data-label="信息或行为">对外显示</td>
+<td data-label="唯一权威来源">新增会话投影</td>
+<td data-label="对话系统可以做什么">输出可见内容；客户端文字与按钮不构成事实权威</td>
+</tr>
+</tbody>
+</table></div>
+<p>执行链：<strong>实际事件 → 有条件的观察或接收 → 人物知识与目标 → 会面机会 → 会话与提案 → 业务校验和执行 → 回执 → 记忆、关系与后续发言。</strong></p>
+<h3>交流领域需要的最小记录</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>建议记录</th>
+<th>必要字段与用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="建议记录">社会配置</td>
+<td data-label="必要字段与用途">配置ID、版本、年代地区、语言、日历、地方规则、历史资料编号</td>
+</tr>
+<tr>
+<td data-label="建议记录">背景扩展</td>
+<td data-label="必要字段与用途">人物ID、教育与迁居等经历引用、来源、公开范围、版本；不复制家庭和职业事实</td>
+</tr>
+<tr>
+<td data-label="建议记录">会话</td>
+<td data-label="必要字段与用途">会话ID、双方人物ID、维度与场所、主题、轮次、状态、更新时间、失效时间</td>
+</tr>
+<tr>
+<td data-label="建议记录">发言</td>
+<td data-label="必要字段与用途">发言ID、说话人、意图、结构化内容、知识引用、实际接收者、模板键</td>
+</tr>
+<tr>
+<td data-label="建议记录">提案</td>
+<td data-label="必要字段与用途">提案ID、版本、提供方与接受方、物品指纹、数量、期限、合法条件、执行操作号</td>
+</tr>
+<tr>
+<td data-label="建议记录">业务关联</td>
+<td data-label="必要字段与用途">提案ID、合同或义务ID、操作号、回执ID、最后确认状态；不另计欠款</td>
+</tr>
+<tr>
+<td data-label="建议记录">对话记忆</td>
+<td data-label="必要字段与用途">双方人物ID、话题、最近交流时间、关联事件、表达摘要、去重键</td>
+</tr>
+<tr>
+<td data-label="建议记录">来源事件</td>
+<td data-label="必要字段与用途">原始观察或文书事件ID、传播前驱、修订或反证关联；不能只记录传话人姓名</td>
+</tr>
+</tbody>
+</table></div>
+<p>P1开始就做版本化保存和旧数据缺字段回退。会话使用人物ID维持身份连续性；临时实体编号只用于当前界面定位。</p>
+</section>
+<section id="s05" class="chapter"><div class="eyebrow">实施计划 / 05</div><h2>P0 基线与接入准备</h2><p><strong>目标：证明新交流模块能够接入现有社会，而不会建立重复的人口、物品或义务系统。</strong></p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>可执行工作</th>
+<th>交付与验收</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="任务">P0-01 工作目录与快照</td>
+<td data-label="可执行工作">核对1.21.11；记录配置、源码快照或清单哈希、依赖和测试命令</td>
+<td data-label="交付与验收">能恢复本轮初始状态；不把根仓库旧提交当作该目录完整基线</td>
+</tr>
+<tr>
+<td data-label="任务">P0-02 当前行为基线</td>
+<td data-label="可执行工作">在隔离世界测问候、闲谈、交易、劳动、进食、睡眠、家庭、教会活动</td>
+<td data-label="交付与验收">记录当前通过与失败项；先区分旧问题和新增回归</td>
+</tr>
+<tr>
+<td data-label="任务">P0-03 接口契约</td>
+<td data-label="可执行工作">逐项核对第04章；梳理所有可触发谈话、读文书和交易的入口</td>
+<td data-label="交付与验收">输出实际类、调用者、失败原因、幂等和恢复边界</td>
+</tr>
+<tr>
+<td data-label="任务">P0-04 人物与场景</td>
+<td data-label="可执行工作">建立16人、4家庭、真实床位、工作点、库存和关系的可重现场景</td>
+<td data-label="交付与验收">初始登记与实体一致；有物资充足、短缺、忙碌和不熟悉等对照条件</td>
+</tr>
+<tr>
+<td data-label="任务">P0-05 内容规范</td>
+<td data-label="可执行工作">建立意图、受众、来源、槽位、本地化键和回退规则；冻结主历史配置</td>
+<td data-label="交付与验收">每条内容都能说明何时可说；缺少条件不输出后台字段</td>
+</tr>
+</tbody>
+</table></div>
+<p>首个提交建议只包含 P0-01—P0-03 与对应说明。接入契约确认后，再提交场景和最小表达替换，便于定位问题。</p>
+<p>P0验收证据：版本与源码清单、当前自动测试摘要、测试村初始账目、现有玩家操作录屏或截图、接入矩阵。既有失败必须记录原因；不能把它们默认为新功能已通过。</p>
+</section>
+<section id="s06" class="chapter"><div class="eyebrow">实施计划 / 06</div><h2>P1 有背景的连续对话</h2><p><strong>目标：玩家与同一人说话时，能够逐步了解一个有生活、有认知边界的人。</strong></p>
+<h3>开发任务</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>工作与接点</th>
+<th>完成条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="任务">P1-01 背景与知情查询</td>
+<td data-label="工作与接点">从生活、家庭、身份与知识生成只读上下文；依听者和场合裁剪</td>
+<td data-label="完成条件">同职业者有可解释差异；未知远方库存不会进入候选回答</td>
+</tr>
+<tr>
+<td data-label="任务">P1-02 发言意图与文本</td>
+<td data-label="工作与接点">问候、询问、解释、请求、同意、拒绝、感谢、更正等；文本用本地化键与类型化槽位</td>
+<td data-label="完成条件">槽位完整；没有调试词、物品原始ID或服务器报错混入台词</td>
+</tr>
+<tr>
+<td data-label="任务">P1-03 会话状态</td>
+<td data-label="工作与接点">建立开始、等回应、回答、延期、结束；按人物对记录主题历史</td>
+<td data-label="完成条件">追问沿用上下文；换玩家不会接走别人的会话</td>
+</tr>
+<tr>
+<td data-label="任务">P1-04 知识和保密</td>
+<td data-label="工作与接点">实际知识、时效、来源、许可四道过滤；未知、过期、私密分别回退</td>
+<td data-label="完成条件">拒绝句也不透露秘密标题、当事人或敏感数量</td>
+</tr>
+<tr>
+<td data-label="任务">P1-05 操作与界面</td>
+<td data-label="工作与接点">新增会话请求和快照；每次校验人物、距离、维度、轮次、版本和可用动作</td>
+<td data-label="完成条件">重放、越界、失效按钮无效；断线能结束临时会话</td>
+</tr>
+<tr>
+<td data-label="任务">P1-06 忙闲与记忆</td>
+<td data-label="工作与接点">活动优先级、简短回应、改日再谈；按听者抑制重复</td>
+<td data-label="完成条件">搬货、吃饭、睡觉、逃生不因闲聊丢失进度；重进游戏仍认识熟人</td>
+</tr>
+</tbody>
+</table></div>
+<h3>第一版界面</h3>
+<p>人物面板增加“交谈”，保留现有交易、招募和装备入口。交谈区域显示说话人、当前话题、最近几轮内容和不超过4个优先回应，其他话题可展开。</p>
+<p>回应例子：“你最近在忙什么”“为什么停工了”“你亲眼看见的吗”“改天再说”。具体可选项由服务器提供并复核。不能通过猜按钮编号询问未获知的秘密。</p>
+<p>连续示例：农户先说明家里缺粮；追问原因后说明自己看到的存粮与待交工作；再问谁能帮助，只推荐实际认识且有合理依据的人。玩家拒绝后可结束谈话，不强制变成任务。</p>
+<h3>内容交付</h3>
+<p>先制作工作、家庭、消息、往事、拒绝五组主题。每组覆盖已知、未知、过期、忙碌和不愿透露等适用分支；不为凑数量编写无法触发的台词。原设计 D01、D02、D06、D07、D08、D09、D22、D25、D27、D30、D31 可作为候选，必须满足各自事实条件。</p>
+<p>阶段门：A01、A02、A03、A08、A13、A14、A18、A24，以及第13章的多人和失效动作测试通过。A13此时验收解释与拒绝；实际转移还须在P2验证。</p>
+</section>
+<section id="s07" class="chapter"><div class="eyebrow">实施计划 / 07</div><h2>P2 NPC自主交往与借还闭环</h2><p><strong>目标：即使玩家不说话，居民也会在合适的时间找人、商议并付诸行动。</strong></p>
+<h3>P2A 会面、帮助与赠与</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>具体工作</th>
+<th>验收结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="任务">P2-01 社交机会选择</td>
+<td data-label="具体工作">从已知需求、关系和日程产生候选；每人一个主要会话</td>
+<td data-label="验收结果">不是每tick全村配对；不熟悉者、无余粮者可不被选中</td>
+</tr>
+<tr>
+<td data-label="任务">P2-02 实际会面</td>
+<td data-label="具体工作">预约、移动、可听可理解检查；战斗与危险可抢占</td>
+<td data-label="验收结果">未到场不获得现场知识；寻路失败有限重试后结束或延期</td>
+</tr>
+<tr>
+<td data-label="任务">P2-03 结构化协商</td>
+<td data-label="具体工作">请求、追问、减量、拒绝、接受；每次改条件增加提案版本</td>
+<td data-label="验收结果">接受旧版本无效；不同意不能自动视为承诺</td>
+</tr>
+<tr>
+<td data-label="任务">P2-04 赠与与交付</td>
+<td data-label="具体工作">首先用无偿赠与接通权利、取货、携带、交付和回执</td>
+<td data-label="验收结果">实物守恒；赠与不生成债务；完成后才产生感谢记忆</td>
+</tr>
+</tbody>
+</table></div>
+<h3>P2B 实物借还</h3>
+<p>当前信用记录是绿宝石债务。本计划选择<strong>在信用领域扩展有类型的偿还标的</strong>：既有绿宝石协议继续使用旧语义；新增协议可表示约定物品指纹、数量和剩余应还数量。具体是统一版本化协议还是同领域分型记录，由P0的兼容性核对确定，交流模块仅持有协议引用。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>具体工作</th>
+<th>验收结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="任务">P2-05 信用能力扩展</td>
+<td data-label="具体工作">粮食借还、期限、部分偿还、合法改约；保留旧绿宝石协议读写</td>
+<td data-label="验收结果">不用文字备注或绿宝石数额假装粮食义务；旧债务回归通过</td>
+</tr>
+<tr>
+<td data-label="任务">P2-06 接受与放款</td>
+<td data-label="具体工作">接受后重新校验库存、权利、存活、预约、版本；按实际交付确认本金</td>
+<td data-label="验收结果">只接受但未交付不产生已放款债务；数量变化需重议</td>
+</tr>
+<tr>
+<td data-label="任务">P2-07 实际偿还</td>
+<td data-label="具体工作">到期提醒、准备物资、移动、转移、付款记录和结清</td>
+<td data-label="验收结果">“我还过了”只是声明；回执确认后才减少应还数量</td>
+</tr>
+<tr>
+<td data-label="任务">P2-08 中断和反馈</td>
+<td data-label="具体工作">交付各边界保存与恢复；一次回执只写一次关系影响</td>
+<td data-label="验收结果">重启、重放、区块卸载不会重复扣物、欠款或加信任</td>
+</tr>
+</tbody>
+</table></div>
+<h3>必须明确的状态变化</h3>
+<p>会话侧：提出 → 协商 → 双方接受 → 等待执行 → 等待业务回执 → 已完成／受阻／取消。</p>
+<p>借还侧：拟议条款 → 合法预约 → 等待实际放款 → 已交付且义务生效 → 部分偿还／全部偿还；到期时进入核对流程，区分执行受阻、延期申请和故意不履行。</p>
+<p>跨领域提交必须记录恢复所需的操作号与意图，在“物品已移动但义务未更新”等边界通过业务回执核对。不能假设一次进程内调用就具有跨存档原子性；若现有转移记录不能提供某类崩溃恢复保证，需补齐或明确限制验收范围。</p>
+<h3>首个完整演示场景</h3>
+<ol>
+<li>一户出现可核实的食物缺口，已有家人知道情况；没有知情依据的邻人暂不知道。</li>
+<li>该户居民在空闲时间寻找认识的邻人；邻人保留自身生活所需的粮食。</li>
+<li>请求借4份，对方只能借2份，提出新条件；请求者明确接受数量和期限。</li>
+<li>对方取出自己有权支配的2份食物，实际交付；信用领域记录2份应还。</li>
+<li>借方恢复生产后准备偿还；如果借入物资已被吃掉，守恒核对计入进食回执，不要求食物总量永远不变。</li>
+<li>偿还发生，回执结清义务，双方形成一次相关记忆。下一次交谈能提到此事。</li>
+<li>对照运行：库存被占用、当事人死亡、请求重复或途中卸载时，事务正确拒绝、受阻或恢复。</li>
+</ol>
+<p>阶段门：上述演示在固定条件下可重现，A10—A17、A20、A22通过。只出现求助对白、界面显示借款成功或后台直接改库存，都不算闭环完成。</p>
+</section>
+<section id="s08" class="chapter"><div class="eyebrow">实施计划 / 08</div><h2>P3 公共生活与消息传播</h2><p><strong>目标：居民在共同场合见面，承担有限责任，交换不完全一致的消息。</strong></p>
+<h3>P3A 活动与地方责任</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>具体工作</th>
+<th>复用边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="任务">P3-01 地方配置</td>
+<td data-label="具体工作">一套可配置的集市日、聚会、成员责任与服务开放时间</td>
+<td data-label="复用边界">时序挂接既有世界时间；不额外模拟未经实现的气候季节</td>
+</tr>
+<tr>
+<td data-label="任务">P3-02 两种公共活动</td>
+<td data-label="具体工作">首批家庭聚餐和教区公共活动；支持邀请、同意、到场、支出、散场</td>
+<td data-label="复用边界">接入家庭与 <code>ChurchLifeService</code>；活动台词引用真实参与者</td>
+</tr>
+<tr>
+<td data-label="任务">P3-03 劳动互助</td>
+<td data-label="具体工作">在已存在的生产或照料任务中协商帮工、改期或有限代劳</td>
+<td data-label="复用边界">劳动义务归现有服务领域；同一时段不同时完成两份劳动</td>
+</tr>
+<tr>
+<td data-label="任务">P3-04 机构交涉</td>
+<td data-label="具体工作">询问本地规定、申请缓期、请求有权者处理</td>
+<td data-label="复用边界">复用机构和司法权限；礼貌、声望和官职不能绕过授权</td>
+</tr>
+</tbody>
+</table></div>
+<p>没有健康限制事实时，不制造“病人无人照料”来填充探病活动。可先做已存在的家庭供养或普通探访；疾病相关事件待健康接口可用后再启用。</p>
+<h3>P3B 传闻、公告、更正与争议</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>具体工作</th>
+<th>验收结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="任务">P3-05 发言接收</td>
+<td data-label="具体工作">明确直接、低声、公开发言的距离、遮挡、忙闲和理解条件</td>
+<td data-label="验收结果">在场不等于听见；听见不等于理解；理解不等于相信</td>
+</tr>
+<tr>
+<td data-label="任务">P3-06 有源传播</td>
+<td data-label="具体工作">知识保留原始事件、传播前驱、时间、事实修订；按已存在接触机会传播</td>
+<td data-label="验收结果">同源消息绕圈不变成多个独立证人；不会瞬间全村同步</td>
+</tr>
+<tr>
+<td data-label="任务">P3-07 反证与澄清</td>
+<td data-label="具体工作">记录新的反证、被纠正版本与改口理由；只更新实际接收者</td>
+<td data-label="验收结果">可降低信心或撤回；未获知反证者仍保留旧判断</td>
+</tr>
+<tr>
+<td data-label="任务">P3-08 有限争议</td>
+<td data-label="具体工作">第一条选“失物与误传”，补充公共维修或交付规格争议</td>
+<td data-label="验收结果">失物不自动生成小偷；申诉不自动判罪；实际处理有回执</td>
+</tr>
+</tbody>
+</table></div>
+<p>不要为了让世界热闹定时投放无来源谣言。首轮消息来自真实运输、库存可见变化、公共活动和具体证词。</p>
+<p>阶段门：A04—A07、A19、A22通过；公共活动支出、授权和卸载恢复继续满足P2的约束。</p>
+</section>
+<section id="s09" class="chapter"><div class="eyebrow">实施计划 / 09</div><h2>P4 语言能力与人生延续</h2><p>这些扩展按依赖分别交付，不能等到“全都做完”才验证此前功能。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>扩展</th>
+<th>必须先具备</th>
+<th>交付内容与停止条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="扩展">P4-01 听说读写</td>
+<td data-label="必须先具备">P1的知识边界、P3的接收事件</td>
+<td data-label="交付内容与停止条件">语言ID与听说读写分离；陌生语言只能获得实际理解的内容；界面仍可用中文表达理解结果</td>
+</tr>
+<tr>
+<td data-label="扩展">P4-02 代读代写与翻译</td>
+<td data-label="必须先具备">P4-01、现有文书访问服务</td>
+<td data-label="交付内容与停止条件">委托、读取授权、朗读或翻译、当事人确认、费用回执；未听到或未理解者不获知全文</td>
+</tr>
+<tr>
+<td data-label="扩展">P4-03 学徒与履历</td>
+<td data-label="必须先具备">真实生产任务、教学动作、服务契约</td>
+<td data-label="交付内容与停止条件">教学时间、学习事件、师徒关系与实际能力变化；没有技能执行接口时先保留委托状态</td>
+</tr>
+<tr>
+<td data-label="扩展">P4-04 迁居与家庭延续</td>
+<td data-label="必须先具备">人物生命周期、家庭和住宅迁移</td>
+<td data-label="交付内容与停止条件">原人物ID、关系、未结义务与经历随迁居保留；死亡与继承交给对应领域</td>
+</tr>
+<tr>
+<td data-label="扩展">P4-05 服役返乡</td>
+<td data-label="必须先具备">战争模块提供真实征召、伤病、复员和交接事件</td>
+<td data-label="交付内容与停止条件">同一人物回到家庭；军事与民用工作权威正确交接；接口未交付时关闭此链</td>
+</tr>
+<tr>
+<td data-label="扩展">P4-06 地区与时代扩展</td>
+<td data-label="必须先具备">历史配置版本化和内容校验</td>
+<td data-label="交付内容与停止条件">增加一套经查证的后期配置；原聚落固定原配置，切换要明确迁移规则</td>
+</tr>
+<tr>
+<td data-label="扩展">P4-07 远场与规模</td>
+<td data-label="必须先具备">P2持续性、P3传播边界、现有远场系统</td>
+<td data-label="交付内容与停止条件">只接入已有摘要执行能力；不会在卸载区块凭空会面或传播消息</td>
+</tr>
+</tbody>
+</table></div>
+<p>识字检查要覆盖全部文书知识入口，包括 <code>ChurchLifeService.read</code>、<code>learn</code> 及其他调用者，而不仅在某一个交谈按钮上限制。授权、语言能力与实际接收分别校验。</p>
+<p>阶段门：A09、A21、A23及所有相关回归通过。战争或健康依赖未完成时，交付状态写“依赖阻塞”，不能写“P4全部完成”。</p>
+</section>
+<section id="s10" class="chapter"><div class="eyebrow">实施计划 / 10</div><h2>人物与事件内容制作顺序</h2><h3>人物背景</h3>
+<p>先用原设计十二类人物作为内容覆盖清单，按真实聚落拥有的职业、机构与家庭选取。首轮重点覆盖农户、工匠、运输者、供养家庭成员、宗教服务者、临时雇工等有现有行动接口的人物；这些是观察样本，不是互斥的阶级。</p>
+<p>每张人物卡至少包括：真实身份、家庭责任、熟悉的人与地方、可核实的经历、当前需求、愿意提供的帮助、拒绝条件、公开和私密话题。性格改变选择倾向，不能替代生存需求、权利或知识。</p>
+<p>新生成居民可在初始化时一并建立合法的家庭、教育与关系背景；必须同时生成对应登记并检查矛盾。已经存在的居民只从可靠记录补充背景，未知部分保持未知。背景生成固定种子并保存版本，不能每次对话重新抽取人生经历。</p>
+<h3>原设计各主题的实施归属</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>原设计章节</th>
+<th>本计划落点</th>
+<th>具体约束</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="原设计章节">04 聚落空间与地方机构</td>
+<td data-label="本计划落点">P0场景、P2会面、P3公共活动</td>
+<td data-label="具体约束">工作点、公共场所和接待处必须可达且实际存在</td>
+</tr>
+<tr>
+<td data-label="原设计章节">05—06 身份、权利与个人背景</td>
+<td data-label="本计划落点">P1背景投影、P3授权、P4履历</td>
+<td data-label="具体约束">身份不覆盖产权；家庭与教育有对应登记</td>
+</tr>
+<tr>
+<td data-label="原设计章节">07 生计、季节与日程</td>
+<td data-label="本计划落点">P1处境解释、P2空闲判断、P3日历</td>
+<td data-label="具体约束">首轮使用真实工作和日程；季节压力需既有农业、天气或供应系统提供事件，缺失时关闭对应叙事</td>
+</tr>
+<tr>
+<td data-label="原设计章节">08 土地、资源与共同义务</td>
+<td data-label="本计划落点">P3-01、P3-03、P3-04</td>
+<td data-label="具体约束">对土地使用、公共资源和应尽义务的交谈必须查询既有权利与义务；缺少可执行规则时只能解释已知事实</td>
+</tr>
+<tr>
+<td data-label="原设计章节">09 市场、行会与学徒</td>
+<td data-label="本计划落点">P2交易与信用、P3地方责任、P4-03</td>
+<td data-label="具体约束">市场与行会资格依机构登记；教学依真实任务</td>
+</tr>
+<tr>
+<td data-label="原设计章节">10—12 信仰、互助与争议</td>
+<td data-label="本计划落点">P3活动和司法、P4死亡延续</td>
+<td data-label="具体约束">机构服务、成员责任和证据各有归属</td>
+</tr>
+<tr>
+<td data-label="原设计章节">13—17 信息、语言、意图、协商与语气</td>
+<td data-label="本计划落点">P1、P2、P3B、P4-01—02</td>
+<td data-label="具体约束">先校验知道与可说，再选择称呼与措辞</td>
+</tr>
+<tr>
+<td data-label="原设计章节">18—20 台词、人物和事件链</td>
+<td data-label="本计划落点">本章内容清单及各阶段样例</td>
+<td data-label="具体约束">每条内容有前置事实、可用动作和失败回退</td>
+</tr>
+<tr>
+<td data-label="原设计章节">21—23 数据、架构与持续性</td>
+<td data-label="本计划落点">第04、11、12章及各阶段</td>
+<td data-label="具体约束">保存与恢复从首版进入，不留到最终补做</td>
+</tr>
+<tr>
+<td data-label="原设计章节">24—28 交付、验收、误用与资料</td>
+<td data-label="本计划落点">第03、13—15章</td>
+<td data-label="具体约束">保留原编号，历史扩展先查证，新增验收不冒充已通过</td>
+</tr>
+</tbody>
+</table></div>
+<h3>十条原设计事件链的排期</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>事件</th>
+<th>首次安排</th>
+<th>必须先满足的事实条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="事件">E01 加工停顿</td>
+<td data-label="首次安排">P1解释，P2求助闭环</td>
+<td data-label="必须先满足的事实条件">真实工作暂停、物料不足或运输受阻</td>
+</tr>
+<tr>
+<td data-label="事件">E02 面包规格争议</td>
+<td data-label="首次安排">P3B</td>
+<td data-label="必须先满足的事实条件">系统存在可核对的约定和批次；暂不支持重量时不编造称重</td>
+</tr>
+<tr>
+<td data-label="事件">E03 收获与义务冲突</td>
+<td data-label="首次安排">P3A</td>
+<td data-label="必须先满足的事实条件">两项实际任务争用同一劳动时段</td>
+</tr>
+<tr>
+<td data-label="事件">E04 学徒寻求教学</td>
+<td data-label="首次安排">P4-03</td>
+<td data-label="必须先满足的事实条件">教学和技能执行接口</td>
+</tr>
+<tr>
+<td data-label="事件">E05 病人无人照料</td>
+<td data-label="首次安排">P3A接入准备，健康就绪后开放</td>
+<td data-label="必须先满足的事实条件">健康限制与真实照料缺口</td>
+</tr>
+<tr>
+<td data-label="事件">E06 葬礼与家庭延续</td>
+<td data-label="首次安排">P4-04</td>
+<td data-label="必须先满足的事实条件">已确认死亡、实际通知和对应继承权限</td>
+</tr>
+<tr>
+<td data-label="事件">E07 外来者找工作</td>
+<td data-label="首次安排">P3对话接入，P4-04完整迁居</td>
+<td data-label="必须先满足的事实条件">人物实际到达，有合法工作与住所安排</td>
+</tr>
+<tr>
+<td data-label="事件">E08 失物与误传</td>
+<td data-label="首次安排">P3B首条完整消息链</td>
+<td data-label="必须先满足的事实条件">物品真实下落不明，证据有限</td>
+</tr>
+<tr>
+<td data-label="事件">E09 公共设施维修</td>
+<td data-label="首次安排">P3A协商，P3B核对</td>
+<td data-label="必须先满足的事实条件">可执行的修理任务与材料、劳动支出</td>
+</tr>
+<tr>
+<td data-label="事件">E10 服役返乡</td>
+<td data-label="首次安排">P4-05</td>
+<td data-label="必须先满足的事实条件">战争模块的真实复员交接</td>
+</tr>
+</tbody>
+</table></div>
+<p>原设计32条台词逐条建立“前置条件—意图—来源—回应—行动—失败回退”记录。没有执行能力的台词不能承诺已经完成动作；有已知阻碍时应解释、拒绝或建议后续步骤。</p>
+</section>
+<section id="s11" class="chapter"><div class="eyebrow">实施计划 / 11</div><h2>持续性与异常处理</h2><p>持续性从P1起建设，在每个阶段验收，不把保存与重启全部推迟到P4。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>中断情形</th>
+<th>恢复或处理规则</th>
+<th>必留证据</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="中断情形">闲聊时断线或离开</td>
+<td data-label="恢复或处理规则">临时会话结束；保留必要话题摘要；不产生业务义务</td>
+<td data-label="必留证据">会话结束原因</td>
+</tr>
+<tr>
+<td data-label="中断情形">接受前物资被用掉</td>
+<td data-label="恢复或处理规则">原版本失效，可减量重议</td>
+<td data-label="必留证据">提案版本与拒绝原因</td>
+</tr>
+<tr>
+<td data-label="中断情形">已接受但尚未取货</td>
+<td data-label="恢复或处理规则">核对预约和库存；不把约定当作已交付</td>
+<td data-label="必留证据">操作号、预约引用</td>
+</tr>
+<tr>
+<td data-label="中断情形">取货后交付前卸载</td>
+<td data-label="恢复或处理规则">从真实承运人和容器恢复；无可靠状态则暂停核对</td>
+<td data-label="必留证据">货物责任、实际位置、转移回执</td>
+</tr>
+<tr>
+<td data-label="中断情形">交付完成但反馈未写</td>
+<td data-label="恢复或处理规则">查业务回执，补写一次反馈，不再次移动物品</td>
+<td data-label="必留证据">回执ID、效果去重键</td>
+</tr>
+<tr>
+<td data-label="中断情形">到期但执行区块未加载</td>
+<td data-label="恢复或处理规则">保留真实到期状态和阻碍原因；不能仅据卸载自动推定恶意失信</td>
+<td data-label="必留证据">到期时间、加载状态、阻碍记录</td>
+</tr>
+<tr>
+<td data-label="中断情形">玩家换角色或NPC死亡</td>
+<td data-label="恢复或处理规则">会话失效，未结事项转交领域处理</td>
+<td data-label="必留证据">人物ID、生命周期事件、义务引用</td>
+</tr>
+<tr>
+<td data-label="中断情形">来源失效或反证出现</td>
+<td data-label="恢复或处理规则">建立修订或撤回关系；旧说法可追溯</td>
+<td data-label="必留证据">原始事件、修订链与实际接收者</td>
+</tr>
+<tr>
+<td data-label="中断情形">读取不支持的数据版本</td>
+<td data-label="恢复或处理规则">保留原始数据与诊断，停止受影响动作；禁止静默重新生成债务或人物</td>
+<td data-label="必留证据">数据版本、记录ID、恢复说明</td>
+</tr>
+</tbody>
+</table></div>
+<p>期限统一采用持久的服务器模拟时间，显示再换算为当地日历。不要把可能被睡眠或命令跳动的昼夜显示时间直接用于重复扣款、预约和消息过期；昼夜跳转、重启与离线不推进分别测试。</p>
+<p>回退到旧程序必须使用兼容的世界快照；关闭功能开关不等于数据可降级。开关应停止创建新的社会提案，同时保留必要的未结义务查询和恢复能力。</p>
+</section>
+<section id="s12" class="chapter"><div class="eyebrow">实施计划 / 12</div><h2>规模与可读性约束</h2><p>以下是待实测的原型参数，不是历史数据或性能承诺。</p>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th>起始配置</th>
+<th>需要观察的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="项目">聚落规模</td>
+<td data-label="起始配置">16人；原设计允许12—20人范围</td>
+<td data-label="需要观察的结果">足够观察家庭和关系差异，事件能人工追踪</td>
+</tr>
+<tr>
+<td data-label="项目">重要关系</td>
+<td data-label="起始配置">每人3—6条；允许方向不同</td>
+<td data-label="需要观察的结果">不是全员互相熟悉，也不是全员孤立</td>
+</tr>
+<tr>
+<td data-label="项目">同时会话</td>
+<td data-label="起始配置">每NPC一个主要会话；通常2人</td>
+<td data-label="需要观察的结果">不占用多份互斥劳动；多人交易不会争用同一货物</td>
+</tr>
+<tr>
+<td data-label="项目">主动机会评估</td>
+<td data-label="起始配置">按事件唤醒并分批处理；空闲检查可先以100tick为间隔</td>
+<td data-label="需要观察的结果">避免每tick全村两两搜索；高优先级事件仍及时处理</td>
+</tr>
+<tr>
+<td data-label="项目">局部环境对白</td>
+<td data-label="起始配置">每玩家最多显示一组普通环境会话</td>
+<td data-label="需要观察的结果">不占满聊天栏；这个上限只影响显示，不能冻结其他居民</td>
+</tr>
+<tr>
+<td data-label="项目">对白长度</td>
+<td data-label="起始配置">环境短句约15—45个汉字；条款单独展示</td>
+<td data-label="需要观察的结果">条件、数量和期限完整，不为短句隐藏关键内容</td>
+</tr>
+<tr>
+<td data-label="项目">重复控制</td>
+<td data-label="起始配置">同听者同主题通常隔一个游戏日；重大变化可解除</td>
+<td data-label="需要观察的结果">同一人不反复初见；需要核对条款时允许主动重问</td>
+</tr>
+<tr>
+<td data-label="项目">短期话题缓存</td>
+<td data-label="起始配置">最近16个话题摘要</td>
+<td data-label="需要观察的结果">可压缩措辞，不能丢弃未结义务和重要证据</td>
+</tr>
+<tr>
+<td data-label="项目">会话重试</td>
+<td data-label="起始配置">普通机会最多2次重试，然后冷却或延期</td>
+<td data-label="需要观察的结果">无人回应和寻路失败不会永久锁住居民</td>
+</tr>
+</tbody>
+</table></div>
+<p>性能测试使用相同机器、同一世界快照和观察轨迹，对比关闭与开启交流模块的16人场景。建议预热5分钟、采样15分钟，记录服务器tick耗时中位数和p95、队列长度、内存与存档增长。初始目标为新增交流处理p95不超过2ms/tick且总p95低于50ms；这是待P0校准的目标。</p>
+<p>若关闭模块时已超过目标，先报告基线瓶颈，不把全部退化归于新模块。16人通过后再测试64人、128人；未通过的规模不写入支持承诺。远场测试另记录实际加载人口和逻辑人口。</p>
+</section>
+<section id="s13" class="chapter"><div class="eyebrow">实施计划 / 13</div><h2>验收矩阵</h2><p>每项验收保存：场景版本与初始条件、运行命令、人物和操作ID、相关业务前后状态、通过或失败结论。界面截图证明可读性，业务记录证明实际发生；两者不能相互替代。</p>
+<h3>原设计24项验收的落点</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>验收重点</th>
+<th>最早阶段</th>
+<th>通过条件摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="编号">A01</td>
+<td data-label="验收重点">连续对话</td>
+<td data-label="最早阶段">P1</td>
+<td data-label="通过条件摘要">不反复初见；重启后仍能识别已知关系和重要话题</td>
+</tr>
+<tr>
+<td data-label="编号">A02</td>
+<td data-label="验收重点">同职业不同人物</td>
+<td data-label="最早阶段">P1</td>
+<td data-label="通过条件摘要">相同问题的差异来自真实家庭、目标或关系</td>
+</tr>
+<tr>
+<td data-label="编号">A03</td>
+<td data-label="验收重点">远方未知库存</td>
+<td data-label="最早阶段">P1</td>
+<td data-label="通过条件摘要">不提供无来源的实时精确值</td>
+</tr>
+<tr>
+<td data-label="编号">A04</td>
+<td data-label="验收重点">目击与转述</td>
+<td data-label="最早阶段">P3B</td>
+<td data-label="通过条件摘要">证据角色与原始来源保留</td>
+</tr>
+<tr>
+<td data-label="编号">A05</td>
+<td data-label="验收重点">传闻绕圈</td>
+<td data-label="最早阶段">P3B</td>
+<td data-label="通过条件摘要">同源循环不增加独立证据数量或无限增强置信度</td>
+</tr>
+<tr>
+<td data-label="编号">A06</td>
+<td data-label="验收重点">反证</td>
+<td data-label="最早阶段">P3B</td>
+<td data-label="通过条件摘要">先接触反证者先修订，旧版本可追溯</td>
+</tr>
+<tr>
+<td data-label="编号">A07</td>
+<td data-label="验收重点">发言渠道</td>
+<td data-label="最早阶段">P3B</td>
+<td data-label="通过条件摘要">只有实际可接收且理解的对象获得对应知识</td>
+</tr>
+<tr>
+<td data-label="编号">A08</td>
+<td data-label="验收重点">私密信息</td>
+<td data-label="最早阶段">P1</td>
+<td data-label="通过条件摘要">直接回答、拒绝话术、话题列表和网络数据均不泄露</td>
+</tr>
+<tr>
+<td data-label="编号">A09</td>
+<td data-label="验收重点">不会读文书</td>
+<td data-label="最早阶段">P4-02</td>
+<td data-label="通过条件摘要">所有入口校验能力；代读后只得到实际理解的内容</td>
+</tr>
+<tr>
+<td data-label="编号">A10</td>
+<td data-label="验收重点">借粮与赠与</td>
+<td data-label="最早阶段">P2B</td>
+<td data-label="通过条件摘要">债务语义不同；物品变化与消费、转移回执相符</td>
+</tr>
+<tr>
+<td data-label="编号">A11</td>
+<td data-label="验收重点">重复接受</td>
+<td data-label="最早阶段">P2B</td>
+<td data-label="通过条件摘要">一次动作、一份义务、一次关系反馈</td>
+</tr>
+<tr>
+<td data-label="编号">A12</td>
+<td data-label="验收重点">接受前状态变化</td>
+<td data-label="最早阶段">P2B</td>
+<td data-label="通过条件摘要">旧提案失效或重新议价</td>
+</tr>
+<tr>
+<td data-label="编号">A13</td>
+<td data-label="验收重点">代管货物</td>
+<td data-label="最早阶段">P1、P2</td>
+<td data-label="通过条件摘要">不能因持有物品而自行出售或出借</td>
+</tr>
+<tr>
+<td data-label="编号">A14</td>
+<td data-label="验收重点">忙碌时交谈</td>
+<td data-label="最早阶段">P1、P2</td>
+<td data-label="通过条件摘要">可短答或延期；劳动与货物连续</td>
+</tr>
+<tr>
+<td data-label="编号">A15</td>
+<td data-label="验收重点">无玩家互助</td>
+<td data-label="最早阶段">P2</td>
+<td data-label="通过条件摘要">NPC独立发起、接受或拒绝、行动与反馈</td>
+</tr>
+<tr>
+<td data-label="编号">A16</td>
+<td data-label="验收重点">帮助者也有困难</td>
+<td data-label="最早阶段">P2</td>
+<td data-label="通过条件摘要">可减量、改期或拒绝，保留自身生活所需</td>
+</tr>
+<tr>
+<td data-label="编号">A17</td>
+<td data-label="验收重点">声称已还款</td>
+<td data-label="最早阶段">P2B</td>
+<td data-label="通过条件摘要">声明不能替代业务回执</td>
+</tr>
+<tr>
+<td data-label="编号">A18</td>
+<td data-label="验收重点">高身份越权</td>
+<td data-label="最早阶段">P1、P3</td>
+<td data-label="通过条件摘要">称呼礼貌不改变合法授权</td>
+</tr>
+<tr>
+<td data-label="编号">A19</td>
+<td data-label="验收重点">聚餐或团体活动</td>
+<td data-label="最早阶段">P3A</td>
+<td data-label="通过条件摘要">真实参加、成本、时间；未参加者不获现场秘密</td>
+</tr>
+<tr>
+<td data-label="编号">A20</td>
+<td data-label="验收重点">卸载与恢复</td>
+<td data-label="最早阶段">P2起持续回归</td>
+<td data-label="通过条件摘要">人物、货物、义务连续，无重复效果</td>
+</tr>
+<tr>
+<td data-label="编号">A21</td>
+<td data-label="验收重点">复员返乡</td>
+<td data-label="最早阶段">P4-05</td>
+<td data-label="通过条件摘要">身份与家庭延续，军事和民用职责不重叠</td>
+</tr>
+<tr>
+<td data-label="编号">A22</td>
+<td data-label="验收重点">长期无人干预</td>
+<td data-label="最早阶段">P2起持续回归</td>
+<td data-label="通过条件摘要">事务可完成、受阻、延期或取消；无无限锁定</td>
+</tr>
+<tr>
+<td data-label="编号">A23</td>
+<td data-label="验收重点">时代配置</td>
+<td data-label="最早阶段">P4-06</td>
+<td data-label="通过条件摘要">后期规则只作用于相应配置；旧存档语义不被偷偷替换</td>
+</tr>
+<tr>
+<td data-label="编号">A24</td>
+<td data-label="验收重点">内容质量</td>
+<td data-label="最早阶段">各阶段</td>
+<td data-label="通过条件摘要">重要台词有意图、来源、条件、后续与完整槽位</td>
+</tr>
+</tbody>
+</table></div>
+<h3>新增工程与体验验收</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>编号</th>
+<th>必测场景</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="编号">B01</td>
+<td data-label="必测场景">两名玩家与同一NPC交谈</td>
+<td data-label="通过条件">会话、知识和权限隔离；其他会话按忙闲规则排队或拒绝</td>
+</tr>
+<tr>
+<td data-label="编号">B02</td>
+<td data-label="必测场景">伪造、重复或过期回应</td>
+<td data-label="通过条件">服务端拒绝；不产生物品、债务与关系变化</td>
+</tr>
+<tr>
+<td data-label="编号">B03</td>
+<td data-label="必测场景">NPC在会话中死亡或替换实体</td>
+<td data-label="通过条件">正确结束会话，不向新人物串写经历</td>
+</tr>
+<tr>
+<td data-label="编号">B04</td>
+<td data-label="必测场景">请求后取消、背包满、路径受阻</td>
+<td data-label="通过条件">保留或释放正确预约；可解释地结束或延期</td>
+</tr>
+<tr>
+<td data-label="编号">B05</td>
+<td data-label="必测场景">在接受、取货、交付、偿还后分别重启</td>
+<td data-label="通过条件">每个恢复边界核对一次；按声明支持的崩溃模型做故障注入</td>
+</tr>
+<tr>
+<td data-label="编号">B06</td>
+<td data-label="必测场景">给同源消息换一个传话人</td>
+<td data-label="通过条件">不被误识别为第二份独立证据</td>
+</tr>
+<tr>
+<td data-label="编号">B07</td>
+<td data-label="必测场景">降低置信度与更正回放</td>
+<td data-label="通过条件">修订有效；不会被旧的最高置信度覆盖</td>
+</tr>
+<tr>
+<td data-label="编号">B08</td>
+<td data-label="必测场景">睡眠跳时与修改昼夜时间</td>
+<td data-label="通过条件">不重复履约、重复活动或无故立刻违约</td>
+</tr>
+<tr>
+<td data-label="编号">B09</td>
+<td data-label="必测场景">旧1.21.11存档加载新模块</td>
+<td data-label="通过条件">既有人物、绿宝石债务和教会记录仍可读；缺字段保守补齐</td>
+</tr>
+<tr>
+<td data-label="编号">B10</td>
+<td data-label="必测场景">缺模板、缺翻译、缺权限信息</td>
+<td data-label="通过条件">使用自然回退；不输出内部异常或未经允许的原字段</td>
+</tr>
+<tr>
+<td data-label="编号">B11</td>
+<td data-label="必测场景">连续三个游戏日无人操作</td>
+<td data-label="通过条件">有适量主动活动；失败也有终止原因；无刷请求与刷信任</td>
+</tr>
+<tr>
+<td data-label="编号">B12</td>
+<td data-label="必测场景">功能关闭、恢复开启与数据升级</td>
+<td data-label="通过条件">不创建新提案时仍保留未结事项；恢复后不重放已完成效果</td>
+</tr>
+</tbody>
+</table></div>
+<h3>测试分层与执行位置</h3>
+<p>单元测试负责知识过滤、状态转移、版本拒绝、幂等与内容校验；游戏内测试负责真实移动、库存、日程和重启；人工观察负责中文可读性、背景差异与交谈节奏。新增测试验证行为和边界，不仅断言字段被原样写回。</p>
+<p>全部命令在指定 <code>workspace</code> 执行。以下为后续验收示例，本次文档工作没有执行：</p>
+<pre><code class="language-powershell">Set-Location 'C:/Users/jgeted/Desktop/A-Idea/increments/minecraft-1.21.11-migration-20261111/workspace'
+if (-not (Select-String -LiteralPath 'gradle.properties' -Pattern '^minecraft_version=1\.21\.11$' -Quiet)) {
+    throw '当前项目不是约定的 Minecraft 1.21.11 基线'
+}
+.\gradlew.bat test verifySocialSystem verifyProductionJar
+# 按测试夹具选择新的唯一标签；不要重用正式游戏存档。
+.\gradlew.bat runGameTestServer -Pphase9GameTestRun=npc-social-p1-check01
+</code></pre>
+<p>现有 <code>PortedGameTests</code> 需要登记新套件；新的测试命名空间也要加入运行配置。每次检查实际发现并运行了哪些测试，不能仅凭构建成功宣布新验收覆盖。重启测试使用已停止的1.21.11测试世界副本与新的输出目录。</p>
+</section>
+<section id="s14" class="chapter"><div class="eyebrow">实施计划 / 14</div><h2>交付、顺序与工作量评估</h2><h3>每阶段统一交付包</h3>
+<ul>
+<li>可构建源码和明确的改动清单。</li>
+<li>配置、台词与历史依据索引；新增名称明确区分现有与拟议。</li>
+<li>对应的自动测试、固定场景、故障场景和测试结果。</li>
+<li>一段普通玩家可理解的体验说明，以及实际观察证据。</li>
+<li>新旧数据兼容性、功能开关、未结事项恢复方式与已知限制。</li>
+</ul>
+<p>每次提交围绕一项能够验证的行为，例如“同一玩家追问来源仍保持会话”或“重复接受借粮只发生一次交付”。涉及多个领域时，以闭环提交为目标，并附跨领域回归。</p>
+<h3>建议的开发批次</h3>
+<div class="table-wrap" tabindex="0" aria-label="可横向滚动的表格"><table>
+<thead>
+<tr>
+<th>批次</th>
+<th>包含任务</th>
+<th>依赖与评审重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-label="批次">第1批</td>
+<td data-label="包含任务">P0-01—03</td>
+<td data-label="依赖与评审重点">确认目录、当前行为和事实归属</td>
+</tr>
+<tr>
+<td data-label="批次">第2批</td>
+<td data-label="包含任务">P0-04—05、P1-01—02</td>
+<td data-label="依赖与评审重点">建立可重现人物与可解释表达</td>
+</tr>
+<tr>
+<td data-label="批次">第3批</td>
+<td data-label="包含任务">P1-03—06</td>
+<td data-label="依赖与评审重点">连续对话、多人隔离、保密与重启</td>
+</tr>
+<tr>
+<td data-label="批次">第4批</td>
+<td data-label="包含任务">P2-01—04</td>
+<td data-label="依赖与评审重点">NPC主动会面与真实赠与</td>
+</tr>
+<tr>
+<td data-label="批次">第5批</td>
+<td data-label="包含任务">P2-05—08</td>
+<td data-label="依赖与评审重点">实物借还、业务恢复和完整首轮交付</td>
+</tr>
+<tr>
+<td data-label="批次">第6批</td>
+<td data-label="包含任务">P3-01—04</td>
+<td data-label="依赖与评审重点">公共生活、地方责任和劳动互助</td>
+</tr>
+<tr>
+<td data-label="批次">第7批</td>
+<td data-label="包含任务">P3-05—08</td>
+<td data-label="依赖与评审重点">消息传播、更正与有限争议</td>
+</tr>
+<tr>
+<td data-label="批次">后续批次</td>
+<td data-label="包含任务">P4各扩展</td>
+<td data-label="依赖与评审重点">各自依赖先验收，再安排交付</td>
+</tr>
+</tbody>
+</table></div>
+<p>目前不承诺固定开发天数：信用领域的实物扩展、现有数据兼容性和故障恢复范围尚须P0确认。工作量以“基础接入、业务改造、内容制作、验证”分别估计；第3批与第5批完成后据实际返工重新评估。不得用压缩验收来维持先前日期。</p>
+<p>下一步可以直接执行<strong>第1批</strong>：记录1.21.11工作目录基线，核对知识、物品、信用与计划接口，完成可评审的接入清单。该批结束后，才开始改动对话行为。</p>
+</section>
+<section id="s15" class="chapter"><div class="eyebrow">实施计划 / 15</div><h2>本地依据与状态声明</h2><h3>主要源码入口</h3>
+<ul>
+<li><a href="../../gradle.properties">版本配置</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/npc/identity/NpcDialogue.java">现有对白</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/npc/network/NpcInteractionPacket.java">交互入口</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/social/life/NpcLifeRecord.java">人物生活记录</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/knowledge/KnowledgeStateData.java">知识数据</a> 与 <a href="../../src/main/java/com/jgeted/sagadyssey/knowledge/BeliefRecord.java">主观知识记录</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/npc/brain/life/LifePlanFactory.java">生活计划</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/worldsim/transfer/TransferService.java">物品转移</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/social/credit/CreditAgreement.java">信用协议</a> 与 <a href="../../src/main/java/com/jgeted/sagadyssey/social/credit/CreditService.java">信用服务</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/social/household/HouseholdCareEvents.java">家庭供养</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/social/religion/life/ChurchLifeService.java">教会生活服务</a></li>
+<li><a href="../../src/main/java/com/jgeted/sagadyssey/gametest/PortedGameTests.java">游戏测试登记</a></li>
+</ul>
+<h3>阅读与执行约定</h3>
+<p>本计划将原设计的完整愿景拆成接入、连续对话、自主履约、公共生活和长期扩展五层。源设计中引用旧源码的位置仅用于追溯设计形成过程；后续实现、构建和测试均以本计划指定的1.21.11工作目录为准。</p>
+<p>本次交付只有实施计划及其阅读版，没有修改游戏源码、创建新的社会数据，也没有把计划中的验收标记为通过。</p>
+</section>
+<footer><span>离线阅读版 · 内容来自同目录Markdown · cfea3010d586</span><a href="../../../../../Sagadyssey_NPC语言与中世纪社会生活_阅读版.html">查看原设计阅读版</a></footer>
+</main></div>
+<script>
+const chapters=[...document.querySelectorAll('.chapter')], links=[...document.querySelectorAll('#toc a')];
+const search=document.querySelector('#search'), result=document.querySelector('#result');
+function filter(){const q=search.value.trim().toLocaleLowerCase();let shown=0;for(const c of chapters){const yes=!q||c.textContent.toLocaleLowerCase().includes(q);c.hidden=!yes;shown+=yes;}result.textContent=q?`匹配 ${shown} / ${chapters.length} 章`:`${chapters.length}个章节`;document.querySelector('#empty').hidden=shown>0;}
+search.addEventListener('input',filter);document.querySelector('#clear').onclick=()=>{search.value='';filter();search.focus();};
+document.querySelector('#print').onclick=()=>window.print();
+let font=17;document.querySelector('#smaller').onclick=()=>{font=Math.max(15,font-1);document.documentElement.style.setProperty('--font',font+'px');};document.querySelector('#larger').onclick=()=>{font=Math.min(22,font+1);document.documentElement.style.setProperty('--font',font+'px');};
+const side=document.querySelector('#sidebar'),menu=document.querySelector('#menu');menu.onclick=()=>{const opened=side.classList.toggle('open');menu.setAttribute('aria-expanded',String(opened));menu.textContent=opened?'收起目录':'展开目录';};
+for(const a of document.querySelectorAll('a[href^="#s"]'))a.addEventListener('click',()=>{if(search.value){search.value='';filter();}side.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='展开目录';});
+const obs=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting){for(const a of links)a.classList.toggle('active',a.hash==='#'+e.target.id);}}},{rootMargin:'-10% 0px -70% 0px'});chapters.forEach(c=>obs.observe(c));filter();
+</script>
+</body></html>

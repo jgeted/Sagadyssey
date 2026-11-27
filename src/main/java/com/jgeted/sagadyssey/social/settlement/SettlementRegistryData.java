@@ -106,6 +106,15 @@ public final class SettlementRegistryData extends NbtSavedData {
         registerBuilding(server,dimension,pos,structureId,category,size,settlementId,gameTime);
     }
 
+    public void removeConstructionRecord(String dimension, BlockPos pos, String structureId, UUID settlementId) {
+        var key = buildingKey(dimension, pos, structureId);
+        var building = buildings.get(key);
+        if (building != null && settlementId.equals(building.settlementId()) && building.category().equals("construction")) {
+            buildings.remove(key);
+            setDirty();
+        }
+    }
+
     /** 固定场景可直接指定所属聚落，避免相邻聚落的最近点判断发生误归属。 */
     public void registerScenarioBuilding(MinecraftServer server, String dimension, BlockPos pos,
                                          String structureId, String category, String size,

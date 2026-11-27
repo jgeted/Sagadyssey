@@ -1,0 +1,8 @@
+{
+  "document": "implementation-plan-20261112.md",
+  "sha256": "cfea3010d5861b3d57de4df5cef3e943e314874c4a4c1f8d844d03e83a28a5f8",
+  "chapters": 15,
+  "acceptance_scenarios": 36,
+  "local_links_verified": 14,
+  "game_tests_run": false
+}
